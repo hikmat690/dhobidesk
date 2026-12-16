@@ -1,0 +1,14 @@
+{
+  "name": "Dhobi Desk",
+  "short_name": "Dhobi Desk",
+  "description": "Offline-ready order book for neighborhood laundry shops",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F6F5",
+  "theme_color": "#0F6848",
+  "icons": [
+    { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230F6848'/%3E%3Cpath d='M52 48h88v96H52z' fill='none' stroke='white' stroke-width='9' rx='12'/%3E%3Cpath d='M68 70h56M68 91h56M68 112h35' stroke='white' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230F6848'/%3E%3Cpath d='M138 128h236v256H138z' fill='none' stroke='white' stroke-width='24'/%3E%3Cpath d='M180 188h152M180 244h152M180 300h96' stroke='white' stroke-width='22' stroke-linecap='round'/%3E%3C/svg%3E", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

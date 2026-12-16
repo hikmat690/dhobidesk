@@ -1,0 +1,12 @@
+{
+  "name": "dhobi-desk-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-first laundry order book PWA",
+  "scripts": {
+    "test": "node --test tests/app.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}

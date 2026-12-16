@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0F6848"><meta name="description" content="Privately check laundry order progress by token or the last four phone digits.">
+  <title>Dhobi Desk · Order Tracking</title>
+  <style>
+    :root{color-scheme:light;--green:#0F6848;--bg:#F4F6F5;--ink:#18251f;--muted:#627168;--line:#dbe5df;--white:#fff;--amber:#8b5b00}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;padding-bottom:74px}.top{background:var(--green);color:#fff;padding:24px 18px}.top-inner{max-width:760px;margin:auto}.brand{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#c8ead9;font-weight:800}.top h1{font-size:clamp(24px,5vw,34px);line-height:1.2;margin:8px 0 4px}.area{margin:0;color:#e0f3e9}.updated{font-size:12px;color:#c8ead9;margin:8px 0 0}.wrap{width:min(760px,100% - 28px);margin:20px auto}.search{width:100%;border:1px solid var(--line);border-radius:13px;background:#fff;padding:13px 15px;font:inherit;color:var(--ink);box-shadow:0 4px 16px #132b1208}.search:focus{outline:3px solid #74c89e;outline-offset:2px}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:14px;background:#e7eeea;margin:15px 0}.tab{border:0;border-radius:10px;padding:12px 8px;background:transparent;color:#53645a;font:inherit;font-weight:750;cursor:pointer}.tab[aria-selected=true]{background:#fff;color:var(--green);box-shadow:0 2px 8px #193b2710}.count{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:99px;background:#eef3f0;margin-inline-start:7px;padding:0 5px;font-size:12px}.list{display:grid;gap:11px}.order{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 7px 22px #183a250b}.order-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.token{font-size:18px;font-weight:850}.badge{border-radius:99px;padding:5px 10px;font-size:11px;font-weight:850;letter-spacing:.04em}.badge.ready{color:#075a3b;background:#def4e8}.badge.pending{color:var(--amber);background:#fff2d6}.phone{margin-top:7px;color:var(--muted);font-size:13px}.items{margin:10px 0 0;font-weight:650}.total{margin-top:5px;color:var(--muted);font-size:14px}.empty,.notice{padding:24px 16px;text-align:center;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:14px}.error{color:#98322e}.sponsor{position:fixed;left:0;right:0;bottom:0;padding:10px 14px max(10px,env(safe-area-inset-bottom));background:#fffefaed;border-top:1px solid var(--line);text-align:center;color:#53645a;font-size:12px;font-weight:700;backdrop-filter:blur(8px)}.sponsor[hidden]{display:none}.sponsor a{color:var(--green)}@media print{.sponsor{display:none}body{padding-bottom:0}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-inner"><div class="brand">Dhobi Desk</div><h1 id="shop-name">Order tracking</h1><p class="area" id="shop-area"></p><p class="updated" id="updated">Last updated: —</p></div></header>
+  <main class="wrap"><label for="search" class="sr-only">Search by token or last four phone digits</label><input class="search" id="search" type="search" autocomplete="off" inputmode="search" placeholder="Search Token # or Last 4 Phone Digits..." aria-label="Search Token # or Last 4 Phone Digits...">
+    <div class="tabs" role="tablist"><button class="tab" id="ready-tab" role="tab" aria-selected="true">Ready / Done <span class="count" id="ready-count">0</span></button><button class="tab" id="pending-tab" role="tab" aria-selected="false">Pending <span class="count" id="pending-count">0</span></button></div>
+    <section class="list" id="orders" aria-live="polite"></section>
+  </main>
+  <footer class="sponsor" id="sponsor" hidden></footer>
+  <script>
+  (() => {
+    'use strict';
+    const $ = id => document.getElementById(id), params = new URLSearchParams(location.search), id = params.get('shopId') || '';
+    const validId = /^[A-Za-z0-9_-]{1,90}$/.test(id), AREA_NAMES = { 'johar-town':'Johar Town','dha-lahore':'DHA Lahore','gulberg':'Gulberg','f-10-islamabad':'F-10 Islamabad' };
+    let payload = null, active = 'ready', sponsorText = '', sponsorTextUr = '';
+    const money = value => new Intl.NumberFormat('en-PK-u-nu-latn').format(Number(value)||0);
+    const safeText = value => String(value || '').replace(/[\u0000-\u001f\u007f]/g,'').slice(0,120);
+    function validPayload(value) { return value && value.shopId === id && typeof value.shopName === 'string' && typeof value.area === 'string' && Array.isArray(value.pending) && Array.isArray(value.done); }
+    function pluralize(name, qty) { const value=safeText(name);if(qty<=1||/^pants$/i.test(value))return value;if(/^dress$/i.test(value))return 'Dresses';if(/^coat$/i.test(value))return 'Coats';if(/^shirt$/i.test(value))return 'Shirts';return `${value}s`; }
+    function itemsText(items) { const list=(Array.isArray(items)?items:[]).filter(item=>item&&typeof item.name==='string').map(item=>`${Math.max(1,Math.floor(Number(item.qty)||1))} ${pluralize(item.name,Math.max(1,Math.floor(Number(item.qty)||1)))}`);return list.length<2?(list[0]||''):list.length===2?`${list[0]} and ${list[1]}`:`${list.slice(0,-1).join(', ')} and ${list.at(-1)}`; }
+    function render() {
+      const host=$('orders'), q=$('search').value.trim().toLowerCase(), rows=active==='ready'?payload?.done||[]:payload?.pending||[];
+      const filtered=rows.filter(order=>!q||String(order.token)===q.replace(/^token\s*#?\s*/i,'')||String(order.last4||'').includes(q.replace(/\D/g,''))&&q.replace(/\D/g,'').length>0);
+      host.replaceChildren();
+      if(!validId){const e=document.createElement('div');e.className='empty error';e.textContent='This tracking link is not valid. Please scan the QR code from your shop.';host.append(e);return;}
+      if(!payload){const e=document.createElement('div');e.className='empty';e.textContent='Order status is not available yet. Please contact the shop for an update.';host.append(e);return;}
+      if(!filtered.length){const e=document.createElement('div');e.className='empty';e.textContent=q?'No matching orders found.':'No orders in this list right now.';host.append(e);return;}
+      filtered.forEach(order=>{
+        const card=document.createElement('article');card.className='order';
+        const top=document.createElement('div');top.className='order-top';const token=document.createElement('div');token.className='token';token.textContent=`Token #${Math.max(0,Math.floor(Number(order.token)||0))}`;
+        const badge=document.createElement('span');badge.className=`badge ${active==='ready'?'ready':'pending'}`;badge.textContent=active==='ready'?'READY':'IN PROGRESS';top.append(token,badge);
+        const phone=document.createElement('div');phone.className='phone';phone.textContent=`Phone: •••• ${/^\d{4}$/.test(String(order.last4||''))?order.last4:'••••'}`;
+        const items=document.createElement('div');items.className='items';items.textContent=itemsText(order.items);
+        const total=document.createElement('div');total.className='total';total.textContent=`Rs ${money(order.total)}`;
+        card.append(top,phone,items,total);host.append(card);
+      });
+    }
+    function setTab(next) { active=next;$('ready-tab').setAttribute('aria-selected',String(next==='ready'));$('pending-tab').setAttribute('aria-selected',String(next==='pending'));render(); }
+    function validSponsor(config, area) { if(!config||config.active!==true||typeof config.sponsorText!=='string'||!config.sponsorText.trim()||config.area!==area||!/^\d{4}-\d{2}-\d{2}$/.test(config.expiryDate||''))return false;const [y,m,d]=config.expiryDate.split('-').map(Number),date=new Date(Date.UTC(y,m-1,d)),today=new Date(),localDate=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;return date.getUTCFullYear()===y&&date.getUTCMonth()===m-1&&date.getUTCDate()===d&&localDate<=config.expiryDate; }
+    async function getSponsor(path,key,area,cache=true) { try {const response=await fetch(path,{cache:'no-store'});if(!response.ok){if(response.status<500)localStorage.removeItem(key);else throw Error('temporary sponsor server error');}else{const config=await response.json();if(validSponsor(config,area)){if(cache)localStorage.setItem(key,JSON.stringify(config));return config;}localStorage.removeItem(key);return null;}}catch{try{const value=JSON.parse(localStorage.getItem(key)||'null');return validSponsor(value,area)?value:null;}catch{return null;}}return null; }
+    async function loadSponsor() { if(payload?.pro)return;const national=await getSponsor('./sponsors/national.json','dhobi.sponsor.national.v1','national');const local=national||await getSponsor(`./sponsors/${encodeURIComponent(payload?.area||'')}.json`,`dhobi.sponsor.area.${payload?.area||''}.v1`,payload?.area||'');const config=local||await getSponsor('./sponsors/default.json','dhobi.sponsor.default.v1','default',false);if(!config)return;sponsorText=config.sponsorText.trim();sponsorTextUr=typeof config.sponsorTextUr==='string'?config.sponsorTextUr.trim():'';const footer=$('sponsor');footer.hidden=false;footer.textContent=`Sponsored by: ${sponsorText}`; }
+    async function load() { if(!validId){render();return;}try{const response=await fetch(`./status/${encodeURIComponent(id)}.json`,{cache:'no-store'});if(response.ok){const data=await response.json();if(validPayload(data)){payload={shopId:id,shopName:safeText(data.shopName),area:safeText(data.area),pro:data.pro===true,updatedAt:data.updatedAt,pending:data.pending.filter(item=>item&&/^\d{4}$/.test(String(item.last4||''))),done:data.done.filter(item=>item&&/^\d{4}$/.test(String(item.last4||'')))};}}}catch{}if(payload){document.title=`${payload.shopName} · Dhobi Desk`;$('shop-name').textContent=payload.shopName;$('shop-area').textContent=`${AREA_NAMES[payload.area]||payload.area.replace(/-/g,' ').replace(/\b\w/g,char=>char.toUpperCase())} · Dhobi Desk`;$('updated').textContent=`Last updated: ${payload.updatedAt&&Number.isFinite(Date.parse(payload.updatedAt))?new Date(payload.updatedAt).toLocaleString():'—'}`;$('ready-count').textContent=payload.done.length;$('pending-count').textContent=payload.pending.length;}render();await loadSponsor(); }
+    $('ready-tab').addEventListener('click',()=>setTab('ready'));$('pending-tab').addEventListener('click',()=>setTab('pending'));$('search').addEventListener('input',render);load();
+  })();
+  </script>
+</body>
+</html>

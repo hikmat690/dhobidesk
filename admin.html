@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0F6848"><title>Dhobi Desk • Sponsor Admin</title>
+  <style>
+    :root{color-scheme:light;--green:#0F6848;--pale:#f4f6f5;--line:#d9e5df;--ink:#20352d;--muted:#5c7067;--red:#a93333}*{box-sizing:border-box}body{margin:0;background:var(--pale);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{width:min(920px,100% - 28px);margin:28px auto}.top,.card{background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 8px 28px #1232}.top{background:var(--green);color:white;margin-bottom:18px}.top h1{margin:0}.top p{margin:.25rem 0 0;color:#d8eee4}.card{margin:16px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}label,legend{font-weight:700}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:white;color:var(--ink)}textarea{min-height:130px;resize:vertical}input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #69c39b;outline-offset:2px}button{border:1px solid var(--line);border-radius:12px;padding:11px 15px;background:white;color:var(--green);font-weight:700;cursor:pointer}button.primary{background:var(--green);color:white;border-color:var(--green)}button.danger{color:var(--red)}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.radios{display:flex;gap:18px;flex-wrap:wrap}.radios label{font-weight:500}.radios input{width:auto}.hint,.note{color:var(--muted);font-size:.92rem}.note{padding:12px 14px;background:#fff8e8;border:1px solid #ebd8a9;border-radius:12px}.counter{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem}.preview{border-left:4px solid var(--green);background:#eff7f2;padding:15px;border-radius:8px;white-space:pre-wrap}.status{min-height:1.5em;color:var(--green);font-weight:600}.hidden{display:none!important}.quick{display:flex;flex-wrap:wrap;gap:8px}.code{font:13px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}header{display:flex;align-items:center;justify-content:space-between;gap:12px}h2{margin:0 0 16px;font-size:1.25rem}.tag{display:inline-block;background:#e5f4ec;color:var(--green);border-radius:30px;padding:3px 10px;font-size:.85rem;font-weight:700}.shops-table-wrap{overflow-x:auto;margin-top:16px;border:1px solid var(--line);border-radius:14px;background:white}#shops-table{width:100%;min-width:780px;border-collapse:collapse;text-align:left}#shops-table th,#shops-table td{padding:12px 10px;border-bottom:1px solid #e9efeb;vertical-align:middle}#shops-table th{background:#f6f9f7;color:var(--muted);font-size:.82rem;white-space:nowrap}#shops-table td{font-size:.9rem}#shops-table tr:last-child td{border-bottom:0}.plan-badge{display:inline-flex;border-radius:999px;padding:4px 9px;background:#edf3ef;color:#53635b;font-size:.78rem;font-weight:750;white-space:nowrap}.plan-badge.pro{background:#def4e8;color:var(--green)}.plan-badge.suspended{background:#fff0ed;color:var(--red)}.shop-actions{display:flex;gap:6px;flex-wrap:wrap}.shop-actions button,.shop-actions a{width:auto;padding:7px 9px;border-radius:9px;font-size:.78rem;text-decoration:none;white-space:nowrap}.shop-actions a{border:1px solid var(--line);background:#fff;color:var(--green);font-weight:700}.shop-empty{text-align:center;color:var(--muted);padding:22px!important}.admin-qr-dialog{border:0;padding:0;border-radius:18px;width:min(450px,calc(100vw - 24px));box-shadow:0 20px 70px #1235}.admin-qr-sheet{padding:22px;text-align:center}.admin-qr-image{width:280px;max-width:75vw;margin:14px auto;padding:12px;border:1px solid var(--line);border-radius:12px}.admin-qr-image svg{display:block;width:100%;height:auto}.admin-qr-url{font-size:12px;overflow-wrap:anywhere;color:var(--muted)}.admin-qr-dialog[open]{display:block}@media print{body.admin-qr-print>*:not(#admin-qr-dialog){display:none!important}body.admin-qr-print #admin-qr-dialog{display:block!important;position:static!important;width:100%!important;max-height:none!important;box-shadow:none!important}.admin-qr-sheet .sheet-head button,.admin-qr-sheet .actions{display:none!important}.admin-qr-image{width:340px;border:0}}@media(max-width:640px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.wrap{margin:14px auto}.actions button{flex:1 1 140px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><div><h1>Sponsor manager</h1><p>Dhobi Desk static ad configuration</p></div><span class="tag">Browser only</span></header>
+  <section class="card" id="pin-screen" aria-labelledby="lock-title"><h2 id="lock-title">Admin access</h2><p class="note">This PIN is a convenience lock only. Anyone with the site files can inspect or bypass it. Do not treat this static page as fraud-proof access control.</p><div class="field"><label for="admin-pin">PIN</label><input id="admin-pin" type="password" inputmode="numeric" autocomplete="current-password" aria-describedby="pin-error"></div><div class="actions"><button class="primary" id="unlock">Unlock</button></div><p class="status" id="pin-error" role="status"></p></section>
+  <div id="manager" class="hidden">
+    <section class="card"><h2>Ad configuration</h2>
+      <fieldset class="field"><legend>Target scope</legend><div class="radios"><label><input type="radio" name="scope" value="local" checked> Local area ad</label><label><input type="radio" name="scope" value="national"> National ad (all shops)</label></div></fieldset>
+      <div class="grid" style="margin-top:16px">
+        <div class="field" id="area-field"><label for="area">Area slug</label><input id="area" value="johar-town" maxlength="80" placeholder="johar-town" autocomplete="off"><small class="hint">Lowercase words separated by hyphens.</small></div>
+        <div class="field"><label for="expiry">Expiry date</label><input id="expiry" type="date"></div>
+        <div class="field full"><div class="quick"><button type="button" data-days="30">+30 Days</button><button type="button" data-days="90">+90 Days</button><button type="button" data-year="1">+1 Year</button></div></div>
+        <div class="field full"><label for="sponsor-text">Sponsor ad line (English)</label><input id="sponsor-text" maxlength="180" placeholder="Al-Noor Optical, Johar Town — Free Eye Test & 15% Off"><div class="counter"><span>Keep it to one short line</span><span id="counter">0 / 70 characters · 0 words</span></div></div>
+        <div class="field full"><label for="sponsor-urdu">Sponsor ad line (Urdu, optional)</label><input id="sponsor-urdu" maxlength="180" dir="rtl" placeholder="النور آپٹیکل، جوہر ٹاؤن — مفت معائنہ"></div>
+        <div class="field full"><label for="payment-ref">Payment verification note</label><input id="payment-ref" maxlength="160" placeholder="EasyPaisa / JazzCash Rs 4,000 - Paid"></div>
+        <div class="field full"><label class="radios"><input id="active" type="checkbox" checked> Active (Paid)</label><small class="hint">Turn off to pause this sponsor config.</small></div>
+      </div>
+      <h3>Customer message preview</h3><div id="preview" class="preview">Order ready. Sponsor line will appear here.</div>
+      <div class="actions"><button class="primary" id="download">Download JSON</button><button id="copy-json">Copy JSON</button></div><p id="ad-status" class="status" role="status"></p>
+    </section>
+    <section class="card"><h2>Optional GitHub publishing</h2><p class="hint">A fine-grained token with access only to this repository is recommended. The token is saved in this browser's local storage until cleared. GitHub publishing sends it to api.github.com.</p>
+      <div class="grid"><div class="field"><label for="repo-owner">Owner</label><input id="repo-owner" placeholder="your-account"></div><div class="field"><label for="repo-name">Repository</label><input id="repo-name" placeholder="laundry-app"></div><div class="field"><label for="repo-branch">Branch</label><input id="repo-branch" value="main"></div><div class="field"><label for="github-token">Personal access token</label><input id="github-token" type="password" autocomplete="off"></div></div>
+      <div class="actions"><button id="save-github">Save publishing settings</button><button class="primary" id="publish">Publish to GitHub</button><button class="danger" id="clear-github">Clear saved token</button></div><p id="github-status" class="status" role="status"></p>
+    </section>
+    <section class="card"><h2>Shop onboarding link</h2><div class="grid"><div class="field"><label for="shop-name">Shop name</label><input id="shop-name" placeholder="Al-Madina Dry Cleaners"></div><div class="field"><label for="shop-area">Area slug</label><input id="shop-area" value="johar-town" placeholder="johar-town"></div><div class="field full"><label><input id="shop-pro" type="checkbox" style="width:auto"> Pro shop (hide sponsor)</label></div><div class="field full"><label for="base-url">App base URL</label><input id="base-url" inputmode="url"></div><div class="field full"><label for="onboarding-link">Ready-to-share link</label><input id="onboarding-link" class="code" readonly></div></div><div class="actions"><button id="copy-link" class="primary">Copy onboarding link</button></div><p id="link-status" class="status" role="status"></p></section>
+    <section class="card" id="shops-directory"><h2>Registered Shops Directory</h2><p class="note">This directory is a public static file when published. Shop WhatsApp numbers and notes in <code>shops.json</code> can be read by anyone with the app URL; only add details approved for publication.</p>
+      <form id="shop-form" novalidate><input id="shop-id" type="hidden"><div class="grid">
+        <div class="field"><label for="directory-shop-name">Shop name</label><input id="directory-shop-name" maxlength="60" required placeholder="Al-Madina Dry Cleaners"></div>
+        <div class="field"><label for="directory-area">Area slug</label><input id="directory-area" maxlength="80" required placeholder="johar-town"></div>
+        <div class="field"><label for="directory-whatsapp">Shopkeeper WhatsApp number</label><input id="directory-whatsapp" type="tel" inputmode="tel" required placeholder="03001234567"></div>
+        <div class="field"><label for="directory-plan">Plan / status</label><select id="directory-plan"><option value="free">Free (With Ads)</option><option value="pro">Pro (Ad-Free)</option><option value="suspended">Suspended / Inactive</option></select></div>
+        <div class="field full"><label for="directory-notes">Notes / payment reference (optional)</label><input id="directory-notes" maxlength="240" placeholder="Pro Rs 800 paid via JazzCash"></div>
+      </div><div class="actions"><button class="primary" id="save-shop" type="submit">Add shop</button><button id="cancel-shop-edit" type="button" class="hidden">Cancel edit</button></div><p id="shop-form-status" class="status" role="status"></p></form>
+      <div class="field" style="margin-top:20px"><label for="shops-search">Search by shop, area, or WhatsApp</label><input id="shops-search" type="search" placeholder="Search registered shops"></div>
+      <div class="shops-table-wrap"><table id="shops-table"><thead><tr><th>Shop Name</th><th>Area</th><th>WhatsApp #</th><th>Status / Plan</th><th>Actions</th></tr></thead><tbody id="shops-rows"></tbody></table></div>
+      <div class="actions"><button id="download-shops">Download shops.json</button><button class="primary" id="publish-shops">Publish shops.json to GitHub</button></div><p id="shops-status" class="status" role="status"></p>
+    </section>
+  </div>
+</main>
+<dialog id="admin-qr-dialog" class="admin-qr-dialog"><div class="admin-qr-sheet"><header class="sheet-head"><h2 id="admin-qr-title">Shop QR Code</h2><button id="admin-qr-close" type="button" aria-label="Close">×</button></header><div id="admin-qr-image" class="admin-qr-image"></div><p id="admin-qr-url" class="admin-qr-url"></p><div class="actions"><button id="admin-qr-print" type="button" class="primary">Print / Save QR Poster</button></div></div></dialog>
+<script src="./qr.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id), KEY = 'dhobi.admin.github.v1', SHOP_KEY = 'dhobi.admin.shops.v1', SESSION = 'dhobi.admin.unlocked.v1', DEFAULT_PIN = '7860';
+  let shops = [], editingShopId = '';
+  const slug = value => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+  const scope = () => document.querySelector('input[name="scope"]:checked').value;
+  const filename = () => scope() === 'national' ? 'national.json' : `${slug($('area').value)}.json`;
+  const utf8Base64 = value => { const bytes = new TextEncoder().encode(value); let binary = ''; bytes.forEach(byte => binary += String.fromCharCode(byte)); return btoa(binary); };
+  const setStatus = (id, message, error = false) => { $(id).textContent = message; $(id).style.color = error ? 'var(--red)' : 'var(--green)'; };
+  const stored = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
+  function buildConfig() { const area = scope() === 'national' ? 'national' : slug($('area').value); return { area, active: $('active').checked, sponsorText: $('sponsor-text').value.trim().replace(/[\r\n]+/g, ' '), ...( $('sponsor-urdu').value.trim() ? { sponsorTextUr: $('sponsor-urdu').value.trim().replace(/[\r\n]+/g, ' ') } : {}), expiryDate: $('expiry').value, paymentRef: $('payment-ref').value.trim().slice(0, 160) }; }
+  function update() { const text = $('sponsor-text').value.trim().replace(/[\r\n]+/g, ' '), words = text ? text.split(/\s+/).length : 0; $('counter').textContent = `${text.length} / 70 characters · ${words} words`; $('area-field').classList.toggle('hidden', scope() === 'national'); $('preview').textContent = `Assalam-o-Alaikum! Your order is ready.\n{items}\nToken #{token} · Total: Rs {total}\n${text || '[Sponsor line]'}`; $('download').textContent = `Download ${filename()}`; }
+  function jsonText() { const config = buildConfig(); if (scope() === 'local' && !config.area) throw Error('Enter a valid area slug.'); if (!config.expiryDate || !/^\d{4}-\d{2}-\d{2}$/.test(config.expiryDate)) throw Error('Choose a valid expiry date.'); if (config.active && !config.sponsorText) throw Error('An active ad needs sponsor text.'); if (/[\r\n]/.test(config.sponsorText)) throw Error('Sponsor ad must be one line.'); return JSON.stringify(config, null, 2) + '\n'; }
+  function filenameSafe() { const name = filename(); if (!/^(national|[a-z0-9]+(?:-[a-z0-9]+)*)\.json$/.test(name)) throw Error('Enter a valid area slug.'); return name; }
+  function download() { try { const data = jsonText(), name = filenameSafe(), link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); link.download = name; link.click(); URL.revokeObjectURL(link.href); setStatus('ad-status', `Downloaded sponsors/${name}`); } catch (error) { setStatus('ad-status', error.message, true); } }
+  async function copy(text, target) { try { await navigator.clipboard.writeText(text); setStatus(target, 'Copied to clipboard.'); } catch { setStatus(target, 'Clipboard access is unavailable in this browser.', true); } }
+  async function publish() { try { const data = jsonText(), name = filenameSafe(), cfg = stored(), owner = $('repo-owner').value.trim(), repo = $('repo-name').value.trim(), branch = $('repo-branch').value.trim() || 'main', token = $('github-token').value.trim(); if (!owner || !repo || !token) throw Error('Enter the owner, repository, and token first.'); const path = `sponsors/${name}`, endpoint = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${path}`; const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }; const existing = await fetch(`${endpoint}?ref=${encodeURIComponent(branch)}`, { headers }); let sha; if (existing.ok) sha = (await existing.json()).sha; else if (existing.status !== 404) throw Error(`GitHub lookup failed (${existing.status}).`); const response = await fetch(endpoint, { method: 'PUT', headers, body: JSON.stringify({ message: `Update sponsor config: ${name}`, content: utf8Base64(data), branch, ...(sha ? { sha } : {}) }) }); if (!response.ok) { const body = await response.json().catch(() => ({})); throw Error(body.message || `GitHub publish failed (${response.status}).`); } setStatus('github-status', `Published sponsors/${name} to ${owner}/${repo}@${branch}.`); } catch (error) { setStatus('github-status', error.message, true); } }
+  function makeOnboardingLink() { try { let base = new URL($('base-url').value.trim()); base.search = ''; base.hash = ''; base.searchParams.set('shop', $('shop-name').value.trim()); base.searchParams.set('area', slug($('shop-area').value)); if ($('shop-pro').checked) base.searchParams.set('pro', '1'); $('onboarding-link').value = base.href; } catch { $('onboarding-link').value = ''; } }
+  const cleanShopName = value => String(value || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const normalizePhone = value => { const digits = String(value || '').replace(/\D/g, ''); if (/^03\d{9}$/.test(digits)) return `92${digits.slice(1)}`; if (/^923\d{9}$/.test(digits)) return digits; return null; };
+  const formatPhone = value => { const digits = String(value || '').replace(/\D/g, '').replace(/^92/, '0'); return digits.length === 11 ? `${digits.slice(0,4)} ${digits.slice(4)}` : value; };
+  function normalizeDirectory(data) {
+    const input = Array.isArray(data) ? data : data?.shops;
+    if (!Array.isArray(input)) return null;
+    const seen = new Set(), records = [];
+    for (const raw of input.slice(0, 5000)) {
+      if (!raw || typeof raw !== 'object') continue;
+      const id = String(raw.id || '').trim(), shopName = cleanShopName(raw.shopName), area = slug(raw.area), whatsapp = normalizePhone(raw.whatsapp);
+      if (!/^[a-zA-Z0-9_-]{1,90}$/.test(id) || seen.has(id) || !shopName || !area || !whatsapp) continue;
+      seen.add(id);
+      const plan = ['free','pro','suspended'].includes(raw.plan) ? raw.plan : raw.pro === true ? 'pro' : 'free';
+      const status = raw.status === 'suspended' || plan === 'suspended' ? 'suspended' : 'active';
+      const pro = status === 'active' && (raw.pro === true || plan === 'pro');
+      records.push({ id, shopName, area, whatsapp, plan: status === 'suspended' ? 'suspended' : pro ? 'pro' : 'free', pro, status, notes: typeof raw.notes === 'string' ? raw.notes.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 240) : '' });
+    }
+    if (input.length && !records.length) return null;
+    return { version: 1, shops: records };
+  }
+  function exportDirectory() { return JSON.stringify({ version: 1, shops }, null, 2) + '\n'; }
+  function persistShops(message = 'Directory saved in this browser.') {
+    try { localStorage.setItem(SHOP_KEY, exportDirectory()); setStatus('shop-form-status', message); }
+    catch { setStatus('shop-form-status', 'Could not save the directory in browser storage.', true); }
+  }
+  function appUrlForShop(shop) {
+    const url = new URL('./index.html', location.href); url.search = ''; url.hash = '';
+    url.searchParams.set('shopId', shop.id); url.searchParams.set('shop', shop.shopName); url.searchParams.set('area', shop.area); url.searchParams.set('pro', shop.pro ? '1' : '0');
+    return url.href;
+  }
+  function onboardingUrlForShop(shop) {
+    let base; try { base = new URL($('base-url').value.trim()); } catch { base = new URL('./', location.href); }
+    const url = new URL('./index.html', base); url.search = ''; url.hash = '';
+    url.searchParams.set('shopId', shop.id); url.searchParams.set('shop', shop.shopName); url.searchParams.set('area', shop.area); url.searchParams.set('pro', shop.pro ? '1' : '0');
+    return url.href;
+  }
+  function openDirectoryQr(shop) {
+    const url = new URL('./track.html', location.href); url.search = ''; url.searchParams.set('shopId', shop.id);
+    $('admin-qr-title').textContent = `${shop.shopName} · Customer QR`;
+    $('admin-qr-url').textContent = url.href;
+    $('admin-qr-image').innerHTML = window.DhobiQR.toSvg(url.href, { size: 320 });
+    $('admin-qr-dialog').showModal();
+  }
+  function makeActionButton(label, handler, danger = false) {
+    const button = document.createElement('button'); button.type = 'button'; button.textContent = label; if (danger) button.className = 'danger'; button.addEventListener('click', handler); return button;
+  }
+  function renderShops() {
+    const host = $('shops-rows'); if (!host) return;
+    host.replaceChildren();
+    const query = $('shops-search').value.trim().toLowerCase(), digits = query.replace(/\D/g, '');
+    const phoneQuery = normalizePhone(query) || (digits.startsWith('03') ? `92${digits.slice(1)}` : digits);
+    const visible = shops.filter(shop => `${shop.shopName} ${shop.area}`.toLowerCase().includes(query) || (phoneQuery && shop.whatsapp.includes(phoneQuery)));
+    if (!visible.length) { const row = document.createElement('tr'), cell = document.createElement('td'); cell.colSpan = 5; cell.className = 'shop-empty'; cell.textContent = shops.length ? 'No shops match this search.' : 'No shops registered yet.'; row.append(cell); host.append(row); return; }
+    visible.forEach(shop => {
+      const row = document.createElement('tr');
+      for (const value of [shop.shopName, shop.area, `+92 ${shop.whatsapp.slice(2,5)} ${shop.whatsapp.slice(5)}`]) { const cell = document.createElement('td'); cell.textContent = value; row.append(cell); }
+      const badgeCell = document.createElement('td'), badge = document.createElement('span'); badge.className = `plan-badge ${shop.status === 'suspended' ? 'suspended' : shop.pro ? 'pro' : ''}`; badge.textContent = shop.status === 'suspended' ? 'Suspended' : shop.pro ? 'Pro · Ad-free' : 'Free · With ads'; badgeCell.append(badge); row.append(badgeCell);
+      const actionsCell = document.createElement('td'), actions = document.createElement('div'); actions.className = 'shop-actions';
+      const open = document.createElement('a'); open.href = appUrlForShop(shop); open.target = '_blank'; open.rel = 'noopener noreferrer'; open.textContent = 'Open Shop'; actions.append(open);
+      const message = `Assalam-o-Alaikum ${shop.shopName}! Dhobi Desk app setup ke liye aapka link: ${onboardingUrlForShop(shop)}`;
+      const whatsapp = document.createElement('a'); whatsapp.href = `https://wa.me/${shop.whatsapp}?text=${encodeURIComponent(message)}`; whatsapp.target = '_blank'; whatsapp.rel = 'noopener noreferrer'; whatsapp.textContent = 'WhatsApp'; actions.append(whatsapp);
+      actions.append(makeActionButton('QR Code', () => openDirectoryQr(shop)));
+      actions.append(makeActionButton('Edit', () => loadShopForEdit(shop.id)));
+      actions.append(makeActionButton('Delete', () => deleteShop(shop.id), true));
+      actionsCell.append(actions); row.append(actionsCell); host.append(row);
+    });
+  }
+  async function loadShopDirectory() {
+    let directory = null;
+    try { const response = await fetch('./shops.json', { cache: 'no-store' }); if (response.ok) directory = normalizeDirectory(await response.json()); } catch {}
+    if (!directory) { try { directory = normalizeDirectory(JSON.parse(localStorage.getItem(SHOP_KEY) || 'null')); } catch {} }
+    shops = directory?.shops || [];
+    if (directory) { try { localStorage.setItem(SHOP_KEY, JSON.stringify(directory)); } catch {} }
+    renderShops();
+    if (!directory) setStatus('shops-status', 'Could not load shops.json or a local directory cache.', true);
+  }
+  function clearShopForm() { editingShopId = ''; $('shop-id').value = ''; $('shop-form').reset(); $('directory-plan').value = 'free'; $('save-shop').textContent = 'Add shop'; $('cancel-shop-edit').classList.add('hidden'); }
+  function loadShopForEdit(id) {
+    const shop = shops.find(item => item.id === id); if (!shop) return;
+    editingShopId = shop.id; $('shop-id').value = shop.id; $('directory-shop-name').value = shop.shopName; $('directory-area').value = shop.area; $('directory-whatsapp').value = formatPhone(shop.whatsapp); $('directory-plan').value = shop.status === 'suspended' ? 'suspended' : shop.pro ? 'pro' : 'free'; $('directory-notes').value = shop.notes; $('save-shop').textContent = 'Save changes'; $('cancel-shop-edit').classList.remove('hidden'); $('shop-form-status').textContent = 'Editing this shop. Update fields and save.'; $('directory-shop-name').focus();
+  }
+  function saveShop(event) {
+    event.preventDefault();
+    const shopName = cleanShopName($('directory-shop-name').value), area = slug($('directory-area').value), whatsapp = normalizePhone($('directory-whatsapp').value), plan = $('directory-plan').value;
+    if (!shopName) { setStatus('shop-form-status', 'Enter a shop name.', true); $('directory-shop-name').focus(); return; }
+    if (!area) { setStatus('shop-form-status', 'Enter a valid area slug.', true); $('directory-area').focus(); return; }
+    if (!whatsapp) { setStatus('shop-form-status', 'Enter a valid Pakistani WhatsApp number (03001234567).', true); $('directory-whatsapp').focus(); return; }
+    if (!['free','pro','suspended'].includes(plan)) { setStatus('shop-form-status', 'Choose a valid plan/status.', true); $('directory-plan').focus(); return; }
+    const id = editingShopId || `shop-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
+    const record = { id, shopName, area, whatsapp, plan, pro: plan === 'pro', status: plan === 'suspended' ? 'suspended' : 'active', notes: $('directory-notes').value.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 240) };
+    const index = shops.findIndex(shop => shop.id === id); if (index < 0) shops.push(record); else shops[index] = record;
+    persistShops(index < 0 ? 'Shop added. Download or publish shops.json to sync it to the live app.' : 'Shop updated. Publish shops.json to sync changes to the live app.');
+    clearShopForm(); renderShops();
+  }
+  function deleteShop(id) {
+    const shop = shops.find(item => item.id === id); if (!shop || !confirm(`Delete ${shop.shopName} from the directory?`)) return;
+    shops = shops.filter(item => item.id !== id); if (editingShopId === id) clearShopForm();
+    persistShops('Shop removed from the local directory. Publish shops.json to sync the removal.'); renderShops();
+  }
+  function downloadShops() {
+    const link = document.createElement('a'), url = URL.createObjectURL(new Blob([exportDirectory()], { type: 'application/json' }));
+    link.href = url; link.download = 'shops.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); setStatus('shops-status', 'Downloaded shops.json.');
+  }
+  async function publishShops() {
+    try {
+      const owner = $('repo-owner').value.trim(), repo = $('repo-name').value.trim(), branch = $('repo-branch').value.trim() || 'main', token = $('github-token').value.trim();
+      if (!owner || !repo || !token) throw Error('Enter owner, repository, and token in GitHub publishing settings first.');
+      const endpoint = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/shops.json`, headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+      const existing = await fetch(`${endpoint}?ref=${encodeURIComponent(branch)}`, { headers }); let sha;
+      if (existing.ok) sha = (await existing.json()).sha; else if (existing.status !== 404) throw Error(`GitHub lookup failed (${existing.status}).`);
+      const response = await fetch(endpoint, { method: 'PUT', headers, body: JSON.stringify({ message: 'Update registered shops directory', content: utf8Base64(exportDirectory()), branch, ...(sha ? { sha } : {}) }) });
+      if (!response.ok) { const body = await response.json().catch(() => ({})); throw Error(body.message || `GitHub publish failed (${response.status}).`); }
+      setStatus('shops-status', `Published shops.json to ${owner}/${repo}@${branch}.`);
+    } catch (error) { setStatus('shops-status', error.message, true); }
+  }
+  $('unlock').addEventListener('click', () => { if ($('admin-pin').value === DEFAULT_PIN) { sessionStorage.setItem(SESSION, '1'); $('pin-screen').classList.add('hidden'); $('manager').classList.remove('hidden'); } else setStatus('pin-error', 'PIN is incorrect.', true); });
+  $('admin-pin').addEventListener('keydown', event => { if (event.key === 'Enter') $('unlock').click(); });
+  if (sessionStorage.getItem(SESSION) === '1') { $('pin-screen').classList.add('hidden'); $('manager').classList.remove('hidden'); }
+  document.querySelectorAll('input[name="scope"]').forEach(input => input.addEventListener('change', update));
+  ['area','sponsor-text','sponsor-urdu','expiry','payment-ref','active'].forEach(id => $(id).addEventListener('input', update));
+  $('area').addEventListener('change', () => { $('area').value = slug($('area').value); update(); });
+  document.querySelectorAll('[data-days],[data-year]').forEach(button => button.addEventListener('click', () => { const d = new Date(); if (button.dataset.year) d.setFullYear(d.getFullYear() + Number(button.dataset.year)); else d.setDate(d.getDate() + Number(button.dataset.days)); $('expiry').value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; update(); }));
+  $('download').addEventListener('click', download); $('copy-json').addEventListener('click', async () => { try { await copy(jsonText(), 'ad-status'); } catch (error) { setStatus('ad-status', error.message, true); } }); $('publish').addEventListener('click', publish);
+  $('save-github').addEventListener('click', () => { localStorage.setItem(KEY, JSON.stringify({ owner: $('repo-owner').value.trim(), repo: $('repo-name').value.trim(), branch: $('repo-branch').value.trim() || 'main', token: $('github-token').value.trim() })); setStatus('github-status', 'Publishing settings saved in this browser.'); });
+  $('clear-github').addEventListener('click', () => { localStorage.removeItem(KEY); $('repo-owner').value = $('repo-name').value = $('github-token').value = ''; $('repo-branch').value = 'main'; setStatus('github-status', 'Saved token and settings cleared.'); });
+  const gh = stored(); $('repo-owner').value = gh.owner || ''; $('repo-name').value = gh.repo || ''; $('repo-branch').value = gh.branch || 'main'; $('github-token').value = gh.token || '';
+  $('base-url').value = new URL('./', location.href).href; ['shop-name','shop-area','shop-pro','base-url'].forEach(id => $(id).addEventListener('input', makeOnboardingLink)); $('copy-link').addEventListener('click', () => $('onboarding-link').value ? copy($('onboarding-link').value, 'link-status') : setStatus('link-status', 'Enter a valid app URL, shop name, and area.', true));
+  $('shop-form').addEventListener('submit', saveShop); $('cancel-shop-edit').addEventListener('click', clearShopForm); $('shops-search').addEventListener('input', renderShops);
+  $('download-shops').addEventListener('click', downloadShops); $('publish-shops').addEventListener('click', publishShops);
+  $('admin-qr-close').addEventListener('click', () => $('admin-qr-dialog').close()); $('admin-qr-dialog').addEventListener('click', event => { if (event.target === $('admin-qr-dialog')) $('admin-qr-dialog').close(); });
+  $('admin-qr-print').addEventListener('click', () => { document.body.classList.add('admin-qr-print'); window.print(); setTimeout(() => document.body.classList.remove('admin-qr-print'), 500); });
+  const start = new Date(); start.setDate(start.getDate() + 30); $('expiry').value = `${start.getFullYear()}-${String(start.getMonth()+1).padStart(2,'0')}-${String(start.getDate()).padStart(2,'0')}`; update(); makeOnboardingLink();
+  loadShopDirectory();
+})();
+</script>
+</body>
+</html>
