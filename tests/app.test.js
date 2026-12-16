@@ -685,7 +685,8 @@ test('sponsorship footer uses a red call to action and a clickable WhatsApp numb
   assert.equal(document.querySelector('#status'), null);
   assert.equal(document.querySelector('#sponsor-sub'), null);
   assert.match(document.querySelector('#sponsor-line').textContent, /Want to sponsor Dhobi Desk?/);
-  assert.equal(document.querySelector('#sponsor-line a').href.startsWith('https://wa.me/923317252853?text='), true);
+  assert.equal(document.querySelector('#sponsor-line a').href.startsWith('https://wa.me/923317253853?text='), true);
+  assert.equal(document.querySelector('#sponsor-line a').textContent, '0331 7253853');
 });
 test('customer tracking has separate exact token and last-four phone searches across status tabs', async t => {
   const payload = { shopId: 'al-madina', shopName: 'Al-Madina Dry Cleaners', area: 'johar-town', pro: true, updatedAt: '2026-12-16T10:00:00.000Z',
