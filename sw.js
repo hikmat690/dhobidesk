@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dhobi-desk-v12';
+const CACHE_NAME = 'dhobi-desk-v13';
 const SHELL = ['./', './index.html', './admin.html', './track.html', './qr.js', './manifest.json', './shops.json'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));

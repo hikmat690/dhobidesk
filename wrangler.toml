@@ -1,0 +1,10 @@
+name = "dhobidesk-tracking"
+main = "worker.mjs"
+compatibility_date = "2026-12-16"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dhobidesk-tracking"
+database_id = "f79b4681-9bb1-4f64-a042-f3b47483b56f"
+migrations_dir = "migrations"

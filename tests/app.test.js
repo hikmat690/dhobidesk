@@ -34,7 +34,7 @@ function adminApp({ directory = { version: 1, shops: [] }, offline = false, gith
 }
 
 function app({ query = '', orders, language = 'en', rates, templates, shopName, area, sponsorConfigs, sponsorOffline = false, sponsorCaches, shopDirectory, shopOffline = false, shopCaches, githubConfig } = {}) {
-  const errors = [], opened = [], fetchCalls = [], githubCalls = [];
+  const errors = [], opened = [], fetchCalls = [], githubCalls = [], trackingCalls = [];
   const virtualConsole = new VirtualConsole();
   virtualConsole.on('jsdomError', error => errors.push(error.message));
   const dom = new JSDOM(html, {
@@ -53,6 +53,7 @@ function app({ query = '', orders, language = 'en', rates, templates, shopName, 
       window.DhobiQR = { toSvg: text => `<svg data-value="${text}"></svg>` };
       window.fetch = async (url, options) => {
         fetchCalls.push(String(url));
+        if (String(url).includes('dhobidesk-tracking.hikmatwazir222.workers.dev/api/status/')) { trackingCalls.push({ url: String(url), options }); return { ok: true, status: 200, json: async () => ({ ok: true }) }; }
         if (String(url).includes('api.github.com')) {
           githubCalls.push({ url: String(url), options });
           return options?.method === 'PUT' ? { ok: true, status: 201, json: async () => ({}) } : { ok: false, status: 404, json: async () => ({}) };
@@ -74,7 +75,7 @@ function app({ query = '', orders, language = 'en', rates, templates, shopName, 
       window.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
     }
   });
-  return { dom, window: dom.window, document: dom.window.document, opened, errors, fetchCalls, githubCalls };
+  return { dom, window: dom.window, document: dom.window.document, opened, errors, fetchCalls, githubCalls, trackingCalls };
 }
 
 function trackApp({ shopId = 'al-madina', payload, sponsorConfigs = {} } = {}) {
@@ -83,6 +84,7 @@ function trackApp({ shopId = 'al-madina', payload, sponsorConfigs = {} } = {}) {
   const dom = new JSDOM(trackHtml, { url: `https://laundry.test/track.html?shopId=${encodeURIComponent(shopId)}`, runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole, beforeParse(window) {
     window.fetch = async url => {
       fetchCalls.push(String(url)); const filename = String(url).split('/').pop();
+      if (String(url).includes('dhobidesk-tracking.hikmatwazir222.workers.dev/api/status/')) return payload ? { ok: true, status: 200, json: async () => payload } : { ok: false, status: 404, json: async () => ({}) };
       if (filename === `${shopId}.json`) return payload ? { ok: true, status: 200, json: async () => payload } : { ok: false, status: 404, json: async () => ({}) };
       const config = sponsorConfigs[filename]; return config ? { ok: true, status: 200, json: async () => config } : { ok: false, status: 404, json: async () => ({}) };
     };
@@ -310,10 +312,10 @@ test('message templates can be added, edited, activated, removed, and persisted 
   assert.equal(reload.document.querySelectorAll('.template-card').length, 4);
 });
 
-test('shop and Pro flags apply, hide sponsor, and omit sponsor attribution', t => {
+test('shop and Pro flags apply while sponsor CTA stays available and sponsor attribution is omitted', t => {
   const instance = app({ query: '?shop=Fresh+Press&pro=1' }); t.after(() => instance.dom.window.close());
   const { document, window } = instance;
-  assert.equal(document.querySelector('#shop-title').textContent, 'Fresh Press'); assert.equal(document.querySelector('#sponsor').hidden, true);
+  assert.equal(document.querySelector('#shop-title').textContent, 'Fresh Press'); assert.equal(document.querySelector('#sponsor').hidden, false); assert.match(document.querySelector('#sponsor-line').textContent, /Want to sponsor Dhobi Desk/);
   assert.equal(window.localStorage.getItem('dhobi.shop.v1'), '"Fresh Press"');
   const order = { token: 43, total: 450, items: [{ name: 'Coat', qty: 1, price: 450 }] };
   assert.doesNotMatch(window.LaundryApp.makeMessage(order, 'Sponsor line', 'en', true), /Sponsor line/);
@@ -389,7 +391,7 @@ test('URL area loads its matching local sponsor and persists the normalized slug
   assert.equal(instance.document.querySelector('#shop-subtitle').textContent, 'DHA Lahore • Dhobi Desk');
   assert.equal(instance.window.localStorage.getItem('dhobi_shop_area'), '"dha-lahore"');
   assert.ok(instance.fetchCalls.includes('./sponsors/dha-lahore.json'));
-  assert.match(instance.document.querySelector('#sponsor-line').textContent, /DHA Lahore Sponsor/);
+  assert.match(instance.window.localStorage.getItem('dhobi.sponsor.area.dha-lahore.v1'), /DHA Lahore Sponsor/);
 });
 
 test('valid national sponsor takes priority; inactive national uses the selected local sponsor', async t => {
@@ -397,18 +399,18 @@ test('valid national sponsor takes priority; inactive national uses the selected
   const national = { area: 'national', active: true, sponsorText: 'National Ad', expiryDate: '2099-12-31' };
   const priority = app({ query: '?area=gulberg', sponsorConfigs: { 'national.json': national, 'gulberg.json': local } }); t.after(() => priority.dom.window.close());
   await new Promise(resolve => setTimeout(resolve, 0));
-  assert.match(priority.document.querySelector('#sponsor-line').textContent, /National Ad/);
+  assert.match(priority.window.localStorage.getItem('dhobi.sponsor.national.v1'), /National Ad/);
   assert.equal(priority.fetchCalls.includes('./sponsors/gulberg.json'), false);
 
   const inactive = app({ query: '?area=johar-town', sponsorConfigs: { 'national.json': { ...national, active: false }, 'johar-town.json': { ...local, area: 'johar-town' } } }); t.after(() => inactive.dom.window.close());
   await new Promise(resolve => setTimeout(resolve, 0));
-  assert.match(inactive.document.querySelector('#sponsor-line').textContent, /Local Gulberg Ad/);
+  assert.match(inactive.window.localStorage.getItem('dhobi.sponsor.area.johar-town.v1'), /Local Gulberg Ad/);
   assert.ok(inactive.fetchCalls.includes('./sponsors/johar-town.json'));
 
   const yesterday = new Date(); yesterday.setUTCDate(yesterday.getUTCDate() - 1);
   const expired = app({ query: '?area=gulberg', sponsorConfigs: { 'national.json': { ...national, expiryDate: yesterday.toISOString().slice(0, 10) }, 'gulberg.json': local } }); t.after(() => expired.dom.window.close());
   await new Promise(resolve => setTimeout(resolve, 0));
-  assert.match(expired.document.querySelector('#sponsor-line').textContent, /Local Gulberg Ad/);
+  assert.match(expired.window.localStorage.getItem('dhobi.sponsor.area.gulberg.v1'), /Local Gulberg Ad/);
 });
 
 test('expired sponsor configs are rejected and default ad is used when no valid local ad remains', async t => {
@@ -420,8 +422,8 @@ test('expired sponsor configs are rejected and default ad is used when no valid 
     'default.json': fallback
   } }); t.after(() => instance.dom.window.close());
   await new Promise(resolve => setTimeout(resolve, 0));
-  assert.match(instance.document.querySelector('#sponsor-line').textContent, /Default Lead Ad/);
-  assert.doesNotMatch(instance.document.querySelector('#sponsor-line').textContent, /Expired/);
+  assert.match(instance.document.querySelector('#sponsor-line').textContent, /Want to sponsor Dhobi Desk/);
+  assert.ok(instance.fetchCalls.includes('./sponsors/default.json'));
   const api = instance.window.LaundryApp;
   const today = new Date().toISOString().slice(0, 10);
   const isValid = { area: 'johar-town', active: true, sponsorText: 'Today Ad', expiryDate: today };
@@ -437,7 +439,7 @@ test('expired cached ads are rejected during offline resolution', async t => {
     'dhobi.sponsor.area.johar-town.v1': { area: 'johar-town', active: true, sponsorText: 'Cached expired local', expiryDate: yesterday }
   } }); t.after(() => instance.dom.window.close());
   await new Promise(resolve => setTimeout(resolve, 0));
-  assert.equal(instance.document.querySelector('#sponsor-line').hidden, true);
+  assert.match(instance.document.querySelector('#sponsor-line').textContent, /Want to sponsor Dhobi Desk/);
 });
 
 test('admin PIN reveals sponsor tools, JSON export uses schema, and onboarding link includes shop and area', async t => {
@@ -507,7 +509,7 @@ test('remote shops.json updates saved shop name, area, Pro flag, and suspended n
   await new Promise(resolve => setTimeout(resolve, 0));
   assert.equal(instance.document.querySelector('#shop-title').textContent, 'Fresh Press');
   assert.equal(instance.document.querySelector('#shop-subtitle').textContent, 'DHA Lahore • Dhobi Desk');
-  assert.equal(instance.document.querySelector('#sponsor-line').hidden, true);
+  assert.match(instance.document.querySelector('#sponsor-line').textContent, /Want to sponsor Dhobi Desk/);
   assert.equal(instance.window.localStorage.getItem('dhobi.shop_id.v1'), '"shop-remote-1"');
   assert.equal(JSON.parse(instance.window.localStorage.getItem('dhobi.shop.v1')), 'Fresh Press');
   assert.equal(JSON.parse(instance.window.localStorage.getItem('dhobi_shop_area')), 'dha-lahore');
@@ -546,16 +548,37 @@ test('public status payload contains only last four phone digits and approved or
   assert.doesNotMatch(serialized, /923001234567|923117253853|phone|displayPhone/);
 });
 
-test('public status updates sync to GitHub using privacy-safe payload and queue automatically on save', async t => {
+test('public status updates sync automatically to Cloudflare with a private shop key and privacy-safe payload', async t => {
   const phone = '923001234567';
   const orders = [{ id: 'safe-order', token: 9, phone, displayPhone: '0300 1234567', status: 'pending', items: [{ name: 'Dress', qty: 1, price: 250 }], total: 250 }];
-  const instance = app({ query: '?shopId=al-madina', orders, githubConfig: { owner: 'hikmat690', repo: 'dhobi-desk', branch: 'main', token: 'github-test-token' } }); t.after(() => instance.dom.window.close());
+  const instance = app({ query: '?shopId=al-madina', orders }); t.after(() => instance.dom.window.close());
   await new Promise(resolve => setTimeout(resolve, 950));
-  const put = instance.githubCalls.find(call => call.options?.method === 'PUT'); assert.ok(put); assert.match(put.url, /contents\/status\/al-madina\.json$/);
-  const uploaded = JSON.parse(Buffer.from(JSON.parse(put.options.body).content, 'base64').toString('utf8'));
+  const put = instance.trackingCalls.find(call => call.options?.method === 'PUT'); assert.ok(put); assert.ok(put.url.includes('/api/status/al-madina'));
+  assert.match(put.options.headers['X-Shop-Key'], /^[a-f0-9]{64}$/);
+  const uploaded = JSON.parse(put.options.body);
   assert.equal(uploaded.pending[0].last4, '4567'); assert.doesNotMatch(JSON.stringify(uploaded), new RegExp(phone));
+  assert.equal(JSON.parse(instance.window.localStorage.getItem('dhobi.public.status.queue.v1'))['al-madina'], undefined);
 });
 
+test('new shops get a local ID automatically and the QR is generated without directory registration', t => {
+  const instance = app(); t.after(() => instance.dom.window.close());
+  const id = JSON.parse(instance.window.localStorage.getItem('dhobi.shop_id.v1'));
+  assert.match(id, /^shop-[a-f0-9]{32}$/);
+  click(instance.document, '#shop-qr-open');
+  assert.ok(instance.document.querySelector('#shop-qr-code svg'));
+  const qrUrl = new URL(instance.document.querySelector('#shop-qr-link').textContent); assert.equal(qrUrl.pathname, '/track.html'); assert.equal(qrUrl.searchParams.get('shopId'), id);
+  assert.equal(instance.document.querySelector('#qr-status').textContent, instance.window.LaundryApp.WORDS.en.qrStatus);
+  assert.equal(instance.errors.length, 0);
+});
+
+test('sponsorship footer uses a red call to action and a clickable WhatsApp number, with no offline badge or app subline', t => {
+  const instance = app(); t.after(() => instance.dom.window.close());
+  const { document } = instance;
+  assert.equal(document.querySelector('#status'), null);
+  assert.equal(document.querySelector('#sponsor-sub'), null);
+  assert.match(document.querySelector('#sponsor-line').textContent, /Want to sponsor Dhobi Desk?/);
+  assert.equal(document.querySelector('#sponsor-line a').href.startsWith('https://wa.me/923317252853?text='), true);
+});
 test('customer tracking shows Ready and Pending tabs and filters by token or last four digits without full phone', async t => {
   const payload = { shopId: 'al-madina', shopName: 'Al-Madina Dry Cleaners', area: 'johar-town', pro: true, updatedAt: '2026-12-16T10:00:00.000Z',
     pending: [{ token: 43, last4: '3853', items: [{ name: 'Suit 2-Piece', qty: 1 }], total: 300 }],
@@ -584,6 +607,46 @@ test('self-contained QR generator creates scannable-size SVG without external li
   assert.throws(() => dom.window.DhobiQR.toSvg('x'.repeat(5000)), /too long/);
 });
 
+test('Cloudflare tracking API authenticates shop updates and publishes only allowed privacy-safe fields', async () => {
+  const { handleRequest } = await import('../worker.mjs');
+  const rows = new Map();
+  const DB = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            async first() {
+              const row = rows.get(values[0]);
+              if (sql.includes('SELECT payload_json')) return row ? { payload_json: row.payload_json } : null;
+              if (sql.includes('SELECT write_key_hash')) return row ? { write_key_hash: row.write_key_hash } : null;
+              return null;
+            },
+            async run() {
+              if (sql.includes('INSERT OR IGNORE')) {
+                if (!rows.has(values[0])) rows.set(values[0], { write_key_hash: values[1], payload_json: values[2], updated_at: values[3] });
+              } else if (sql.includes('UPDATE public_status')) {
+                const row = rows.get(values[0]);
+                if (row) { row.payload_json = values[1]; row.updated_at = values[2]; }
+              }
+              return { success: true };
+            }
+          };
+        }
+      };
+    }
+  };
+  const key = 'a'.repeat(64), payload = { shopId: 'auto-shop-1', shopName: 'Clean Shop', area: 'johar-town', pro: false, updatedAt: new Date().toISOString(), phone: '923001234567',
+    pending: [{ token: 4, last4: '4567', phone: '923001234567', items: [{ name: 'Dress', qty: 1 }], total: 250 }], done: [] };
+  const request = (method, body = payload, writeKey = key) => new Request('https://api.test/api/status/auto-shop-1', { method, headers: { Origin: 'https://dhobidesk.pages.dev', ...(writeKey ? { 'X-Shop-Key': writeKey } : {}), ...(method === 'PUT' ? { 'Content-Type': 'application/json' } : {}) }, ...(method === 'PUT' ? { body: JSON.stringify(body) } : {}) });
+  const env = { DB };
+  assert.equal((await handleRequest(request('PUT'), env)).status, 200);
+  const publicResponse = await handleRequest(request('GET'), env), publicPayload = await publicResponse.json();
+  assert.equal(publicResponse.headers.get('Access-Control-Allow-Origin'), 'https://dhobidesk.pages.dev');
+  assert.equal(publicPayload.pending[0].last4, '4567'); assert.doesNotMatch(JSON.stringify(publicPayload), /923001234567|phone/);
+  assert.equal((await handleRequest(request('PUT', payload, 'b'.repeat(64)), env)).status, 403);
+  assert.equal((await handleRequest(request('PUT', { ...payload, area: '' }), env)).status, 400);
+});
+
 test('PWA shell, sponsor schema, static admin tools, and scrolling affordances are present', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
@@ -600,6 +663,8 @@ test('PWA shell, sponsor schema, static admin tools, and scrolling affordances a
   assert.match(admin, /DEFAULT_PIN = '7860'/); assert.match(admin, /sponsors\/\$\{name\}/); assert.match(admin, /api\.github\.com/); assert.match(admin, /onboarding-link/);
   assert.match(admin, /Registered Shops Directory/); assert.match(admin, /publish-shops/);
   assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /Search Token # or Last 4 Phone Digits/);
+  assert.match(fs.readFileSync(path.join(root, 'worker.mjs'), 'utf8'), /CREATE|public_status/);
+  assert.match(fs.readFileSync(path.join(root, 'wrangler.toml'), 'utf8'), /database_name = "dhobidesk-tracking"/);
   const sampleStatus = JSON.parse(fs.readFileSync(path.join(root, 'status/al-madina.json'), 'utf8'));
   assert.equal(sampleStatus.shopId, 'al-madina'); assert.ok(sampleStatus.pending.every(order => !('phone' in order)) && sampleStatus.done.every(order => !('phone' in order)));
   assert.doesNotMatch(html, /href=["']\.\/admin\.html/);
