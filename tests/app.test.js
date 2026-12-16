@@ -699,8 +699,10 @@ test('customer tracking has separate exact token and last-four phone searches ac
   await new Promise(resolve => setTimeout(resolve, 0));
   const { document } = instance;
   assert.equal(document.querySelector('#shop-name').textContent, 'Al-Madina Dry Cleaners');
-  assert.equal(document.querySelector('#search-token').placeholder, 'Search through token');
-  assert.equal(document.querySelector('#search-phone').placeholder, 'Search through phone last 4 digits');
+  assert.equal(document.querySelector('label[for="search-token"]').textContent, 'Token number');
+  assert.equal(document.querySelector('label[for="search-phone"]').textContent, 'Phone · last 4 digits');
+  assert.equal(document.querySelector('#search-token').placeholder, 'Enter token');
+  assert.equal(document.querySelector('#search-phone').placeholder, 'Last 4 digits');
   assert.doesNotMatch(document.querySelector('#search-token').placeholder + document.querySelector('#search-phone').placeholder, /#/);
   assert.match(trackHtml, /@media\(max-width:520px\)\{\.wrap \.search-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.equal(document.querySelector('#ready-count').textContent, '1'); assert.equal(document.querySelector('#pending-count').textContent, '3');
@@ -781,8 +783,8 @@ test('PWA shell, sponsor schema, static admin tools, and scrolling affordances a
   const admin = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   assert.match(admin, /DEFAULT_PIN = '7860'/); assert.match(admin, /sponsors\/\$\{name\}/); assert.match(admin, /api\.github\.com/); assert.match(admin, /onboarding-link/);
   assert.match(admin, /Shop directory/); assert.match(admin, /publish-shops/); assert.match(admin, /data-view-link="shops"/);
-  assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /placeholder="Search through token"/);
-  assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /placeholder="Search through phone last 4 digits"/);
+  assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /aria-label="Search through token"/);
+  assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /aria-label="Search through phone last 4 digits"/);
   assert.match(fs.readFileSync(path.join(root, 'worker.mjs'), 'utf8'), /CREATE|public_status/);
   assert.match(fs.readFileSync(path.join(root, 'wrangler.toml'), 'utf8'), /database_name = "dhobidesk-tracking"/);
   const sampleStatus = JSON.parse(fs.readFileSync(path.join(root, 'status/al-madina.json'), 'utf8'));
