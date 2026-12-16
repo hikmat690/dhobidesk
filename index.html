@@ -8,6 +8,7 @@
   <link rel="manifest" href="manifest.json">
   <title>Dhobi Desk</title>
   <style>
+    .account-gate{position:fixed;z-index:20;inset:0;display:grid;place-items:center;overflow:auto;padding:20px;background:#f4f6f5}.account-gate[hidden]{display:none!important}.account-card{width:min(440px,100%);padding:24px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}.account-card h1{margin:0;color:var(--green);font-size:24px}.account-card p{color:var(--muted)}.account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;margin:16px 0;background:#edf2ef;border-radius:11px}.account-tabs button{border:0;border-radius:8px;padding:9px;background:transparent;color:#56665d;font-weight:750}.account-tabs button[aria-selected=true]{background:white;color:var(--green);box-shadow:0 2px 7px #173b2910}.account-form{display:grid;gap:12px}.account-form[hidden]{display:none!important}.account-field{display:grid;gap:5px}.account-field label{font-size:12px;font-weight:750}.account-field input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.account-error{min-height:18px;color:#a53a36;font-size:12px}.sync-state{color:#d3f2e2;font-size:11px}.upgrade-open{border:1px solid #ffffff70;background:#ffffff12;color:#fff;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:750}.upgrade-dialog{border:0;padding:0;width:min(480px,calc(100vw - 24px));border-radius:18px;box-shadow:0 24px 80px #07180f55}.upgrade-dialog .sheet{display:grid;gap:12px}.plan-choice{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;align-items:center;gap:9px}.plan-choice input{accent-color:var(--green)}.suspended-screen{position:fixed;z-index:19;inset:0;display:grid;place-items:center;padding:20px;background:#f4f6f5}.suspended-screen[hidden]{display:none!important}.suspended-screen>div{max-width:440px;padding:24px;border:1px solid #ead7d4;border-radius:18px;background:#fff;text-align:center}.pro-reminder{padding:10px 14px;border:1px solid #eedab1;border-radius:11px;background:#fff8e9;color:#77551e;font-size:12px;margin:0 0 12px}.pro-reminder[hidden]{display:none!important}.pro-reminder button{float:inline-end;border:0;background:transparent;color:inherit;font-size:18px}
     :root{color-scheme:light;--green:#0F6848;--green2:#17865f;--mint:#d9f4e7;--bg:#F4F6F5;--ink:#15221c;--muted:#66736d;--line:#dfe7e2;--white:#fff;--danger:#a53a36;--shadow:0 12px 34px #173b2910;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:16px}body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #67c99b;outline-offset:2px}.topbar{background:var(--green);color:#fff;padding:16px max(18px,calc((100vw - 960px)/2));box-shadow:0 4px 15px #123c2b20}.head{max-width:960px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:12px;min-width:0}.brand-icon{width:44px;height:44px;border-radius:14px;background:#ffffff22;display:grid;place-items:center;font-size:24px;flex:none}.brand h1{font-size:18px;line-height:1.15;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52vw}.brand p{margin:4px 0 0;color:#c9eee0;font-size:12px}.head-right{display:grid;justify-items:end;gap:7px}.head-actions{display:flex;align-items:center;gap:7px}.rate-open{border:1px solid #ffffff55;background:#ffffff12;color:#fff;padding:8px 10px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap}.language{display:flex;border:1px solid #ffffff60;border-radius:10px;padding:3px}.language button{border:0;background:transparent;color:#d3ebe0;border-radius:7px;padding:5px 7px;font-size:11px;font-weight:800}.language button[aria-pressed=true]{background:#fff;color:var(--green)}.status{color:#cbf6df;font-size:11px}.wrap{max-width:960px;margin:20px auto 120px;padding:0 16px}.card{background:var(--white);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.entry{padding:18px}.section-title{font-size:12px;font-weight:850;letter-spacing:.08em;color:var(--green);margin:0 0 15px}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label,.qty label{display:block;font-size:12px;font-weight:750;margin-bottom:6px;color:#3a4941}.control,select{width:100%;min-height:43px;border:1px solid #d5dfd9;border-radius:10px;background:#fff;padding:9px 11px;color:var(--ink)}.token-control{display:flex;gap:5px}.step{width:39px;min-width:39px;border:1px solid var(--line);background:#f7faf8;border-radius:10px;color:var(--green);font-size:20px;font-weight:700}.token-control input{min-width:0;text-align:center;font-weight:800}.phone-wrap{position:relative}.phone-wrap input{padding-left:39px}.phone-mark{position:absolute;left:12px;top:11px;color:var(--green);font-size:17px}.category{display:grid;grid-template-columns:1fr 1fr;background:#edf2ef;padding:4px;border-radius:12px;margin:14px 0}.category button{min-height:39px;border:0;background:transparent;border-radius:9px;color:#53635b;font-weight:750}.category button[aria-pressed=true]{background:var(--green);color:#fff;box-shadow:0 3px 9px #0f684833}.item-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(110px,1fr);gap:12px;align-items:end}.qty-control{display:flex;align-items:center;gap:5px}.qty-control input{width:100%;min-width:0;text-align:center;font-weight:800}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.chip{border:1px solid #dce6df;background:#fff;color:#3f5047;border-radius:999px;padding:7px 10px;font-size:12px}.chip.active{background:#e1f5eb;border-color:#a6dbc0;color:var(--green);font-weight:750}.bill{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;color:#425149;font-size:13px}.bill strong{color:var(--ink)}.bill-icon{font-size:18px}.primary{width:100%;border:0;background:var(--green);color:#fff;border-radius:12px;padding:13px 14px;font-weight:800;font-size:15px;box-shadow:0 6px 12px #0f684822}.primary:hover{background:#0b583d}.orders{margin-top:18px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;background:#e9efeb;border-radius:13px}.tab{border:0;border-radius:9px;background:transparent;padding:10px 5px;color:#58665f;font-size:13px;font-weight:750}.tab[aria-selected=true]{background:#fff;color:var(--green);box-shadow:0 2px 9px #1a392410}.tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;margin-inline-start:6px;padding:0 5px;border-radius:999px;background:#eef3f0;color:#45584e;font-size:11px;font-variant-numeric:tabular-nums;vertical-align:middle}.tab[aria-selected=true] .tab-count{background:#e2f4e9;color:var(--green)}.search-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.search-field label{display:block;font-size:11px;font-weight:750;color:#58665f;margin:0 0 5px}.search{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 9px}.search input{border:0;outline:0!important;flex:1;min-width:0;height:40px;background:transparent;font-size:13px}.clear-search{border:0;background:transparent;color:#68766e;font-size:19px;padding:2px 4px}.order-list{display:grid;gap:9px}.order-card{padding:13px;display:flex;justify-content:space-between;align-items:center;gap:12px}.order-main{min-width:0}.order-title{font-weight:800;font-size:14px;overflow-wrap:anywhere}.order-sub{font-size:12px;color:var(--muted);margin-top:5px}.order-meta{font-size:11px;color:var(--muted);margin-top:4px}.order-actions{display:flex;align-items:center;gap:6px;flex:none}.ready,.small-action{border:0;border-radius:9px;padding:9px 10px;background:var(--mint);color:var(--green);font-size:12px;font-weight:800}.icon-button{width:35px;height:35px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#69766f;font-size:19px}.small-action{background:#eef3f0;color:#43534a}.empty{padding:26px;text-align:center;color:var(--muted);font-size:13px}.sponsor{position:fixed;z-index:2;bottom:0;left:0;right:0;background:#fffefaeb;border-top:1px solid var(--line);padding:8px 12px max(9px,env(safe-area-inset-bottom));text-align:center;backdrop-filter:blur(9px)}.sponsor-line{font-size:11px;font-weight:750;color:#4c5b53;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sponsor-cta{color:#b42318;font-weight:850}.sponsor-cta{color:#b42318;font-weight:850}.sponsor-contact{color:var(--green);font-weight:850;text-decoration:underline;text-decoration-color:#78b594;text-underline-offset:2px}.sponsor-contact:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:2px}.sponsor-sub{font-size:10px;color:#86918b;margin-top:3px}.toast{position:fixed;z-index:5;left:50%;bottom:82px;transform:translate(-50%,12px);background:#1b2c23;color:#fff;border-radius:10px;padding:10px 14px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100vw - 28px);text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}dialog{border:0;padding:0;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 28px);border-radius:19px;box-shadow:0 25px 80px #07180f55;overflow:hidden}dialog::backdrop{background:#12251bcc;backdrop-filter:blur(3px)}.sheet{padding:19px;overflow-y:auto;overscroll-behavior:contain;max-height:calc(100dvh - 28px)}.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.sheet-head h2{font-size:18px;margin:0}.sheet-close{border:0;border-radius:9px;background:#eef3f0;width:36px;height:36px;font-size:19px}.settings-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:#eef2ef;border-radius:11px;margin-bottom:15px}.settings-tab{padding:9px;border:0;border-radius:8px;background:transparent;color:#5b6962;font-weight:750}.settings-tab[aria-selected=true]{background:#fff;color:var(--green);box-shadow:0 2px 7px #1235}.rate-tabs{display:flex;gap:8px;margin-bottom:12px}.rate-tabs button{flex:1;padding:9px;border:1px solid var(--line);background:#fff;border-radius:10px;font-weight:700}.rate-tabs button[aria-pressed=true]{background:var(--mint);color:var(--green);border-color:#b4ddc6}.rate-row{display:grid;grid-template-columns:minmax(0,1fr) 105px 36px;gap:7px;align-items:center;margin:8px 0}.rate-row input{min-width:0;border:1px solid var(--line);border-radius:9px;padding:9px}.rate-row .delete-rate{height:38px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--danger)}.add-rate{display:grid;grid-template-columns:minmax(0,1fr) 105px auto;gap:7px;margin-top:14px}.add-rate input{min-width:0;border:1px solid var(--line);border-radius:9px;padding:10px}.add-rate button{border:0;border-radius:9px;background:var(--green);color:#fff;font-weight:750;padding:0 12px}.reset{margin-top:16px;width:100%;background:#fff;border:1px solid var(--line);color:#48554e;border-radius:10px;padding:10px;font-weight:700}.selection-tools{display:flex;justify-content:flex-end;margin:10px 0}.secondary{border:1px solid #cddbd2;background:#fff;color:var(--green);border-radius:9px;padding:8px 11px;font-size:12px;font-weight:750}.draft-items{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}.draft-pill{display:flex;align-items:center;gap:8px;background:#e2f4e9;border:1px solid #bfe1cd;border-radius:10px;padding:7px 9px;font-size:12px;color:#174b35}.draft-pill button{border:0;background:transparent;color:#6a776f;font-size:17px;padding:0 2px}.search-helper,.wa-note{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0}.variable-chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.variable-chips button{border:1px solid #cfe1d6;background:#f7fbf8;color:var(--green);padding:6px 9px;border-radius:999px;font-size:12px;font-weight:700}.template-card{border:1px solid var(--line);border-radius:12px;padding:11px;margin:9px 0;background:#fff}.template-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.template-head strong{font-size:13px}.active-toggle{border:1px solid var(--line);border-radius:999px;background:#f4f6f5;padding:6px 10px;font-size:11px;font-weight:750;color:#69766f}.active-toggle.active{background:var(--mint);color:var(--green);border-color:#b4ddc6}.template-card textarea{width:100%;min-height:78px;resize:vertical;border:1px solid var(--line);border-radius:9px;padding:10px;line-height:1.5}.preview{border-radius:11px;background:#f1f7f3;border:1px solid #d8e8de;padding:12px;margin-top:12px}.preview-label{font-size:11px;color:var(--muted);font-weight:750;margin-bottom:5px}.preview-text{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.urdu{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif}.urdu .brand h1{font-size:19px}.urdu .section-title{letter-spacing:0}.urdu .phone-wrap input{padding-left:11px;padding-right:39px}.urdu .phone-mark{left:auto;right:12px}.urdu .order-card,.urdu .head{direction:rtl}.urdu .head-right{justify-items:start}.urdu .brand h1{max-width:48vw}.urdu .sponsor{direction:rtl}
     @media(max-width:560px){.topbar{padding:13px 13px}.brand{gap:8px}.brand-icon{width:39px;height:39px}.brand h1{font-size:15px;max-width:41vw}.brand p{font-size:10px}.head-actions{gap:4px}.rate-open{padding:7px 8px;font-size:11px}.language button{padding:5px}.status{font-size:10px}.wrap{margin-top:13px;padding:0 11px}.entry{padding:14px}.field-grid{gap:9px}.field label{font-size:11px}.control,select{padding:8px;font-size:13px}.step{width:33px;min-width:33px}.tabs{gap:2px}.tab{font-size:11px;padding:9px 2px}.order-card{align-items:flex-start;padding:11px}.ready{max-width:116px;padding:8px;font-size:11px}.order-actions{gap:4px}.order-title{font-size:13px}.order-sub{font-size:11px}.sponsor-line{font-size:10px}}
     @media(max-width:360px){.brand p{display:none}.brand h1{max-width:36vw}.rate-open{font-size:10px}.field-grid{grid-template-columns:1fr}.order-card{flex-direction:column}.order-actions{width:100%;justify-content:flex-end}.item-grid{grid-template-columns:minmax(0,1.5fr) minmax(95px,1fr)}}
@@ -18,11 +19,21 @@
   </style>
 </head>
 <body>
+  <section id="account-gate" class="account-gate" aria-labelledby="account-title">
+    <div class="account-card"><div class="language" aria-label="Language"><button id="gate-lang-en" type="button" aria-pressed="true">EN</button><button id="gate-lang-ur" type="button" aria-pressed="false">UR</button></div><div class="brand-icon" aria-hidden="true">🧺</div><p class="section-title" data-en="DHOBI DESK · SHOP ACCOUNT" data-ur="دھوبی ڈیسک · دکان کا اکاؤنٹ">DHOBI DESK · SHOP ACCOUNT</p><h1 id="account-title" data-en="Welcome to Dhobi Desk" data-ur="دھوبی ڈیسک میں خوش آمدید">Welcome to Dhobi Desk</h1>
+      <div class="account-tabs" role="tablist"><button id="account-login-tab" type="button" aria-selected="true" data-en="Sign in" data-ur="سائن اِن">Sign in</button><button id="account-register-tab" type="button" aria-selected="false" data-en="Create account" data-ur="اکاؤنٹ بنائیں">Create account</button></div>
+      <form id="account-login-form" class="account-form"><div class="account-field"><label for="account-login-phone" data-en="Pakistani mobile number" data-ur="پاکستانی موبائل نمبر">Pakistani mobile number</label><input id="account-login-phone" type="tel" inputmode="tel" autocomplete="username" placeholder="0300 1234567" dir="ltr" required></div><div class="account-field"><label for="account-login-password" data-en="Password" data-ur="پاس ورڈ">Password</label><input id="account-login-password" type="password" autocomplete="current-password" minlength="6" required></div><button class="primary" id="account-login-submit" type="submit" data-en="Sign in" data-ur="سائن اِن">Sign in</button></form>
+      <form id="account-register-form" class="account-form" hidden><div class="account-field"><label for="account-register-name" data-en="Shop name" data-ur="دکان کا نام">Shop name</label><input id="account-register-name" maxlength="60" autocomplete="organization" placeholder="Shop name" required></div><div class="account-field"><label for="account-register-area" data-en="Area" data-ur="علاقہ">Area</label><input id="account-register-area" maxlength="80" placeholder="e.g. johar-town" required></div><div class="account-field"><label for="account-register-phone" data-en="Pakistani mobile number" data-ur="پاکستانی موبائل نمبر">Pakistani mobile number</label><input id="account-register-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0300 1234567" dir="ltr" required></div><div class="account-field"><label for="account-register-password" data-en="Create password (6+ characters)" data-ur="پاس ورڈ بنائیں (کم از کم ۶ حروف)">Create password (6+ characters)</label><input id="account-register-password" type="password" autocomplete="new-password" minlength="6" maxlength="128" required></div><button class="primary" id="account-register-submit" type="submit" data-en="Create shop account" data-ur="دکان کا اکاؤنٹ بنائیں">Create shop account</button></form>
+      <p id="account-error" class="account-error" role="alert"></p><p data-en="Your shop data syncs securely when online. WhatsApp messages are still sent only when you choose WhatsApp." data-ur="آپ کی دکان کا ڈیٹا انٹرنیٹ پر محفوظ طور پر ہم آہنگ ہوتا ہے۔ واٹس ایپ پیغام صرف آپ کے بٹن دبانے پر کھلتا ہے۔">Your shop data syncs securely when online. WhatsApp messages are still sent only when you choose WhatsApp.</p>
+    </div>
+  </section>
+  <section id="suspended-screen" class="suspended-screen" hidden><div><h1 data-en="Account suspended" data-ur="اکاؤنٹ معطل ہے">Account suspended</h1><p data-en="This shop account is suspended. Please contact Dhobi Desk support." data-ur="یہ دکان کا اکاؤنٹ معطل ہے۔ براہِ کرم دھوبی ڈیسک انتظامیہ سے رابطہ کریں۔">This shop account is suspended. Please contact Dhobi Desk support.</p><button id="suspended-logout" class="secondary" type="button" data-en="Sign out" data-ur="سائن آؤٹ">Sign out</button></div></section>
   <header class="topbar"><div class="head">
-    <div class="brand"><div class="brand-icon" aria-hidden="true">🧺</div><div><h1 id="shop-title">Al-Madina Dry Cleaners</h1><p id="shop-subtitle">Johar Town, Lahore • Dhobi Desk</p></div></div>
-    <div class="head-right"><div class="head-actions"><button class="rate-open" id="rate-open">⚙ Settings</button><div class="language" id="language-toggle" aria-label="Language"><button id="lang-en" aria-pressed="true">EN</button><button id="lang-ur" aria-pressed="false">UR</button></div></div></div>
+    <div class="brand"><div class="brand-icon" aria-hidden="true">🧺</div><div><h1 id="shop-title">Your Shop</h1><p id="shop-subtitle">Dhobi Desk</p><span id="sync-indicator" class="sync-state" data-en="Offline" data-ur="آف لائن">Offline</span></div></div>
+    <div class="head-right"><div class="head-actions"><button class="upgrade-open" id="upgrade-open" type="button" hidden data-en="Upgrade to Pro" data-ur="پرو حاصل کریں">Upgrade to Pro</button><button class="rate-open" id="rate-open">⚙ Settings</button><div class="language" id="language-toggle" aria-label="Language"><button id="lang-en" aria-pressed="true">EN</button><button id="lang-ur" aria-pressed="false">UR</button></div></div></div>
   </div></header>
   <main class="wrap">
+    <div class="pro-reminder" id="pro-renew-banner" role="status" hidden><span id="pro-renew-text"></span><button id="pro-renew-dismiss" type="button" aria-label="Dismiss">×</button></div>
     <div class="suspended-banner" id="suspended-banner" role="status" aria-live="polite" hidden></div>
     <section class="card entry" aria-labelledby="entry-title">
       <h2 class="section-title" id="entry-title">NEW ORDER</h2>
@@ -46,24 +57,27 @@
       <div class="order-list" id="order-list" aria-live="polite"></div>
     </section>
   </main>
-  <footer class="sponsor sponsor-promo" id="sponsor"><div class="sponsor-line" id="sponsor-line"></div></footer>
+  <footer class="sponsor sponsor-promo" id="sponsor" hidden><div class="sponsor-line" id="sponsor-line"></div></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <dialog id="rates-dialog"><div class="sheet"><div class="sheet-head"><h2 id="rates-title">Settings</h2><button class="sheet-close" id="rates-close" aria-label="Close">×</button></div>
     <div class="shop-profile"><label id="shop-name-label" for="shopNameInput">Shop Name</label><div class="shop-profile-row"><input id="shopNameInput" type="text" maxlength="60" placeholder="e.g., Al-Madina Dry Cleaners"><button id="saveShopName" type="button" class="secondary">Save</button></div></div>
     <div class="shop-profile"><label id="shop-area-label" for="shopAreaInput">Location / Area</label><div class="shop-profile-row"><input id="shopAreaInput" type="text" list="area-suggestions" maxlength="80" placeholder="e.g., johar-town" autocomplete="off"><datalist id="area-suggestions"><option value="johar-town"></option><option value="dha-lahore"></option><option value="gulberg"></option><option value="f-10-islamabad"></option></datalist><button id="saveShopArea" type="button" class="secondary">Save</button></div></div>
     <section class="shop-profile" aria-labelledby="shop-qr-heading"><strong id="shop-qr-heading">Customer status QR</strong><p class="search-helper" id="shop-qr-help">Create a QR code for customers to check order status. Public tracking shows only the last four phone digits.</p><button id="shop-qr-open" type="button" class="secondary">QR Code</button></section>
+    <section class="shop-profile"><strong id="account-plan-label">Free plan</strong><p class="search-helper" id="account-plan-note">Your account syncs across browsers and devices.</p><button id="settings-upgrade" class="secondary" type="button" data-en="Upgrade to Pro" data-ur="پرو حاصل کریں">Upgrade to Pro</button><button id="account-logout" class="reset" type="button" data-en="Sign out of shop account" data-ur="دکان کے اکاؤنٹ سے سائن آؤٹ">Sign out of shop account</button></section>
     <div class="settings-tabs" role="tablist"><button class="settings-tab" id="settings-rates" role="tab" aria-selected="true">Rate List</button><button class="settings-tab" id="settings-messages" role="tab" aria-selected="false">WhatsApp Messages</button></div>
     <section id="rates-panel"><div class="rate-tabs"><button id="rates-dress" aria-pressed="true">Full Dress</button><button id="rates-piece" aria-pressed="false">Single Piece</button></div><div id="rate-rows"></div><div class="add-rate"><input id="new-name" placeholder="New item name" aria-label="New item name"><input id="new-price" type="number" min="0" step="1" placeholder="Price (Rs)" aria-label="Price in rupees" dir="ltr"><button id="add-rate">Add</button></div><button class="reset" id="reset-rates">Reset to Default Rates</button></section>
     <section id="messages-panel" hidden><p class="wa-note" id="wa-note">Messages open in the installed WhatsApp or WhatsApp Business app. If both are installed, choose “Always” when prompted.</p><button type="button" class="secondary add-template" id="add-template">Add message</button><div class="variable-chips" id="variable-chips"><button type="button" data-key="items" data-variable="{items}">{items}</button><button type="button" data-key="token" data-variable="{token}">{token}</button><button type="button" data-key="total" data-variable="{total}">{total}</button><button type="button" data-key="shop" data-variable="{shop}">{shop}</button></div><div id="template-list"></div><div class="preview"><div class="preview-label" id="preview-label">Live preview</div><div class="preview-text" id="template-preview"></div></div></section>
   </div></dialog>
+  <dialog id="upgrade-dialog" class="upgrade-dialog"><div class="sheet"><div class="sheet-head"><h2 data-en="Dhobi Desk Pro" data-ur="دھوبی ڈیسک پرو">Dhobi Desk Pro</h2><button id="upgrade-close" class="sheet-close" type="button" aria-label="Close">×</button></div><p data-en="Choose a plan, pay via EasyPaisa, then send your receipt for verification." data-ur="پلان منتخب کریں، ایزی پیسہ کے ذریعے ادائیگی کریں، پھر تصدیق کے لیے رسید بھیجیں۔">Choose a plan, pay via EasyPaisa, then send your receipt for verification.</p><label class="plan-choice"><input type="radio" name="pro-plan" value="monthly" checked><span data-en="Monthly · Rs 500 / month" data-ur="ماہانہ · ۵۰۰ روپے">Monthly · Rs 500 / month</span></label><label class="plan-choice"><input type="radio" name="pro-plan" value="yearly"><span data-en="Yearly · Rs 5,000 / year · Save Rs 1,000" data-ur="سالانہ · ۵،۰۰۰ روپے · ۱،۰۰۰ روپے بچائیں">Yearly · Rs 5,000 / year · Save Rs 1,000</span></label><div class="plan-choice"><strong dir="ltr">0331 7253852</strong><button id="copy-payment-number" type="button" class="secondary" data-en="Copy number" data-ur="نمبر کاپی کریں">Copy number</button></div><button id="pro-receipt" class="primary" type="button" data-en="Send payment screenshot on WhatsApp" data-ur="ادائیگی کی رسید واٹس ایپ پر بھیجیں">Send payment screenshot on WhatsApp</button><p id="pro-expiry-reminder" class="search-helper" hidden></p></div></dialog>
   <dialog id="qr-dialog"><div class="sheet qr-sheet"><div class="sheet-head"><h2 id="qr-dialog-title">Customer tracking QR</h2><button class="sheet-close" id="qr-close" aria-label="Close">×</button></div><div id="qr-shop-name" class="qr-shop-name"></div><div id="shop-qr-code" class="qr-code"></div><p id="shop-qr-link" class="qr-link"></p><div class="template-actions"><button id="qr-print" class="primary">Print / Save QR Poster</button></div><p id="qr-status" class="search-helper" role="status"></p></div></dialog>
   <script src="./qr.js"></script>
   <script>
 (() => {
   'use strict';
 
-  const KEYS = { orders: 'dhobi.orders.v1', rates: 'dhobi.rates.v1', language: 'dhobi.language.v1', templates: 'dhobi.templates.v1', shop: 'dhobi.shop.v1', shopArea: 'dhobi_shop_area', shopId: 'dhobi.shop_id.v1', shopKeyPrefix: 'dhobi.shop.write-key.v1:', shopStatus: 'dhobi.shop_status.v1', shopDirectory: 'dhobi.shops.cache.v1' };
+  const KEYS = { orders: 'dhobi.orders.v1', rates: 'dhobi.rates.v1', language: 'dhobi.language.v1', templates: 'dhobi.templates.v1', shop: 'dhobi.shop.v1', shopArea: 'dhobi_shop_area', shopId: 'dhobi.shop_id.v1', shopKeyPrefix: 'dhobi.shop.write-key.v1:', shopStatus: 'dhobi.shop_status.v1', shopDirectory: 'dhobi.shops.cache.v1', authToken: 'dhobi.auth.session.v1', authProfile: 'dhobi.auth.shop.v1', syncQueue: 'dhobi.auth.sync-queue.v1', lastHeartbeat: 'dhobi.auth.heartbeat.v1' };
   const TRACKING_API = 'https://dhobidesk-tracking.hikmatwazir222.workers.dev';
+  const SHOP_PROFILE_QUEUE_KEY = 'dhobi.shop.profile.queue.v1';
   const DEFAULT_RATES = {
     dress: [{ name: 'Dress', price: 250 }, { name: 'Suit 2-Piece', price: 300 }, { name: 'Shalwar Kameez', price: 220 }, { name: 'Ladies Suit 3-Piece', price: 300 }],
     piece: [{ name: 'Coat', price: 450 }, { name: 'Kambal', price: 600 }, { name: 'Pants', price: 120 }, { name: 'Shirt', price: 120 }, { name: 'Waistcoat', price: 200 }]
@@ -93,7 +107,6 @@
     if (lang === 'ur') return String(text).replace(/\{(items|token|total|shop)\}/g, (_, key) => `{${URDU_TEMPLATE_VARIABLES[key]}}`);
     return String(text).replace(/\{(اشیا|ٹوکن|رقم|دکان)\}/g, (_, key) => `{${({ اشیا: 'items', ٹوکن: 'token', رقم: 'total', دکان: 'shop' })[key]}}`);
   }
-  const URDU_SHOP_NAMES = { 'Al-Madina Dry Cleaners': 'المدینہ ڈرائی کلینرز' };
   const WORDS = {
     en: {
       appTitle: 'Dhobi Desk', title: 'NEW ORDER', token: 'Token #', phone: 'Customer mobile', item: 'Item', chooseItem: 'Choose an item', qty: 'Qty', dress: 'Full Dress', piece: 'Single Piece', add: 'Add', addOrder: 'Add Token', addItem: '+ Add Item to Order', pending: 'Pending', done: 'Done', trash: 'Trash 30d', rate: 'Settings', status: '● Offline Ready', total: 'Total', ready: 'Ready → WhatsApp', resend: 'Resend WhatsApp', back: 'Move back to Pending', restore: 'Restore', days: 'days left', remove: 'Remove item', emptyPending: 'No pending orders yet.', emptyDone: 'No completed orders yet.', emptyTrash: 'Trash is empty.', reset: 'Reset to Default Rates', confirmReset: 'Reset all rates to the defaults?', newName: 'New item name', price: 'Price (Rs)', invalidPhone: 'Enter a valid Pakistani mobile number (03XXXXXXXXX).', invalidPhoneField: 'Please enter a valid phone number, e.g. 0300 7258736.', invalidTokenField: 'Enter a whole token number greater than 0.', invalidItemField: 'Please choose an item.', invalidQtyField: 'Enter a whole quantity of 1 or more.', invalidOrder: 'Enter a valid token, item, and quantity.', added: 'Order added.', addedToken: token => `Token #${token} added.`, updatedToken: token => `Token #${token} updated.`, addedTokenUr: token => `ٹوکن نمبر ${token} شامل ہوگیا۔`, updatedTokenUr: token => `ٹوکن نمبر ${token} کی تبدیلی محفوظ ہوگئی۔`, restored: 'Order restored to pending.', deleted: 'Order moved to Trash for 30 days.', rateAdded: 'Rate added.', duplicate: 'That token number is already in use.', duplicateRate: 'An item with that name already exists.', updated: 'Order updated.', save: 'Save Token', edit: 'Edit', cancelEdit: 'Cancel edit', subtitle: 'Johar Town, Lahore • Dhobi Desk', footer: 'Want to sponsor Dhobi Desk? 0331 7253853', tokenDown: 'Decrease token', tokenUp: 'Increase token', qtyDown: 'Decrease quantity', qtyUp: 'Increase quantity', clearPhone: 'Clear phone search', clearToken: 'Clear token search', close: 'Close', moveTrash: 'Move order to Trash', itemName: 'Item name', priceLabel: 'Price in rupees', deleteRate: 'Delete rate', searchPhone: 'Phone number', searchToken: 'Token number', phonePlaceholder: 'Search through phone number', tokenPlaceholder: 'Search through token number', settings: 'Settings', rates: 'Rate List', templates: 'WhatsApp Messages', template: 'Template', active: 'Active', inactive: 'Inactive', preview: 'Live preview', waNote: 'Messages open in the installed WhatsApp or WhatsApp Business app. If both are installed, choose “Always” when prompted.', variableItems: 'Items', variableToken: 'Token number', variableTotal: 'Total amount', variableShop: 'Shop name',
@@ -155,6 +168,7 @@
   let shopStatus = requestedShopId && requestedShopId !== storedShopId ? 'active' : safeRead(KEYS.shopStatus, 'active') === 'suspended' ? 'suspended' : 'active';
   const localToday = () => { const date = new Date(); return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; };
   const isDateOnly = value => { if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const [year, month, day] = value.split('-').map(Number), date = new Date(Date.UTC(year, month - 1, day)); return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day; };
+  const validDay = value => isDateOnly(value);
   function isSponsorValid(config, expectedArea = null, today = localToday()) {
     if (!config || config.active !== true || typeof config.sponsorText !== 'string' || !config.sponsorText.trim()) return false;
     if (expectedArea && config.area !== expectedArea) return false;
@@ -168,7 +182,7 @@
   let shopArea = requestedArea || storedArea || 'johar-town';
   if (requestedArea) localStorage.setItem(KEYS.shopArea, JSON.stringify(shopArea));
   const storedShop = cleanShopName(safeRead(KEYS.shop, ''));
-  let shopTitle = cleanShopName(requestedShop) || storedShop || 'Al-Madina Dry Cleaners';
+  let shopTitle = cleanShopName(requestedShop) || storedShop || 'Your Shop';
   if (cleanShopName(requestedShop)) localStorage.setItem(KEYS.shop, JSON.stringify(shopTitle));
   function normalizeShopDirectory(data) {
     if (!data || !Array.isArray(data.shops)) return null;
@@ -232,17 +246,12 @@
   function renderSponsorLine() {
     const line = $('sponsor-line');
     line.replaceChildren();
-    const prompt = document.createElement('span');
-    prompt.className = 'sponsor-cta';
-    prompt.textContent = language === 'ur' ? 'کیا آپ دھوبی ڈیسک کی اسپانسرشپ کرنا چاہتے ہیں؟' : 'Want to sponsor Dhobi Desk?';
-    const link = document.createElement('a');
-    const message = language === 'ur'
-      ? 'السلام علیکم، میں دھوبی ڈیسک کو اسپانسر کرنا چاہتا ہوں۔ براہ کرم تفصیلات بتائیں۔'
-      : 'Assalam-o-Alaikum, I would like to sponsor Dhobi Desk. Please share the details.';
-    link.href = `https://wa.me/923317253853?text=${encodeURIComponent(message)}`;
-    link.target = '_blank'; link.rel = 'noopener noreferrer'; link.className = 'sponsor-contact'; link.dir = 'ltr';
-    link.textContent = '0331 7253853'; link.setAttribute('aria-label', 'WhatsApp sponsorship contact: 0331 7253853');
-    line.append(prompt, document.createTextNode(' '), link);
+    const copy = language === 'ur' && sponsorTextUr ? sponsorTextUr : sponsorText;
+    $('sponsor').hidden = !!pro || !copy;
+    if (!copy || pro) return;
+    const label = document.createElement('span'); label.className = 'sponsor-cta'; label.textContent = language === 'ur' ? 'اسپانسر:' : 'Sponsored:';
+    const message = document.createElement('span'); message.textContent = ` ${copy}`;
+    line.append(label, message);
   }
   function setSponsorConfig(config) {
     currentSponsorConfig = config;
@@ -251,7 +260,7 @@
     renderSponsorLine();
   }
   const displayItemName = (name, lang = language) => lang === 'ur' ? (URDU_ITEM_NAMES[name] || name) : name;
-  const displayShopName = (name, lang = language) => lang === 'ur' ? (URDU_SHOP_NAMES[name] || name) : name;
+  const displayShopName = name => name;
   const URDU_AREA_NAMES = { 'johar-town': 'جوہر ٹاؤن', 'dha-lahore': 'ڈی ایچ اے لاہور', gulberg: 'گلبرگ', 'f-10-islamabad': 'ایف 10 اسلام آباد' };
   function displayAreaName(slug = shopArea) {
     if (language === 'ur' && URDU_AREA_NAMES[slug]) return URDU_AREA_NAMES[slug];
@@ -343,6 +352,30 @@
     }
     try { localStorage.setItem(STATUS_QUEUE_KEY, JSON.stringify(queue)); } catch {}
   }
+  function enqueueShopProfile() {
+    if (!shopId || !validShopIdentity(shopId)) return;
+    const profile = { shopId, shopName: cleanShopName(shopTitle), area: normalizeAreaSlug(shopArea) };
+    if (!profile.shopName || !profile.area) return;
+    try { localStorage.setItem(SHOP_PROFILE_QUEUE_KEY, JSON.stringify(profile)); } catch {}
+    if (navigator.onLine) flushShopProfileQueue();
+  }
+  async function flushShopProfileQueue() {
+    if (!navigator.onLine) return;
+    let profile;
+    try { profile = JSON.parse(localStorage.getItem(SHOP_PROFILE_QUEUE_KEY) || 'null'); } catch {}
+    if (!profile || !validShopIdentity(profile.shopId)) return;
+    try {
+      const response = await fetch(`${TRACKING_API}/api/shops/register`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ shopId: profile.shopId, shopName: cleanShopName(profile.shopName), area: normalizeAreaSlug(profile.area) })
+      });
+      if (response.ok) {
+        let latest;
+        try { latest = JSON.parse(localStorage.getItem(SHOP_PROFILE_QUEUE_KEY) || 'null'); } catch {}
+        if (latest?.shopId === profile.shopId && latest?.shopName === profile.shopName && latest?.area === profile.area) localStorage.removeItem(SHOP_PROFILE_QUEUE_KEY);
+      }
+    } catch {}
+  }
   function openShopQr() {
     if (!shopId || !validShopIdentity(shopId)) { $('qr-status').textContent = t('qrNeedShop'); $('qr-dialog').showModal(); return; }
     const url = new URL('./track.html', location.href); url.search = ''; url.searchParams.set('shopId', shopId);
@@ -353,8 +386,99 @@
     localStorage.setItem(KEYS.orders, JSON.stringify(orders));
     localStorage.setItem(KEYS.rates, JSON.stringify(rates));
     localStorage.setItem(KEYS.templates, JSON.stringify(templates));
-    if (shopId) enqueuePublicStatus(buildPublicStatusPayload());
+    if (shopId && !accountToken) enqueuePublicStatus(buildPublicStatusPayload());
+    scheduleCloudSync();
   }
+  let accountShop = safeRead(KEYS.authProfile, null), cloudSyncTimer = null, accountMode = 'login';
+  let accountToken = safeRead(KEYS.authToken, '');
+  const authHeaders = () => accountToken ? { Authorization: `Bearer ${accountToken}` } : {};
+  async function accountRequest(path, options = {}) {
+    const response = await fetch(`${TRACKING_API}${path}`, { ...options, headers: { 'Content-Type': 'application/json', ...authHeaders(), ...(options.headers || {}) } });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw Error(data.error || `Request failed (${response.status}).`);
+    return data;
+  }
+  function setSyncState(value) { const indicator = $('sync-indicator'); if (!indicator) return; indicator.dataset.en = value; indicator.textContent = language === 'ur' ? ({ Synced: 'ہم آہنگ', Offline: 'آف لائن', Syncing: 'ہم آہنگ ہو رہا ہے' }[value] || value) : value; }
+  function applyAccount(result) {
+    const profile = result?.shop;
+    if (!profile || !validShopIdentity(profile.shopId || profile.id)) throw Error('The account response is incomplete.');
+    accountShop = profile; shopId = profile.shopId || profile.id; shopTitle = cleanShopName(profile.shopName) || 'Your Shop'; shopArea = normalizeAreaSlug(profile.area) || 'johar-town';
+    pro = profile.plan === 'pro' && (!profile.subscriptionExpiry || profile.subscriptionExpiry >= localToday()); shopStatus = profile.status === 'suspended' ? 'suspended' : 'active';
+    localStorage.setItem(KEYS.authProfile, JSON.stringify(profile)); localStorage.setItem(KEYS.shopId, JSON.stringify(shopId)); localStorage.setItem(KEYS.shop, JSON.stringify(shopTitle)); localStorage.setItem(KEYS.shopArea, JSON.stringify(shopArea)); localStorage.setItem(KEYS.shopStatus, JSON.stringify(shopStatus));
+    if (result.state) {
+      const state = result.state;
+      orders = purgeExpired(Array.isArray(state.orders) ? state.orders : []); rates = cleanRates(state.rates || DEFAULT_RATES);
+      templates = Array.isArray(state.templates) && state.templates.length ? state.templates.slice(0, 30).filter(item => item && typeof item.text === 'string').map(item => ({ text: item.text.slice(0, 3000), textUr: String(item.textUr || '').slice(0, 3000), active: !!item.active })) : clone(DEFAULT_TEMPLATES).map((text, index) => ({ text, textUr: URDU_TEMPLATES[index], active: index === 0 }));
+      activeTemplate = Math.max(0, templates.findIndex(item => item.active)); templates = templates.map((item, index) => ({ ...item, active: index === activeTemplate }));
+      language = state.language === 'ur' ? 'ur' : 'en';
+      localStorage.setItem(KEYS.orders, JSON.stringify(orders)); localStorage.setItem(KEYS.rates, JSON.stringify(rates)); localStorage.setItem(KEYS.templates, JSON.stringify(templates)); localStorage.setItem(KEYS.language, JSON.stringify(language));
+    }
+    $('shopNameInput').value = shopTitle; $('shopAreaInput').value = shopArea; $('account-plan-label').textContent = pro ? 'Dhobi Desk Pro' : (language === 'ur' ? 'مفت اکاؤنٹ' : 'Free plan');
+    const expiryDate = profile.subscriptionExpiry || '', daysRemaining = validDay(expiryDate) ? Math.ceil((Date.parse(`${expiryDate}T23:59:59Z`) - Date.now()) / 86400000) : Infinity;
+    const reminderKey = `dhobi.pro-reminder.dismissed.v1:${shopId}:${expiryDate}`;
+    $('pro-renew-banner').hidden = !(profile.plan === 'pro' && daysRemaining >= 0 && daysRemaining <= 3 && localStorage.getItem(reminderKey) !== '1');
+    $('pro-renew-text').textContent = language === 'ur' ? `آپ کی پرو رکنیت ${daysRemaining === 0 ? 'آج' : `${daysRemaining} دن میں`} ختم ہوگی۔ سروس جاری رکھنے کے لیے تجدید کریں۔` : `Your Pro subscription expires ${daysRemaining === 0 ? 'today' : `in ${daysRemaining} day${daysRemaining === 1 ? '' : 's'}`}. Renew to keep your shop ad-free.`;
+    $('upgrade-open').hidden = pro; $('settings-upgrade').hidden = pro; $('account-gate').hidden = true; $('suspended-screen').hidden = shopStatus !== 'suspended';
+    renderLanguage(); setSyncState(navigator.onLine ? 'Synced' : 'Offline'); resolveSponsor().catch(() => setSponsorConfig(null));
+  }
+  function setAccountMode(mode) {
+    accountMode = mode; const login = mode === 'login'; $('account-login-form').hidden = !login; $('account-register-form').hidden = login;
+    $('account-login-tab').setAttribute('aria-selected', String(login)); $('account-register-tab').setAttribute('aria-selected', String(!login)); $('account-error').textContent = '';
+    if (!login) { if (requestedShop) $('account-register-name').value = cleanShopName(requestedShop); $('account-register-area').value = shopArea; }
+  }
+  function translateAccountGate() {
+    document.querySelectorAll('#account-gate [data-en]').forEach(node => { node.textContent = language === 'ur' ? node.dataset.ur : node.dataset.en; });
+    document.querySelectorAll('#suspended-screen [data-en]').forEach(node => { node.textContent = language === 'ur' ? node.dataset.ur : node.dataset.en; });
+  }
+  async function initializeAccount() {
+    if (!accountToken) { $('account-gate').hidden = false; return; }
+    try {
+      const result = await accountRequest('/api/auth/me', { method: 'GET' });
+      if (result.sessionToken) { accountToken = result.sessionToken; localStorage.setItem(KEYS.authToken, JSON.stringify(accountToken)); }
+      applyAccount(result);
+      if (navigator.onLine && localStorage.getItem(`${KEYS.lastHeartbeat}:${shopId}`) !== localToday()) { trackAccountEvent('heartbeat'); localStorage.setItem(`${KEYS.lastHeartbeat}:${shopId}`, localToday()); }
+      if (navigator.onLine) await flushCloudSync();
+    } catch (error) {
+      if (error.message.includes('suspended')) { $('account-gate').hidden = true; $('suspended-screen').hidden = false; return; }
+      if (navigator.onLine && (error.message.includes('Sign in again') || error.message.includes('(401)'))) { localStorage.removeItem(KEYS.authToken); accountToken = ''; $('account-gate').hidden = false; $('account-error').textContent = error.message; return; }
+      if (accountShop) { try { applyAccount({ shop: accountShop }); } catch {} setSyncState('Offline'); }
+      else { $('account-gate').hidden = false; $('account-error').textContent = 'Connect to the internet to sign in or create your shop account.'; }
+    }
+  }
+  async function submitAccount(event, mode) {
+    event.preventDefault(); const button = event.submitter || (mode === 'login' ? $('account-login-submit') : $('account-register-submit'));
+    button.disabled = true; $('account-error').textContent = '';
+    try {
+      const login = mode === 'login';
+      const body = login ? { phone: $('account-login-phone').value, password: $('account-login-password').value } : {
+        shopName: cleanShopName($('account-register-name').value), area: normalizeAreaSlug($('account-register-area').value), phone: $('account-register-phone').value, password: $('account-register-password').value,
+        state: { orders, rates, templates, language }
+      };
+      const result = await accountRequest(login ? '/api/auth/login' : '/api/auth/register', { method: 'POST', body: JSON.stringify(body), headers: {} });
+      if (!result.sessionToken) throw Error('Account sign in did not return a session.');
+      accountToken = result.sessionToken; localStorage.setItem(KEYS.authToken, JSON.stringify(accountToken)); applyAccount(result); setSyncState('Synced'); trackAccountEvent('heartbeat'); localStorage.setItem(`${KEYS.lastHeartbeat}:${shopId}`, localToday());
+    } catch (error) { $('account-error').textContent = error.message; }
+    finally { button.disabled = false; }
+  }
+  function scheduleCloudSync() {
+    if (!accountToken || !accountShop || shopStatus === 'suspended') return;
+    const payload = { orders, rates, templates, language, shopName: cleanShopName(shopTitle), area: normalizeAreaSlug(shopArea) };
+    try { localStorage.setItem(KEYS.syncQueue, JSON.stringify(payload)); } catch {}
+    if (!navigator.onLine) { setSyncState('Offline'); return; }
+    setSyncState('Syncing'); clearTimeout(cloudSyncTimer); cloudSyncTimer = setTimeout(flushCloudSync, 650);
+  }
+  async function flushCloudSync() {
+    if (!accountToken || !navigator.onLine) { setSyncState('Offline'); return; }
+    let payload; try { payload = JSON.parse(localStorage.getItem(KEYS.syncQueue) || 'null'); } catch {}
+    if (!payload) return;
+    try { await accountRequest('/api/sync/state', { method: 'POST', body: JSON.stringify(payload), headers: {} }); localStorage.removeItem(KEYS.syncQueue); setSyncState('Synced'); }
+    catch (error) { if (error.message.includes('suspended')) { shopStatus = 'suspended'; $('suspended-screen').hidden = false; } setSyncState('Offline'); }
+  }
+  function trackAccountEvent(event) {
+    if (!accountToken || !navigator.onLine) return;
+    accountRequest('/api/analytics/event', { method: 'POST', body: JSON.stringify({ event }), headers: {} }).catch(() => {});
+  }
+  function logoutShop() { accountToken = ''; accountShop = null; localStorage.removeItem(KEYS.authToken); localStorage.removeItem(KEYS.authProfile); localStorage.removeItem(KEYS.syncQueue); $('suspended-screen').hidden = true; $('account-gate').hidden = false; setAccountMode('login'); }
   function showToast(message, kind = 'default') {
     const toast = $('toast'); renderMixedText(toast, message); toast.classList.toggle('success', kind === 'success'); toast.classList.add('show');
     clearTimeout(showToast.timer); showToast.timer = setTimeout(() => toast.classList.remove('show'), 2500);
@@ -518,6 +642,7 @@
     const normalized = normalizePhone(order.phone);
     if (!normalized) { showToast(t('invalidPhone')); return; }
     const url = `https://wa.me/${normalized}?text=${encodeURIComponent(makeMessage(order))}`;
+    trackAccountEvent('whatsapp_click');
     window.open(url, '_blank', 'noopener,noreferrer');
     if (order.status === 'pending') { order.status = 'done'; order.completedAt = Date.now(); save(); renderOrders(); }
   }
@@ -613,6 +738,8 @@
   }
   function renderLanguage() {
     document.documentElement.lang = language === 'ur' ? 'ur' : 'en'; document.documentElement.dir = language === 'ur' ? 'rtl' : 'ltr'; document.body.classList.toggle('urdu', language === 'ur');
+    translateAccountGate();
+    setSyncState(accountToken && navigator.onLine ? 'Synced' : 'Offline');
     document.title = `${displayShopName(shopTitle)} | ${t('appTitle')}`;
     $('lang-en').textContent = t('languageEnglish'); $('lang-ur').textContent = t('languageUrdu');
     $('lang-en').setAttribute('aria-label', t('languageEnglish')); $('lang-ur').setAttribute('aria-label', t('languageUrdu'));
@@ -643,10 +770,12 @@
     if (!value) { showToast(t('shopNameRequired')); $('shopNameInput').focus(); return; }
     shopTitle = value;
     localStorage.setItem(KEYS.shop, JSON.stringify(shopTitle));
+    $('shop-subtitle').textContent = shopSubtitle();
     $('shop-title').textContent = displayShopName(shopTitle);
     document.title = `${displayShopName(shopTitle)} | ${t('appTitle')}`;
     if (settingsTab === 'messages') renderTemplates();
-    enqueuePublicStatus(buildPublicStatusPayload());
+    if (!accountToken) { enqueueShopProfile(); enqueuePublicStatus(buildPublicStatusPayload()); }
+    scheduleCloudSync();
     showToast(t('shopSaved'));
   }
   function saveShopArea() {
@@ -655,7 +784,8 @@
     shopArea = value;
     localStorage.setItem(KEYS.shopArea, JSON.stringify(shopArea));
     $('shop-subtitle').textContent = shopSubtitle();
-    enqueuePublicStatus(buildPublicStatusPayload());
+    if (!accountToken) { enqueueShopProfile(); enqueuePublicStatus(buildPublicStatusPayload()); }
+    scheduleCloudSync();
     resolveSponsor().catch(() => setSponsorConfig(null));
     showToast(t('shopAreaSaved'));
   }
@@ -689,7 +819,7 @@
     const order = editing || { id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`, createdAt: Date.now(), status: 'pending' };
     Object.assign(order, { token, phone: normalized, displayPhone: displayPhone($('phone').value), category, items: clone(items), total: computeTotal(items) });
     if (order.status === 'trash') { order.status = 'pending'; delete order.deletedAt; }
-    if (editing) editingOrderId = null; else orders.push(order);
+    if (editing) editingOrderId = null; else { orders.push(order); trackAccountEvent('order_created'); }
     draftItems = []; $('phone').value = ''; $('qty').value = '1';
     $('search-phone').value = ''; $('search-token').value = ''; $('clear-phone').hidden = true; $('clear-token').hidden = true;
     activeTab = order.status === 'done' ? 'done' : 'pending'; setNextToken(); orderReset = true; $('item').value = ''; renderItems(); renderDraft(); renderBill(); save(); renderOrders();
@@ -755,7 +885,21 @@
   $('add-template').addEventListener('click', addTemplate);
   $('lang-en').addEventListener('click', () => { if (editingTemplateIndex !== null) { saveTemplateEdit(); if (editingTemplateIndex !== null) return; } language = 'en'; localStorage.setItem(KEYS.language, JSON.stringify(language)); renderLanguage(); });
   $('lang-ur').addEventListener('click', () => { if (editingTemplateIndex !== null) { saveTemplateEdit(); if (editingTemplateIndex !== null) return; } language = 'ur'; localStorage.setItem(KEYS.language, JSON.stringify(language)); renderLanguage(); });
+  $('account-login-tab').addEventListener('click', () => setAccountMode('login'));
+  $('account-register-tab').addEventListener('click', () => setAccountMode('register'));
+  $('gate-lang-en').addEventListener('click', () => { language = 'en'; localStorage.setItem(KEYS.language, JSON.stringify(language)); renderLanguage(); $('gate-lang-en').setAttribute('aria-pressed','true'); $('gate-lang-ur').setAttribute('aria-pressed','false'); });
+  $('gate-lang-ur').addEventListener('click', () => { language = 'ur'; localStorage.setItem(KEYS.language, JSON.stringify(language)); renderLanguage(); $('gate-lang-en').setAttribute('aria-pressed','false'); $('gate-lang-ur').setAttribute('aria-pressed','true'); });
+  $('account-login-form').addEventListener('submit', event => submitAccount(event, 'login'));
+  $('account-register-form').addEventListener('submit', event => submitAccount(event, 'register'));
+  $('account-logout').addEventListener('click', logoutShop); $('suspended-logout').addEventListener('click', logoutShop);
+  $('pro-renew-dismiss').addEventListener('click', () => { const expiry = accountShop?.subscriptionExpiry || ''; try { localStorage.setItem(`dhobi.pro-reminder.dismissed.v1:${shopId}:${expiry}`, '1'); } catch {} $('pro-renew-banner').hidden = true; });
+  $('upgrade-open').addEventListener('click', () => $('upgrade-dialog').showModal()); $('settings-upgrade').addEventListener('click', () => { $('rates-dialog').close(); $('upgrade-dialog').showModal(); });
+  $('upgrade-close').addEventListener('click', () => $('upgrade-dialog').close()); $('upgrade-dialog').addEventListener('click', event => { if (event.target === $('upgrade-dialog')) $('upgrade-dialog').close(); });
+  $('copy-payment-number').addEventListener('click', async () => { try { await navigator.clipboard.writeText('0331 7253852'); $('copy-payment-number').textContent = language === 'ur' ? 'کاپی ہوگیا' : 'Copied'; } catch { $('copy-payment-number').textContent = language === 'ur' ? 'نمبر: 0331 7253852' : 'Number: 0331 7253852'; } });
+  $('pro-receipt').addEventListener('click', () => { const chosen = document.querySelector('input[name="pro-plan"]:checked')?.value || 'monthly'; const planName = chosen === 'yearly' ? 'Yearly Rs 5,000' : 'Monthly Rs 500'; const phone = accountShop?.phone || ''; const message = `Assalam-o-Alaikum, I have paid for Dhobi Desk Pro. Shop: ${shopTitle}. Shop ID: ${shopId}. Phone: ${phone}. Plan: ${planName}.`; window.open(`https://wa.me/923317253852?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer'); });
   window.addEventListener('online', flushPublicStatusQueue);
+  window.addEventListener('online', () => { flushShopProfileQueue(); initializeAccount(); setSyncState('Syncing'); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && accountToken && navigator.onLine) initializeAccount(); });
 
   async function fetchSponsorConfig(path, cacheKey, expectedArea, cacheOffline = true) {
     let response;
@@ -777,12 +921,25 @@
   }
   async function resolveSponsor() {
     if (pro) return;
+    try {
+      const response = await fetch(`${TRACKING_API}/api/sponsor?area=${encodeURIComponent(shopArea)}`, { cache: 'no-store' });
+      if (response.ok) {
+        const config = await response.json();
+        if (config.active === true && isSponsorValid(config, config.area)) {
+          const key = config.area === 'national' ? 'dhobi.sponsor.national.v1' : `dhobi.sponsor.area.${config.area}.v1`;
+          try { localStorage.setItem(key, JSON.stringify(config)); } catch {}
+          setSponsorConfig(config); return;
+        }
+        try { localStorage.removeItem('dhobi.sponsor.national.v1'); localStorage.removeItem(`dhobi.sponsor.area.${shopArea}.v1`); } catch {}
+        setSponsorConfig(null); return;
+      }
+    } catch {}
     const national = await fetchSponsorConfig('./sponsors/national.json', 'dhobi.sponsor.national.v1', 'national');
     if (national) { setSponsorConfig(national); return; }
     const local = await fetchSponsorConfig(`./sponsors/${shopArea}.json`, `dhobi.sponsor.area.${shopArea}.v1`, shopArea);
     if (local) { setSponsorConfig(local); return; }
-    const fallback = await fetchSponsorConfig('./sponsors/default.json', 'dhobi.sponsor.default.v1', 'default', false);
-    setSponsorConfig(fallback);
+    const cachedNational = safeRead('dhobi.sponsor.national.v1', null), cachedArea = safeRead(`dhobi.sponsor.area.${shopArea}.v1`, null);
+    setSponsorConfig(isSponsorValid(cachedNational, 'national') ? cachedNational : isSponsorValid(cachedArea, shopArea) ? cachedArea : null);
   }
   async function initializeRegisteredShop() {
     enqueuePublicStatus(buildPublicStatusPayload());
@@ -800,14 +957,18 @@
       }
     }
     resolveSponsor().catch(() => setSponsorConfig(null));
+    enqueueShopProfile();
     enqueuePublicStatus(buildPublicStatusPayload());
   }
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  window.addEventListener('online', flushShopProfileQueue);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) flushShopProfileQueue(); });
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) navigator.serviceWorker.register('./sw.js').catch(() => {});
   const cachedShopDirectory = normalizeShopDirectory(safeRead(KEYS.shopDirectory, null));
   const cachedShop = shopId && cachedShopDirectory?.shops.find(shop => shop.id === shopId);
   if (cachedShop) applyRegisteredShop(cachedShop);
   $('item').value = rates[category][0]?.name || ''; setNextToken(); renderItems(); renderLanguage();
-  initializeRegisteredShop().catch(() => { resolveSponsor().catch(() => setSponsorConfig(null)); });
+  setAccountMode('login'); initializeAccount().catch(() => { $('account-gate').hidden = false; });
+  resolveSponsor().catch(() => setSponsorConfig(null));
   requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(revealFirstOrderRow, 220)));
 
     window.LaundryApp = { normalizePhone, displayPhone, pluralize, formatOrderItems, computeTotal, purgeExpired, renderTemplate, makeMessage, messageFor: makeMessage, isSponsorValid, buildPublicStatusPayload, DEFAULT_RATES, DEFAULT_TEMPLATES, WORDS, params: { pro, shopTitle, shopArea, shopId, shopStatus } };

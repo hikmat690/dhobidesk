@@ -12,21 +12,30 @@ const DAY = 24 * 60 * 60 * 1000;
 const dayKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 const addDaysToKey = (value, days) => { const date = new Date(`${value}T12:00:00`); date.setDate(date.getDate() + days); return dayKey(date); };
 
-function adminApp({ directory = { version: 1, shops: [] }, offline = false, githubMock = false } = {}) {
+function adminApp({ directory = { version: 1, shops: [] }, autoShops = [], offline = false, githubMock = false, legacySession = false } = {}) {
   const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
-  const copied = [], githubCalls = [];
+  const copied = [], githubCalls = [], adminApiCalls = [];
   const dom = new JSDOM(adminHtml, { url: 'https://laundry.test/admin.html', runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(window) {
+    if (legacySession) window.sessionStorage.setItem('dhobi.admin.unlocked.v1', '1');
     Object.defineProperty(window.navigator, 'clipboard', { value: { writeText: async text => copied.push(text) } });
     window.TextEncoder = require('node:util').TextEncoder;
     window.DhobiQR = { toSvg: text => `<svg data-value="${text}"></svg>` };
     window.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
     window.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
     window.confirm = () => true;
+    window.prompt = () => '';
     window.fetch = async (url, options) => {
+      if (String(url).includes('/api/admin/')) adminApiCalls.push({ url: String(url), options });
       if (String(url) === './shops.json') {
         if (offline) throw new Error('offline');
         return { ok: true, status: 200, json: async () => directory };
       }
+      if (String(url).endsWith('/api/admin/login')) {
+        const body = JSON.parse(options?.body || '{}');
+        return body.password === 'test-admin-password' ? { ok: true, status: 200, json: async () => ({ sessionToken: 'test.admin-session', expiresAt: Math.floor(Date.now() / 1000) + 3600 }) } : { ok: false, status: 401, json: async () => ({ error: 'Admin credentials are incorrect' }) };
+      }
+      if (String(url).endsWith('/api/admin/dashboard')) return { ok: true, status: 200, json: async () => ({ kpis: { totalShops: autoShops.length, activeToday: autoShops.length, todayOrders: 0, totalOrders: 0, todayWhatsappClicks: 0, totalWhatsappClicks: 0 }, shops: autoShops.map(shop => ({ ...shop, phone: shop.phone || '923001234567', plan: shop.plan || 'free', status: shop.status || 'active' })), sponsors: [] }) };
+      if (String(url).endsWith('/api/admin/shop/update') || String(url).endsWith('/api/admin/sponsor/save')) return { ok: true, status: 200, json: async () => ({ ok: true }) };
       if (githubMock && String(url).includes('api.github.com')) {
         githubCalls.push({ url: String(url), options });
         return options?.method === 'PUT' ? { ok: true, status: 201, json: async () => ({}) } : { ok: false, status: 404, json: async () => ({}) };
@@ -34,10 +43,10 @@ function adminApp({ directory = { version: 1, shops: [] }, offline = false, gith
       return { ok: false, status: 404, json: async () => ({}) };
     };
   } });
-  return { dom, window: dom.window, document: dom.window.document, copied, githubCalls };
+  return { dom, window: dom.window, document: dom.window.document, copied, githubCalls, adminApiCalls };
 }
 
-function app({ query = '', orders, language = 'en', rates, templates, shopName, area, sponsorConfigs, sponsorOffline = false, sponsorCaches, shopDirectory, shopOffline = false, shopCaches, githubConfig } = {}) {
+function app({ query = '', orders, language = 'en', rates, templates, shopName, area, sponsorConfigs, sponsorOffline = false, sponsorCaches, shopDirectory, shopOffline = false, shopCaches, githubConfig, authToken, accountResponses = {} } = {}) {
   const errors = [], opened = [], fetchCalls = [], githubCalls = [], trackingCalls = [];
   const virtualConsole = new VirtualConsole();
   virtualConsole.on('jsdomError', error => errors.push(error.message));
@@ -49,6 +58,8 @@ function app({ query = '', orders, language = 'en', rates, templates, shopName, 
       if (rates) window.localStorage.setItem('dhobi.rates.v1', JSON.stringify(rates));
       if (templates) window.localStorage.setItem('dhobi.templates.v1', JSON.stringify(templates));
       if (shopName !== undefined) window.localStorage.setItem('dhobi.shop.v1', JSON.stringify(shopName));
+      else window.localStorage.setItem('dhobi.shop.v1', JSON.stringify('Al-Madina Dry Cleaners')); // named fixture for legacy UI regression cases
+      if (authToken) window.localStorage.setItem('dhobi.auth.session.v1', JSON.stringify(authToken));
       if (area !== undefined) window.localStorage.setItem('dhobi_shop_area', JSON.stringify(area));
       if (sponsorCaches) for (const [key, value] of Object.entries(sponsorCaches)) window.localStorage.setItem(key, JSON.stringify(value));
       if (shopCaches) window.localStorage.setItem('dhobi.shops.cache.v1', JSON.stringify(shopCaches));
@@ -57,7 +68,15 @@ function app({ query = '', orders, language = 'en', rates, templates, shopName, 
       window.DhobiQR = { toSvg: text => `<svg data-value="${text}"></svg>` };
       window.fetch = async (url, options) => {
         fetchCalls.push(String(url));
+        if (String(url).includes('/api/auth/') || String(url).includes('/api/sync/') || String(url).includes('/api/analytics/')) {
+          const path = new URL(String(url)).pathname; const response = accountResponses[path];
+          trackingCalls.push({ url: String(url), options });
+          if (typeof response === 'function') return await response(options);
+          if (response) return { ok: response.ok !== false, status: response.status || 200, json: async () => response.body || response };
+          return { ok: false, status: 404, json: async () => ({ error: 'Not found' }) };
+        }
         if (String(url).includes('dhobidesk-tracking.hikmatwazir222.workers.dev/api/status/')) { trackingCalls.push({ url: String(url), options }); return { ok: true, status: 200, json: async () => ({ ok: true }) }; }
+        if (String(url).endsWith('/api/shops/register')) { trackingCalls.push({ url: String(url), options }); return { ok: true, status: 202, json: async () => ({ ok: true }) }; }
         if (String(url).includes('api.github.com')) {
           githubCalls.push({ url: String(url), options });
           return options?.method === 'PUT' ? { ok: true, status: 201, json: async () => ({}) } : { ok: false, status: 404, json: async () => ({}) };
@@ -100,6 +119,7 @@ const setValue = (document, selector, value, event = 'input') => {
   const element = document.querySelector(selector); assert.ok(element, `Missing ${selector}`); element.value = value;
   element.dispatchEvent(new element.ownerDocument.defaultView.Event(event, { bubbles: true })); return element;
 };
+const loginAdmin = async (instance, password = 'test-admin-password') => { setValue(instance.document, '#admin-login', 'owner'); setValue(instance.document, '#admin-password', password); click(instance.document, '#unlock'); await new Promise(resolve => setTimeout(resolve, 0)); };
 
 test('Pakistani phone normalization, pluralization, natural joins, and bill math', t => {
   const instance = app(); t.after(() => instance.dom.window.close());
@@ -283,9 +303,10 @@ test('Urdu mode localizes item names, order amounts, settings guidance, and What
   const { document, window } = instance;
   assert.deepEqual([...document.querySelectorAll('#item option')].map(option => option.textContent), ['لباس', 'دو پیس سوٹ', 'شلوار قمیض', 'خواتین کا تین پیس سوٹ']);
   assert.equal(document.querySelector('#chips'), null);
-  assert.equal(document.title, 'المدینہ ڈرائی کلینرز | دھوبی ڈیسک');
-  const urduPage = document.body.cloneNode(true); urduPage.querySelectorAll('script').forEach(node => node.remove());
-  assert.doesNotMatch(urduPage.textContent.replace(/\{(?:items|token|total|shop)\}/g, ''), /[A-Za-z]{2,}/);
+  assert.equal(document.title, 'Al-Madina Dry Cleaners | دھوبی ڈیسک');
+  const urduPage = document.body.cloneNode(true); urduPage.querySelectorAll('script, [hidden], dialog:not([open])').forEach(node => node.remove());
+  urduPage.querySelector('#shop-title')?.remove(); urduPage.querySelectorAll('.language').forEach(node => node.remove());
+  assert.doesNotMatch(urduPage.textContent.replace(/\{(?:اشیا|ٹوکن|رقم|دکان)\}/g, ''), /[A-Za-z]{2,}/);
   click(document, '#cat-piece');
   assert.deepEqual([...document.querySelectorAll('#item option')].map(option => option.textContent), ['کوٹ', 'کمبل', 'پتلون', 'قمیض', 'واسکٹ']);
   setValue(document, '#item', 'Coat', 'change'); setValue(document, '#phone', '03001234567'); click(document, '#add-order');
@@ -352,10 +373,10 @@ test('legacy stock WhatsApp templates are removed while shop-created templates a
   assert.match(document.querySelectorAll('.template-copy')[1].textContent, /My own message/);
 });
 
-test('shop and Pro flags apply while sponsor CTA stays available and sponsor attribution is omitted', t => {
+test('Pro accounts hide all sponsor content and exclude sponsor text from outgoing messages', t => {
   const instance = app({ query: '?shop=Fresh+Press&pro=1' }); t.after(() => instance.dom.window.close());
   const { document, window } = instance;
-  assert.equal(document.querySelector('#shop-title').textContent, 'Fresh Press'); assert.equal(document.querySelector('#sponsor').hidden, false); assert.match(document.querySelector('#sponsor-line').textContent, /Want to sponsor Dhobi Desk/);
+  assert.equal(document.querySelector('#shop-title').textContent, 'Fresh Press'); assert.equal(document.querySelector('#sponsor').hidden, true); assert.equal(document.querySelector('#sponsor-line').textContent, '');
   assert.equal(window.localStorage.getItem('dhobi.shop.v1'), '"Fresh Press"');
   const order = { token: 43, total: 450, items: [{ name: 'Coat', qty: 1, price: 450 }] };
   assert.doesNotMatch(window.LaundryApp.makeMessage(order, 'Sponsor line', 'en', true), /Sponsor line/);
@@ -383,6 +404,13 @@ test('Shop Name settings save to localStorage, persist on reload, and fill Whats
   const urlOverride = app({ query: '?shop=URL+Shop', shopName: 'Saved Shop' }); t.after(() => urlOverride.dom.window.close());
   assert.equal(urlOverride.document.querySelector('#shop-title').textContent, 'URL Shop');
   assert.equal(urlOverride.window.localStorage.getItem('dhobi.shop.v1'), '"URL Shop"');
+});
+
+test('unauthenticated shop usage is never sent to the admin list', async t => {
+  const instance = app({ query: '?shop=Fresh%20Press&area=Gulberg' }); t.after(() => instance.dom.window.close());
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.equal(instance.trackingCalls.some(call => call.url.endsWith('/api/shops/register')), false);
+  assert.equal(instance.document.querySelector('#toast').classList.contains('show'), false);
 });
 
 test('Location / Area is normalized, persisted, overrides stored value from URL, and updates the subtitle', async t => {
@@ -453,7 +481,7 @@ test('valid national sponsor takes priority; inactive national uses the selected
   assert.match(expired.window.localStorage.getItem('dhobi.sponsor.area.gulberg.v1'), /Local Gulberg Ad/);
 });
 
-test('expired sponsor configs are rejected and default ad is used when no valid local ad remains', async t => {
+test('expired sponsor configs are rejected and no default promotional ad is shown', async t => {
   const date = new Date(); date.setUTCDate(date.getUTCDate() - 1); const yesterday = date.toISOString().slice(0, 10);
   const fallback = { area: 'default', active: true, sponsorText: 'Default Lead Ad', expiryDate: '2099-12-31' };
   const instance = app({ query: '?area=johar-town', sponsorConfigs: {
@@ -462,8 +490,8 @@ test('expired sponsor configs are rejected and default ad is used when no valid 
     'default.json': fallback
   } }); t.after(() => instance.dom.window.close());
   await new Promise(resolve => setTimeout(resolve, 0));
-  assert.match(instance.document.querySelector('#sponsor-line').textContent, /Want to sponsor Dhobi Desk/);
-  assert.ok(instance.fetchCalls.includes('./sponsors/default.json'));
+  assert.equal(instance.document.querySelector('#sponsor').hidden, true);
+  assert.equal(instance.fetchCalls.includes('./sponsors/default.json'), false);
   const api = instance.window.LaundryApp;
   const today = new Date().toISOString().slice(0, 10);
   const isValid = { area: 'johar-town', active: true, sponsorText: 'Today Ad', expiryDate: today };
@@ -479,164 +507,47 @@ test('expired cached ads are rejected during offline resolution', async t => {
     'dhobi.sponsor.area.johar-town.v1': { area: 'johar-town', active: true, sponsorText: 'Cached expired local', expiryDate: yesterday }
   } }); t.after(() => instance.dom.window.close());
   await new Promise(resolve => setTimeout(resolve, 0));
-  assert.match(instance.document.querySelector('#sponsor-line').textContent, /Want to sponsor Dhobi Desk/);
+  assert.equal(instance.document.querySelector('#sponsor').hidden, true);
 });
 
-test('admin PIN reveals sponsor tools, JSON export uses schema, and onboarding link includes shop and area', async t => {
-  const instance = adminApp(); t.after(() => instance.dom.window.close());
-  const { document } = instance;
-  assert.equal(document.querySelector('#manager').classList.contains('hidden'), true);
-  assert.equal(document.querySelector('#manager').hidden, true);
-  assert.equal(instance.window.getComputedStyle(document.querySelector('#manager')).display, 'none');
-  assert.equal(document.body.classList.contains('admin-locked'), true);
-  setValue(document, '#admin-pin', '1234'); click(document, '#unlock');
-  assert.equal(document.querySelector('#manager').hidden, true, 'incorrect PIN must keep dashboard hidden');
-  assert.equal(document.querySelector('#pin-error').textContent, 'PIN is incorrect.');
-  setValue(document, '#admin-pin', '7860'); click(document, '#unlock');
-  assert.equal(document.querySelector('#manager').classList.contains('hidden'), false);
-  assert.equal(document.querySelector('#manager').hidden, false);
-  assert.equal(instance.window.getComputedStyle(document.querySelector('#manager')).display, 'flex');
-  assert.equal(document.querySelector('#pin-screen').hidden, true);
-  assert.equal(document.body.classList.contains('admin-locked'), false);
-  setValue(document, '#area', 'DHA Lahore'); setValue(document, '#sponsor-text', 'DHA Cleaner Offer');
-  setValue(document, '#payment-ref', 'Paid via JazzCash');
-  click(document, '#copy-json'); await new Promise(resolve => setTimeout(resolve, 0));
-  const config = JSON.parse(instance.copied[0]);
-  assert.equal(config.area, 'dha-lahore'); assert.equal(config.sponsorText, 'DHA Cleaner Offer'); assert.equal(config.active, true);
-  assert.match(config.expiryDate, /^\d{4}-\d{2}-\d{2}$/);
-  setValue(document, '#shop-name', 'Fresh Press'); setValue(document, '#shop-area', 'Gulberg');
-  const link = new URL(document.querySelector('#onboarding-link').value);
-  assert.equal(link.searchParams.get('shop'), 'Fresh Press'); assert.equal(link.searchParams.get('area'), 'gulberg');
-  document.querySelector('#shop-pro').checked = true; document.querySelector('#shop-pro').dispatchEvent(new instance.window.Event('input', { bubbles: true }));
-  assert.equal(new URL(document.querySelector('#onboarding-link').value).searchParams.get('pro'), '1');
+test('shop account registration creates a session and keeps the password out of local storage', async t => {
+  const created = { sessionToken: 'shop.session.signature', shop: { id: 'shop-new-1', shopId: 'shop-new-1', phone: '923001234567', shopName: 'Fresh Press', area: 'gulberg', plan: 'free', status: 'active', subscriptionExpiry: null }, state: { orders: [], rates: { dress: [], piece: [] }, templates: [{ text: 'Hello {shop}', textUr: 'سلام {دکان}', active: true }], language: 'en' } };
+  const instance = app({ query: '?shop=Fresh+Press&area=Gulberg', accountResponses: { '/api/auth/register': { body: created } } }); t.after(() => instance.dom.window.close());
+  const { document, window } = instance; click(document, '#account-register-tab');
+  setValue(document, '#account-register-name', 'Fresh Press'); setValue(document, '#account-register-area', 'Gulberg'); setValue(document, '#account-register-phone', '0300 1234567'); setValue(document, '#account-register-password', 'a-strong-password');
+  document.querySelector('#account-register-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); await new Promise(resolve => setTimeout(resolve, 0));
+  const request = instance.trackingCalls.find(item => item.url.endsWith('/api/auth/register')); const body = JSON.parse(request.options.body);
+  assert.equal(body.shopName, 'Fresh Press'); assert.equal(body.area, 'gulberg'); assert.equal(body.phone, '0300 1234567'); assert.equal(body.password, 'a-strong-password');
+  assert.equal(JSON.parse(window.localStorage.getItem('dhobi.auth.session.v1')), 'shop.session.signature');
+  assert.equal(document.querySelector('#shop-title').textContent, 'Fresh Press'); assert.equal(document.querySelector('#account-gate').hidden, true, document.querySelector('#account-error').textContent);
+  assert.doesNotMatch(window.localStorage.getItem('dhobi.auth.session.v1'), /a-strong-password/);
 });
 
-test('premium admin dashboard starts without demo shops and routes add/edit tools cleanly', async t => {
-  const instance = adminApp(); t.after(() => instance.dom.window.close());
-  const { document } = instance;
-  setValue(document, '#admin-pin', '7860'); click(document, '#unlock'); await new Promise(resolve => setTimeout(resolve, 0));
-  assert.equal(document.querySelector('#stat-total').textContent, '0');
-  assert.equal(document.querySelector('#stat-pro').textContent, '0');
-  assert.match(document.querySelector('#shops-rows').textContent, /No shops registered yet/);
-  click(document, '[data-view-link="ads"]'); assert.equal(document.querySelector('#admin-view-ads').hidden, false); assert.equal(document.querySelector('#admin-view-shops').hidden, true);
-  click(document, '[data-view-link="onboarding"]'); assert.equal(document.querySelector('#admin-view-onboarding').hidden, false);
-  click(document, '[data-view-link="settings"]'); assert.equal(document.querySelector('#admin-view-settings').hidden, false);
-  click(document, '[data-view-link="shops"]'); click(document, '#add-shop-open'); assert.equal(document.querySelector('#shop-form-dialog').open, true);
-  setValue(document, '#directory-shop-name', 'Fresh Press'); setValue(document, '#directory-area', 'Gulberg'); setValue(document, '#directory-whatsapp', '03001234567'); setValue(document, '#directory-plan', 'pro', 'change'); click(document, '#save-shop');
-  assert.equal(document.querySelector('#shop-form-dialog').open, false);
-  assert.equal(document.querySelector('#stat-total').textContent, '1'); assert.equal(document.querySelector('#stat-pro').textContent, '1');
-});
-
-test('admin directory adds and edits shops, normalizes WhatsApp, and creates personalized WhatsApp onboarding links', async t => {
-  const instance = adminApp(); t.after(() => instance.dom.window.close());
-  const { document } = instance;
-  setValue(document, '#admin-pin', '7860'); click(document, '#unlock');
+test('saved shop sessions restore server state and send debounced cross-browser sync', async t => {
+  const result = { sessionToken: 'renewed.session', shop: { id: 'shop-synced', shopId: 'shop-synced', phone: '923001234567', shopName: 'Cloud Cleaners', area: 'dha-lahore', plan: 'pro', status: 'active', subscriptionExpiry: '2099-12-31' }, state: { orders: [], rates: { dress: [], piece: [] }, templates: [{ text: 'Hello {shop}', textUr: 'سلام {دکان}', active: true }], language: 'ur' } };
+  const instance = app({ authToken: 'old.session', accountResponses: { '/api/auth/me': { body: result } } }); t.after(() => instance.dom.window.close());
   await new Promise(resolve => setTimeout(resolve, 0));
-  setValue(document, '#directory-shop-name', 'Al-Madina Dry Cleaners');
-  setValue(document, '#directory-area', 'Johar Town');
-  setValue(document, '#directory-whatsapp', '03001234567');
-  setValue(document, '#directory-plan', 'free', 'change');
-  setValue(document, '#directory-notes', 'New shop'); click(document, '#save-shop');
-  let saved = JSON.parse(instance.window.localStorage.getItem('dhobi.admin.shops.v1'));
-  assert.equal(saved.shops.length, 1); assert.equal(saved.shops[0].whatsapp, '923001234567'); assert.equal(saved.shops[0].status, 'active');
-  setValue(document, '#shops-search', '03001234567'); assert.equal(document.querySelectorAll('#shops-rows tr').length, 1);
-  setValue(document, '#shops-search', '');
-  const row = document.querySelector('#shops-rows tr');
-  const links = [...row.querySelectorAll('a')];
-  const openUrl = new URL(links.find(link => link.textContent === 'Open Shop').href);
-  assert.equal(openUrl.searchParams.get('shopId'), saved.shops[0].id); assert.equal(openUrl.searchParams.get('shop'), 'Al-Madina Dry Cleaners'); assert.equal(openUrl.searchParams.get('area'), 'johar-town'); assert.equal(openUrl.searchParams.get('pro'), '0');
-  const whatsappUrl = new URL(links.find(link => link.textContent === 'WhatsApp').href);
-  assert.equal(whatsappUrl.hostname, 'wa.me'); assert.equal(whatsappUrl.pathname, '/923001234567');
-  assert.match(whatsappUrl.searchParams.get('text'), /Al-Madina Dry Cleaners/); assert.match(whatsappUrl.searchParams.get('text'), /shopId=/);
-
-  [...row.querySelectorAll('button')].find(button => button.textContent === 'Edit').click();
-  setValue(document, '#directory-area', 'DHA Lahore'); setValue(document, '#directory-plan', 'pro', 'change'); click(document, '#save-shop');
-  saved = JSON.parse(instance.window.localStorage.getItem('dhobi.admin.shops.v1'));
-  assert.equal(saved.shops.length, 1); assert.equal(saved.shops[0].area, 'dha-lahore'); assert.equal(saved.shops[0].pro, true); assert.equal(saved.shops[0].plan, 'pro');
-  assert.match(document.querySelector('#shops-rows').textContent, /Pro · Ad-free/);
+  assert.equal(instance.document.querySelector('#account-gate').hidden, true); assert.equal(instance.document.querySelector('#shop-title').textContent, 'Cloud Cleaners');
+  assert.equal(instance.document.documentElement.lang, 'ur'); assert.equal(JSON.parse(instance.window.localStorage.getItem('dhobi.auth.session.v1')), 'renewed.session');
+  setValue(instance.document, '#shopNameInput', 'Cloud Cleaners East'); click(instance.document, '#saveShopName'); assert.equal(instance.document.querySelector('#shop-title').textContent, 'Cloud Cleaners East'); await new Promise(resolve => setTimeout(resolve, 720));
+  const sync = instance.trackingCalls.filter(item => item.url.endsWith('/api/sync/state')).at(-1);
+  assert.ok(sync); assert.equal(JSON.parse(sync.options.body).shopName, 'Cloud Cleaners East');
 });
 
-test('shop subscription modal supports duration presets, custom dates, payment notes, and suspend/reactivate actions', async t => {
-  const today = dayKey(), expiry = addDaysToKey(today, 30);
-  const directory = { version: 1, shops: [{ id: 'shop-sub-1', shopName: 'Al-Madina Cleaners', area: 'johar-town', whatsapp: '923001234567', plan: 'pro', pro: true, status: 'active', subscriptionStartDate: today, subscriptionExpiresAt: expiry, paymentRef: '', notes: '' }] };
-  const instance = adminApp({ directory }); t.after(() => instance.dom.window.close());
-  const { document, window } = instance;
-  setValue(document, '#admin-pin', '7860'); click(document, '#unlock'); await new Promise(resolve => setTimeout(resolve, 0));
-  assert.match(document.querySelector('#shops-table thead').textContent, /PLAN.*SUBSCRIPTION.*STATUS.*ACTIONS/);
-  assert.match(document.querySelector('#shops-rows').textContent, /Active until/);
-  const row = document.querySelector('#shops-rows tr'); [...row.querySelectorAll('button')].find(button => button.textContent === 'Renew').click();
-  assert.equal(document.querySelector('#subscription-dialog').open, true);
-  const start = today;
-  assert.equal(document.querySelector('#subscription-start').value, start);
-  click(document, '[data-subscription-days="90"]');
-  assert.equal(document.querySelector('#subscription-expiry').value, addDaysToKey(expiry, 90));
-  setValue(document, '#subscription-payment', 'Rs 800 received via JazzCash');
-  document.querySelector('#subscription-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
-  let saved = JSON.parse(window.localStorage.getItem('dhobi.admin.shops.v1')).shops[0];
-  assert.equal(saved.plan, 'pro'); assert.equal(saved.pro, true); assert.equal(saved.subscriptionStartDate, start); assert.equal(saved.subscriptionExpiresAt, addDaysToKey(expiry, 90)); assert.equal(saved.paymentRef, 'Rs 800 received via JazzCash');
-  assert.equal(document.querySelector('#subscription-dialog').open, false);
-  const refreshedRow = document.querySelector('#shops-rows tr');
-  [...refreshedRow.querySelectorAll('button')].find(button => button.textContent === 'Suspend').click();
-  saved = JSON.parse(window.localStorage.getItem('dhobi.admin.shops.v1')).shops[0]; assert.equal(saved.status, 'suspended'); assert.equal(saved.pro, false);
-  [...document.querySelectorAll('#shops-rows tr button')].find(button => button.textContent === 'Activate').click();
-  saved = JSON.parse(window.localStorage.getItem('dhobi.admin.shops.v1')).shops[0]; assert.equal(saved.status, 'active'); assert.equal(saved.pro, true);
+test('admin password login opens one central shop table with protected Pro and suspension actions', async t => {
+  const instance = adminApp({ autoShops: [{ id: 'shop-central-1', shopName: 'Fresh Press', area: 'gulberg', phone: '923001234567', plan: 'free', status: 'active', lastActiveAt: '2026-12-17T10:00:00Z' }] }); t.after(() => instance.dom.window.close());
+  await loginAdmin(instance); const { document } = instance;
+  assert.equal(document.querySelector('#stat-total').textContent, '1'); assert.match(document.querySelector('#central-shops-rows').textContent, /Fresh Press/);
+  assert.equal(document.querySelector('#shops-rows'), null); assert.match(document.querySelector('#central-shops-rows a.owner-wa').href, /wa\.me\/923001234567/);
+  click(document, '#central-shops-rows [data-central-action="renew30"]'); await new Promise(resolve => setTimeout(resolve, 0));
+  assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/shop/update') && JSON.parse(call.options.body).plan === 'pro'));
+  setValue(document, '#shops-search', 'not found'); assert.match(document.querySelector('#central-shops-rows').textContent, /No shops match/);
 });
 
-test('expired Pro subscriptions downgrade to Free in the admin directory and app shop sync', async t => {
-  const date = new Date(); date.setDate(date.getDate() - 1); const yesterday = dayKey(date);
-  const expiredShop = { id: 'shop-expired-1', shopName: 'Old Press', area: 'gulberg', whatsapp: '923001234567', plan: 'pro', pro: true, status: 'active', subscriptionStartDate: yesterday, subscriptionExpiresAt: yesterday, notes: '' };
-  const admin = adminApp({ directory: { version: 1, shops: [expiredShop] } }); t.after(() => admin.dom.window.close());
-  setValue(admin.document, '#admin-pin', '7860'); click(admin.document, '#unlock'); await new Promise(resolve => setTimeout(resolve, 0));
-  const saved = JSON.parse(admin.window.localStorage.getItem('dhobi.admin.shops.v1')).shops[0];
-  assert.equal(saved.plan, 'free'); assert.equal(saved.pro, false);
-  assert.match(admin.document.querySelector('#shops-rows').textContent, /Expired .*Free plan applied/);
-  const shopUrl = new URL([...admin.document.querySelectorAll('#shops-rows a')].find(link => link.textContent === 'Open Shop').href);
-  assert.equal(shopUrl.searchParams.get('pro'), '0');
-  const instance = app({ query: `?shopId=${expiredShop.id}&pro=1`, shopDirectory: { version: 1, shops: [expiredShop] } }); t.after(() => instance.dom.window.close());
-  await new Promise(resolve => setTimeout(resolve, 0));
-  const order = { token: 2, total: 250, items: [{ name: 'Dress', qty: 1, price: 250 }] };
-  assert.match(instance.window.LaundryApp.makeMessage(order, 'Sponsor offer', 'en'), /Sponsor offer/);
-});
-
-test('admin publishes shops.json using the saved GitHub repository settings', async t => {
-  const instance = adminApp({ githubMock: true }); t.after(() => instance.dom.window.close());
-  const { document, githubCalls } = instance;
-  setValue(document, '#admin-pin', '7860'); click(document, '#unlock'); await new Promise(resolve => setTimeout(resolve, 0));
-  setValue(document, '#repo-owner', 'sample-owner'); setValue(document, '#repo-name', 'sample-app'); setValue(document, '#repo-branch', 'main'); setValue(document, '#github-token', 'test-token');
-  setValue(document, '#directory-shop-name', 'Fresh Press'); setValue(document, '#directory-area', 'gulberg'); setValue(document, '#directory-whatsapp', '03001234567'); click(document, '#save-shop');
-  click(document, '#publish-shops'); await new Promise(resolve => setTimeout(resolve, 0));
-  assert.equal(githubCalls.length, 2); assert.match(githubCalls[1].url, /contents\/shops\.json$/); assert.equal(githubCalls[1].options.method, 'PUT');
-  const content = JSON.parse(Buffer.from(JSON.parse(githubCalls[1].options.body).content, 'base64').toString('utf8'));
-  assert.equal(content.shops[0].shopName, 'Fresh Press'); assert.equal(content.shops[0].whatsapp, '923001234567');
-});
-
-test('remote shops.json updates saved shop name, area, Pro flag, and suspended notice', async t => {
-  const oldShop = { id: 'shop-remote-1', shopName: 'Old Name', area: 'johar-town', whatsapp: '923001234567', plan: 'free', pro: false, status: 'active' };
-  const remoteShop = { ...oldShop, shopName: 'Fresh Press', area: 'dha-lahore', plan: 'pro', pro: true };
-  const instance = app({ query: '?shopId=shop-remote-1&shop=URL+Name&area=johar-town&pro=0', shopCaches: { version: 1, shops: [oldShop] }, shopDirectory: { version: 1, shops: [remoteShop] } }); t.after(() => instance.dom.window.close());
-  await new Promise(resolve => setTimeout(resolve, 0));
-  assert.equal(instance.document.querySelector('#shop-title').textContent, 'Fresh Press');
-  assert.equal(instance.document.querySelector('#shop-subtitle').textContent, 'DHA Lahore • Dhobi Desk');
-  assert.match(instance.document.querySelector('#sponsor-line').textContent, /Want to sponsor Dhobi Desk/);
-  assert.equal(instance.window.localStorage.getItem('dhobi.shop_id.v1'), '"shop-remote-1"');
-  assert.equal(JSON.parse(instance.window.localStorage.getItem('dhobi.shop.v1')), 'Fresh Press');
-  assert.equal(JSON.parse(instance.window.localStorage.getItem('dhobi_shop_area')), 'dha-lahore');
-  assert.ok(instance.fetchCalls.includes('./shops.json'));
-
-  const suspended = app({ query: '?shopId=shop-remote-1', shopDirectory: { version: 1, shops: [{ ...remoteShop, plan: 'suspended', pro: false, status: 'suspended' }] } }); t.after(() => suspended.dom.window.close());
-  await new Promise(resolve => setTimeout(resolve, 0));
-  assert.equal(suspended.document.querySelector('#suspended-banner').hidden, false);
-  assert.match(suspended.document.querySelector('#suspended-banner').textContent, /currently inactive/);
-  assert.equal(suspended.window.localStorage.getItem('dhobi.shop_status.v1'), '"suspended"');
-});
-
-test('remote shop directory falls back to its local cache while offline', async t => {
-  const cachedShop = { id: 'shop-cached', shopName: 'Cached Cleaners', area: 'gulberg', whatsapp: '923001234567', plan: 'free', pro: false, status: 'active' };
-  const instance = app({ query: '?shopId=shop-cached', shopOffline: true, shopCaches: { version: 1, shops: [cachedShop] } }); t.after(() => instance.dom.window.close());
-  await new Promise(resolve => setTimeout(resolve, 0));
-  assert.equal(instance.document.querySelector('#shop-title').textContent, 'Cached Cleaners');
-  assert.equal(instance.document.querySelector('#shop-subtitle').textContent, 'Gulberg • Dhobi Desk');
-  assert.equal(JSON.parse(instance.window.localStorage.getItem('dhobi.shop_id.v1')), 'shop-cached');
+test('admin logout clears the bearer session and locks the dashboard', async t => {
+  const instance = adminApp(); t.after(() => instance.dom.window.close()); await loginAdmin(instance);
+  assert.equal(instance.document.querySelector('#manager').hidden, false); assert.ok(instance.window.sessionStorage.getItem('dhobi.admin.unlocked.v1'));
+  click(instance.document, '#admin-logout'); assert.equal(instance.document.querySelector('#manager').hidden, true); assert.equal(instance.document.querySelector('#pin-screen').hidden, false); assert.equal(instance.window.sessionStorage.getItem('dhobi.admin.unlocked.v1'), null);
 });
 
 test('public status payload contains only last four phone digits and approved order fields', t => {
@@ -679,14 +590,15 @@ test('new shops get a local ID automatically and the QR is generated without dir
   assert.equal(instance.errors.length, 0);
 });
 
-test('sponsorship footer uses a red call to action and a clickable WhatsApp number, with no offline badge or app subline', t => {
-  const instance = app(); t.after(() => instance.dom.window.close());
+test('sponsor footer shows an active one-line ad and stays hidden without a paid sponsor', async t => {
+  const instance = app(); t.after(() => instance.dom.window.close()); await new Promise(resolve => setTimeout(resolve, 0));
   const { document } = instance;
   assert.equal(document.querySelector('#status'), null);
   assert.equal(document.querySelector('#sponsor-sub'), null);
-  assert.match(document.querySelector('#sponsor-line').textContent, /Want to sponsor Dhobi Desk?/);
-  assert.equal(document.querySelector('#sponsor-line a').href.startsWith('https://wa.me/923317253853?text='), true);
-  assert.equal(document.querySelector('#sponsor-line a').textContent, '0331 7253853');
+  assert.match(document.querySelector('#sponsor-line').textContent, /Sponsored: Test Sponsor/);
+  assert.equal(document.querySelector('#sponsor').hidden, false);
+  const noAd = app({ sponsorConfigs: { 'national.json': { area: 'national', active: false, sponsorText: '', expiryDate: '' }, 'johar-town.json': { area: 'johar-town', active: false, sponsorText: '', expiryDate: '' } } }); t.after(() => noAd.dom.window.close());
+  await new Promise(resolve => setTimeout(resolve, 0)); assert.equal(noAd.document.querySelector('#sponsor').hidden, true);
 });
 test('customer tracking has separate exact token and last-four phone searches across status tabs', async t => {
   const payload = { shopId: 'al-madina', shopName: 'Al-Madina Dry Cleaners', area: 'johar-town', pro: true, updatedAt: '2026-12-16T10:00:00.000Z',
@@ -769,6 +681,83 @@ test('Cloudflare tracking API authenticates shop updates and publishes only allo
   assert.equal((await handleRequest(request('PUT', { ...payload, area: '' }), env)).status, 400);
 });
 
+function makeTestD1() {
+  const accounts=new Map(), states=new Map(), metrics=new Map(), sponsors=new Map(), publicStatus=new Map(), attempts=new Map();
+  const day=new Date().toISOString().slice(0,10);
+  return { accounts, states, metrics, sponsors, publicStatus, attempts, prepare(sql) { return { async first() { if(sql.includes('SUM(orders_created)')) { const rows=[...metrics.values()]; return {total_orders:rows.reduce((n,x)=>n+x.orders_created,0),total_whatsapp_clicks:rows.reduce((n,x)=>n+x.whatsapp_clicks,0)}; } return null; }, async all() { if(sql.includes('FROM sponsors')) return {results:[...sponsors.values()]}; return {results:[]}; }, bind(...v) { return {
+    async first() {
+      if(sql.includes('SELECT * FROM shop_accounts WHERE phone')) return [...accounts.values()].find(row=>row.phone===v[0])||null;
+      if(sql.includes('SELECT * FROM shop_accounts WHERE shop_id')) return accounts.get(v[0])||null;
+      if(sql.includes('SELECT orders_json')) { const row=states.get(v[0]); return row||null; }
+      if(sql.includes('SELECT payload_json')) return publicStatus.get(v[0])||null;
+      if(sql.includes('SELECT write_key_hash')) return publicStatus.get(v[0])||null;
+      if(sql.includes('SELECT scope_key')) return sponsors.get(v[0])||null;
+      if(sql.includes('SELECT failed_count')) return attempts.get(v[0])||null;
+      if(sql.includes('SUM(orders_created)')) { const records=[...metrics.values()]; const filtered=sql.includes('WHERE date_key')?records.filter(x=>x.date_key===v[0]):records; return { today_orders:filtered.reduce((n,x)=>n+x.orders_created,0), total_orders:filtered.reduce((n,x)=>n+x.orders_created,0), today_whatsapp_clicks:filtered.reduce((n,x)=>n+x.whatsapp_clicks,0), total_whatsapp_clicks:filtered.reduce((n,x)=>n+x.whatsapp_clicks,0) }; }
+      return null;
+    },
+    async run() {
+      if(sql.includes('INSERT INTO shop_accounts')) { if([...accounts.values()].some(row=>row.phone===v[1])) throw Error('UNIQUE constraint failed'); accounts.set(v[0],{shop_id:v[0],phone:v[1],password_hash:v[2],password_salt:v[3],shop_name:v[4],area:v[5],plan:'free',status:'active',subscription_expiry:null,payment_note:'',created_at:v[6],last_active_at:v[6]}); }
+      else if(sql.includes('INSERT INTO shop_state')) states.set(v[0],{orders_json:v[1],rates_json:v[2],templates_json:v[3],language:v[4],updated_at:v[5]});
+      else if(sql.includes('UPDATE shop_accounts SET last_active_at = ?2')) { const a=accounts.get(v[0]);if(a)a.last_active_at=v[1]; }
+      else if(sql.includes('UPDATE shop_accounts SET shop_name=?2')) { const a=accounts.get(v[0]);if(a){a.shop_name=v[1];a.area=v[2];a.last_active_at=v[3];} }
+      else if(sql.includes('UPDATE shop_accounts SET plan = \'free\' WHERE shop_id')) { const a=accounts.get(v[0]);if(a)a.plan='free'; }
+      else if(sql.includes('UPDATE shop_accounts SET plan=?2')) { const a=accounts.get(v[0]);if(a){a.plan=v[1];a.status=v[2];a.subscription_expiry=v[3];a.payment_note=v[4];a.shop_name=v[5];a.area=v[6];} }
+      else if(sql.includes('UPDATE shop_accounts SET plan = \'free\' WHERE plan')) {}
+      else if(sql.includes('INSERT INTO shop_registry')) {}
+      else if(sql.includes('INSERT INTO public_status')) { if(sql.includes('ON CONFLICT')) publicStatus.set(v[0],{write_key_hash:'account-managed',payload_json:v[1],updated_at:v[2]}); else if(!publicStatus.has(v[0])) publicStatus.set(v[0],{write_key_hash:v[1],payload_json:v[2],updated_at:v[3]}); }
+      else if(sql.includes('UPDATE public_status')) { const r=publicStatus.get(v[0]);if(r){r.payload_json=v[1];r.updated_at=v[2];} }
+      else if(sql.includes('INSERT INTO shop_daily_metrics')) { const key=v[0]+':'+v[1], row=metrics.get(key)||{shop_id:v[0],date_key:v[1],orders_created:0,whatsapp_clicks:0,active_pings:0}; const col=sql.includes('orders_created')?'orders_created':sql.includes('whatsapp_clicks')?'whatsapp_clicks':'active_pings';row[col]++;metrics.set(key,row); }
+      else if(sql.includes('INSERT INTO sponsors')) sponsors.set(v[0],{scope_key:v[0],active:v[1],sponsor_text:v[2],expiry_date:v[3],payment_note:v[4],updated_at:v[5]});
+      else if(sql.includes('INSERT INTO admin_login_attempts')) attempts.set(v[0],{failed_count:v[1],locked_until:v[2],updated_at:v[3]});
+      else if(sql.includes('DELETE FROM admin_login_attempts')) attempts.delete(v[0]);
+      return { success:true };
+    },
+    async all() {
+      if(sql.includes('FROM shop_accounts s LEFT JOIN')) return {results:[...accounts.values()].map(a=>{const m=metrics.get(a.shop_id+':'+day)||{};const all=[...metrics.values()].filter(x=>x.shop_id===a.shop_id);return {...a,today_orders:m.orders_created||0,today_whatsapp_clicks:m.whatsapp_clicks||0,total_orders:all.reduce((n,x)=>n+x.orders_created,0),total_whatsapp_clicks:all.reduce((n,x)=>n+x.whatsapp_clicks,0)}})};
+      if(sql.includes('FROM sponsors')) return {results:[...sponsors.values()]};
+      return {results:[]};
+    }
+  }; } }; } };
+}
+
+test('Worker SaaS registration, PBKDF2 login, cross-browser sync, analytics, admin controls, and masked tracking work together', async () => {
+  const {handleRequest,normalizePhone,validDay,hashPassword}=await import('../worker.mjs');
+  assert.equal(normalizePhone('0331 7253852'),'923317253852');assert.equal(validDay('2026-02-29'),false);assert.equal(validDay('2028-02-29'),true);
+  const salt=Buffer.alloc(16,7).toString('base64url'), firstHash=await hashPassword('secret-pass',salt), secondHash=await hashPassword('secret-pass',Buffer.alloc(16,8).toString('base64url'));
+  assert.notEqual(firstHash,secondHash);assert.doesNotMatch(firstHash,/secret-pass/);
+  const DB=makeTestD1(),env={DB,ADMIN_ID:'owner',ADMIN_PASSWORD:'strong-admin-password',ADMIN_SESSION_SECRET:'session-secret-with-enough-entropy-for-tests'};
+  const request=(path,method='GET',body,token,headers={})=>new Request('https://api.test'+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...headers},...(body===undefined?{}:{body:JSON.stringify(body)})});
+  const order={id:'order-1',token:42,phone:'923001234567',displayPhone:'0300 1234567',category:'dress',items:[{name:'Dress',price:250,qty:1}],total:250,status:'pending',createdAt:Date.now()};
+  let response=await handleRequest(request('/api/auth/register','POST',{shopName:'Fresh Press',area:'Gulberg',phone:'0300 1234567',password:'shop-secret',state:{orders:[order],rates:{dress:[{name:'Dress',price:250}],piece:[]},templates:[{text:'Ready {items}',textUr:'تیار {اشیا}',active:true}],language:'ur'}}),env);
+  assert.equal(response.status,200);let auth=await response.json();assert.equal(auth.shop.area,'gulberg');assert.equal(auth.state.orders[0].phone,'923001234567');assert.doesNotMatch(JSON.stringify([...DB.accounts.values()]),/shop-secret/);
+  const shopToken=auth.sessionToken,shopId=auth.shop.id;
+  response=await handleRequest(request('/api/auth/register','POST',{shopName:'Duplicate',area:'gulberg',phone:'03001234567',password:'shop-secret'}),env);assert.equal(response.status,409);
+  response=await handleRequest(request('/api/auth/login','POST',{phone:'03001234567',password:'wrong'}),env);assert.equal(response.status,401);
+  response=await handleRequest(request('/api/auth/login','POST',{phone:'03001234567',password:'shop-secret'}),env);assert.equal(response.status,200);auth=await response.json();assert.equal(auth.state.orders[0].token,42);
+  const synced={orders:[{...order,token:43}],rates:{dress:[{name:'Dress',price:300}],piece:[]},templates:auth.state.templates,language:'en',shopName:'Fresh Press DHA',area:'dha-lahore'};
+  response=await handleRequest(request('/api/sync/state','POST',synced,shopToken),env);assert.equal(response.status,200);
+  response=await handleRequest(request('/api/auth/me','GET',undefined,shopToken),env);let me=await response.json();assert.equal(me.shop.area,'dha-lahore');assert.equal(me.state.orders[0].token,43);
+  let publicResponse=await handleRequest(request('/api/status/'+shopId),env);let publicData=await publicResponse.json();assert.equal(publicData.pending[0].last4,'4567');assert.doesNotMatch(JSON.stringify(publicData),/923001234567|phone/);
+  for(const event of ['order_created','whatsapp_click','heartbeat']) assert.equal((await handleRequest(request('/api/analytics/event','POST',{event},shopToken),env)).status,200);
+  let admin=await handleRequest(request('/api/admin/login','POST',{login:'owner',password:'strong-admin-password'}),env);assert.equal(admin.status,200);const adminToken=(await admin.json()).sessionToken;
+  response=await handleRequest(request('/api/admin/dashboard','GET',undefined,adminToken),env);let dashboard=await response.json();assert.equal(response.status,200,JSON.stringify(dashboard));assert.equal(dashboard.kpis.totalShops,1);assert.equal(dashboard.kpis.todayOrders,1);assert.equal(dashboard.kpis.todayWhatsappClicks,1);assert.equal(dashboard.shops[0].area,'dha-lahore');assert.equal(dashboard.shops[0].phone,'923001234567');
+  assert.equal((await handleRequest(request('/api/admin/shop/update','POST',{shopId,plan:'pro',status:'active',subscriptionExpiry:'2027-01-01',paymentNote:'Rs 500 paid'},adminToken),env)).status,200);
+  response=await handleRequest(request('/api/auth/me','GET',undefined,shopToken),env);assert.equal((await response.json()).shop.plan,'pro');
+  const yesterday=new Date();yesterday.setUTCDate(yesterday.getUTCDate()-1);const past=yesterday.toISOString().slice(0,10);
+  await handleRequest(request('/api/admin/shop/update','POST',{shopId,plan:'pro',subscriptionExpiry:past},adminToken),env);
+  response=await handleRequest(request('/api/auth/me','GET',undefined,shopToken),env);assert.equal((await response.json()).shop.plan,'free');
+  await handleRequest(request('/api/admin/shop/update','POST',{shopId,status:'suspended'},adminToken),env);
+  response=await handleRequest(request('/api/auth/me','GET',undefined,shopToken),env);assert.equal(response.status,403);
+  await handleRequest(request('/api/admin/sponsor/save','POST',{scope:'johar-town',active:true,sponsorText:'Local ad',expiryDate:'2099-12-31'},adminToken),env);
+  await handleRequest(request('/api/admin/sponsor/save','POST',{scope:'national',active:true,sponsorText:'National ad',expiryDate:'2099-12-31'},adminToken),env);
+  response=await handleRequest(request('/api/sponsor?area=johar-town'),env);assert.equal((await response.json()).sponsorText,'National ad');
+  await handleRequest(request('/api/admin/sponsor/save','POST',{scope:'national',active:false,sponsorText:'',expiryDate:'2099-12-31'},adminToken),env);
+  response=await handleRequest(request('/api/sponsor?area=johar-town'),env);assert.equal((await response.json()).sponsorText,'Local ad');
+  const badLogin=()=>handleRequest(request('/api/admin/login','POST',{login:'owner',password:'wrong'},undefined,{'CF-Connecting-IP':'192.0.2.55'}),env);
+  for(let i=0;i<5;i++) response=await badLogin();assert.equal(response.status,429);
+});
+
 test('PWA shell, sponsor schema, static admin tools, and scrolling affordances are present', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
@@ -777,19 +766,21 @@ test('PWA shell, sponsor schema, static admin tools, and scrolling affordances a
   assert.match(sw, /caches\.open\(CACHE_NAME\).*cache\.addAll\(SHELL\)/s); assert.match(sw, /sponsors.*json/); assert.match(sw, /track\.html/); assert.match(sw, /admin\.html/); assert.match(sw, /status/);
   for (const file of ['sponsors/national.json', 'sponsors/johar-town.json', 'sponsors/default.json']) {
     const config = JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
-    assert.equal(typeof config.active, 'boolean'); assert.equal(typeof config.sponsorText, 'string'); assert.match(config.expiryDate, /^\d{4}-\d{2}-\d{2}$/); assert.doesNotMatch(config.sponsorText, /[\r\n]/);
+    assert.equal(typeof config.active, 'boolean'); assert.equal(typeof config.sponsorText, 'string'); if (file !== 'sponsors/default.json') assert.match(config.expiryDate, /^\d{4}-\d{2}-\d{2}$/); assert.doesNotMatch(config.sponsorText, /[\r\n]/);
   }
   const shopDirectory = JSON.parse(fs.readFileSync(path.join(root, 'shops.json'), 'utf8'));
   assert.equal(shopDirectory.version, 1); assert.ok(Array.isArray(shopDirectory.shops));
   const admin = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
-  assert.match(admin, /DEFAULT_PIN = '7860'/); assert.match(admin, /sponsors\/\$\{name\}/); assert.match(admin, /api\.github\.com/); assert.match(admin, /onboarding-link/);
-  assert.match(admin, /Shop directory/); assert.match(admin, /publish-shops/); assert.match(admin, /data-view-link="shops"/);
+  assert.match(admin, /api\/admin\/login/); assert.match(admin, /api\/admin\/dashboard/); assert.match(admin, /api\/admin\/sponsor\/save/); assert.match(admin, /api\.github\.com/); assert.match(admin, /onboarding-link/);
+  assert.match(admin, /Registered shops/); assert.match(admin, /central-shops-rows/); assert.match(admin, /data-view-link="shops"/);
   assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /aria-label="Search through token"/);
   assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /aria-label="Search through phone last 4 digits"/);
   assert.match(fs.readFileSync(path.join(root, 'worker.mjs'), 'utf8'), /CREATE|public_status/);
   assert.match(fs.readFileSync(path.join(root, 'wrangler.toml'), 'utf8'), /database_name = "dhobidesk-tracking"/);
-  const sampleStatus = JSON.parse(fs.readFileSync(path.join(root, 'status/al-madina.json'), 'utf8'));
-  assert.equal(sampleStatus.shopId, 'al-madina'); assert.ok(sampleStatus.pending.every(order => !('phone' in order)) && sampleStatus.done.every(order => !('phone' in order)));
+  assert.equal(fs.existsSync(path.join(root, 'status/al-madina.json')), false);
+  assert.deepEqual(shopDirectory.shops, []);
+  const defaultSponsor = JSON.parse(fs.readFileSync(path.join(root, 'sponsors/default.json'), 'utf8')); assert.equal(defaultSponsor.active, false); assert.equal(defaultSponsor.sponsorText, '');
+  assert.match(fs.readFileSync(path.join(root, '_redirects'), 'utf8'), /\/admin \/admin.html 200/);
   assert.doesNotMatch(html, /href=["']\.\/admin\.html/);
   assert.match(script, /serviceWorker\.register\('\.\/sw\.js'\)/);
   assert.match(html, /scroll-behavior:smooth/); assert.match(html, /overscroll-behavior:contain/);
