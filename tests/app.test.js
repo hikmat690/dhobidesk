@@ -780,7 +780,7 @@ test('PWA shell, sponsor schema, static admin tools, and scrolling affordances a
   assert.equal(fs.existsSync(path.join(root, 'status/al-madina.json')), false);
   assert.deepEqual(shopDirectory.shops, []);
   const defaultSponsor = JSON.parse(fs.readFileSync(path.join(root, 'sponsors/default.json'), 'utf8')); assert.equal(defaultSponsor.active, false); assert.equal(defaultSponsor.sponsorText, '');
-  assert.match(fs.readFileSync(path.join(root, '_redirects'), 'utf8'), /\/admin \/admin.html 200/);
+  assert.equal(fs.existsSync(path.join(root, '_redirects')), false, 'Pages built-in .html routing is used without a redirect loop');
   assert.doesNotMatch(html, /href=["']\.\/admin\.html/);
   assert.match(script, /serviceWorker\.register\('\.\/sw\.js'\)/);
   assert.match(html, /scroll-behavior:smooth/); assert.match(html, /overscroll-behavior:contain/);

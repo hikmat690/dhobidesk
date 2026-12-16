@@ -267,6 +267,7 @@ export async function handleRequest(request, env) {
     }
     return json({ error: 'Not found.' }, 404, origin);
   } catch (error) {
+    console.error('Dhobi Desk Worker request failed:', error?.stack || error?.message || error);
     if (error?.status) return json({ error: error.message }, error.status, origin);
     return json({ error: 'Service temporarily unavailable.' }, 500, origin);
   }
