@@ -486,8 +486,18 @@ test('admin PIN reveals sponsor tools, JSON export uses schema, and onboarding l
   const instance = adminApp(); t.after(() => instance.dom.window.close());
   const { document } = instance;
   assert.equal(document.querySelector('#manager').classList.contains('hidden'), true);
+  assert.equal(document.querySelector('#manager').hidden, true);
+  assert.equal(instance.window.getComputedStyle(document.querySelector('#manager')).display, 'none');
+  assert.equal(document.body.classList.contains('admin-locked'), true);
+  setValue(document, '#admin-pin', '1234'); click(document, '#unlock');
+  assert.equal(document.querySelector('#manager').hidden, true, 'incorrect PIN must keep dashboard hidden');
+  assert.equal(document.querySelector('#pin-error').textContent, 'PIN is incorrect.');
   setValue(document, '#admin-pin', '7860'); click(document, '#unlock');
   assert.equal(document.querySelector('#manager').classList.contains('hidden'), false);
+  assert.equal(document.querySelector('#manager').hidden, false);
+  assert.equal(instance.window.getComputedStyle(document.querySelector('#manager')).display, 'flex');
+  assert.equal(document.querySelector('#pin-screen').hidden, true);
+  assert.equal(document.body.classList.contains('admin-locked'), false);
   setValue(document, '#area', 'DHA Lahore'); setValue(document, '#sponsor-text', 'DHA Cleaner Offer');
   setValue(document, '#payment-ref', 'Paid via JazzCash');
   click(document, '#copy-json'); await new Promise(resolve => setTimeout(resolve, 0));
