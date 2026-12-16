@@ -687,22 +687,32 @@ test('sponsorship footer uses a red call to action and a clickable WhatsApp numb
   assert.match(document.querySelector('#sponsor-line').textContent, /Want to sponsor Dhobi Desk?/);
   assert.equal(document.querySelector('#sponsor-line a').href.startsWith('https://wa.me/923317252853?text='), true);
 });
-test('customer tracking shows Ready and Pending tabs and filters by token or last four digits without full phone', async t => {
+test('customer tracking has separate exact token and last-four phone searches across status tabs', async t => {
   const payload = { shopId: 'al-madina', shopName: 'Al-Madina Dry Cleaners', area: 'johar-town', pro: true, updatedAt: '2026-12-16T10:00:00.000Z',
-    pending: [{ token: 43, last4: '3853', items: [{ name: 'Suit 2-Piece', qty: 1 }], total: 300 }],
+    pending: [
+      { token: 43, last4: '3853', items: [{ name: 'Suit 2-Piece', qty: 1 }], total: 300 },
+      { token: 3, last4: '0003', items: [{ name: 'Dress', qty: 1 }], total: 250 },
+      { token: 13, last4: '0013', items: [{ name: 'Coat', qty: 1 }], total: 450 }
+    ],
     done: [{ token: 42, last4: '4567', items: [{ name: 'Dress', qty: 3 }, { name: 'Coat', qty: 1 }], total: 1200 }] };
   const instance = trackApp({ payload }); t.after(() => instance.dom.window.close());
   await new Promise(resolve => setTimeout(resolve, 0));
   const { document } = instance;
   assert.equal(document.querySelector('#shop-name').textContent, 'Al-Madina Dry Cleaners');
-  assert.equal(document.querySelector('#ready-count').textContent, '1'); assert.equal(document.querySelector('#pending-count').textContent, '1');
+  assert.equal(document.querySelector('#search-token').placeholder, 'Search through token');
+  assert.equal(document.querySelector('#search-phone').placeholder, 'Search through phone last 4 digits');
+  assert.doesNotMatch(document.querySelector('#search-token').placeholder + document.querySelector('#search-phone').placeholder, /#/);
+  assert.equal(document.querySelector('#ready-count').textContent, '1'); assert.equal(document.querySelector('#pending-count').textContent, '3');
   assert.match(document.querySelector('#orders').textContent, /READY/); assert.match(document.querySelector('#orders').textContent, /Token #42/); assert.match(document.querySelector('#orders').textContent, /3 Dresses and 1 Coat/); assert.match(document.querySelector('#orders').textContent, /•••• 4567/);
   assert.doesNotMatch(document.body.textContent, /923001234567|03001234567/);
-  setValue(document, '#search', '42'); assert.match(document.querySelector('#orders').textContent, /Token #42/);
-  setValue(document, '#search', '9999'); assert.match(document.querySelector('#orders').textContent, /No matching orders/);
-  setValue(document, '#search', ''); click(document, '#pending-tab');
+  const visibleTokens = () => Array.from(document.querySelectorAll('#orders .token'), card => card.textContent);
+  setValue(document, '#search-token', '42'); assert.match(document.querySelector('#orders').textContent, /Token #42/);
+  setValue(document, '#search-token', ''); click(document, '#pending-tab');
   assert.match(document.querySelector('#orders').textContent, /IN PROGRESS/); assert.match(document.querySelector('#orders').textContent, /Token #43/);
-  setValue(document, '#search', '3853'); assert.match(document.querySelector('#orders').textContent, /Token #43/);
+  setValue(document, '#search-token', '3'); assert.deepEqual(visibleTokens(), ['Token #3']);
+  setValue(document, '#search-token', '43'); setValue(document, '#search-phone', '3853'); assert.deepEqual(visibleTokens(), ['Token #43']);
+  setValue(document, '#search-token', ''); setValue(document, '#search-phone', '0003'); assert.deepEqual(visibleTokens(), ['Token #3']);
+  setValue(document, '#search-phone', '9999'); assert.match(document.querySelector('#orders').textContent, /No matching orders/);
   assert.equal(instance.errors.length, 0);
 });
 
@@ -770,7 +780,8 @@ test('PWA shell, sponsor schema, static admin tools, and scrolling affordances a
   const admin = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   assert.match(admin, /DEFAULT_PIN = '7860'/); assert.match(admin, /sponsors\/\$\{name\}/); assert.match(admin, /api\.github\.com/); assert.match(admin, /onboarding-link/);
   assert.match(admin, /Shop directory/); assert.match(admin, /publish-shops/); assert.match(admin, /data-view-link="shops"/);
-  assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /Search Token # or Last 4 Phone Digits/);
+  assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /placeholder="Search through token"/);
+  assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /placeholder="Search through phone last 4 digits"/);
   assert.match(fs.readFileSync(path.join(root, 'worker.mjs'), 'utf8'), /CREATE|public_status/);
   assert.match(fs.readFileSync(path.join(root, 'wrangler.toml'), 'utf8'), /database_name = "dhobidesk-tracking"/);
   const sampleStatus = JSON.parse(fs.readFileSync(path.join(root, 'status/al-madina.json'), 'utf8'));
