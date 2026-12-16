@@ -534,6 +534,26 @@ test('saved shop sessions restore server state and send debounced cross-browser 
   assert.ok(sync); assert.equal(JSON.parse(sync.options.body).shopName, 'Cloud Cleaners East');
 });
 
+test('saved login does not flash the gate on reload and logout is visible in both languages', async t => {
+  let resolveAuth;
+  const result = { sessionToken: 'restored.session', shop: { id: 'shop-restored', shopId: 'shop-restored', shopName: 'Fresh Press', area: 'gulberg', plan: 'free', status: 'active' }, state: { orders: [], rates: { dress: [], piece: [] }, templates: [{ text: 'Hello {shop}', textUr: 'سلام {دکان}', active: true }], language: 'en' } };
+  const instance = app({ authToken: 'saved.session', accountResponses: { '/api/auth/me': () => new Promise(resolve => { resolveAuth = () => resolve({ ok: true, status: 200, json: async () => result }); }) } }); t.after(() => instance.dom.window.close());
+  const { document, window } = instance;
+  assert.equal(document.querySelector('#app-startup').hidden, false);
+  assert.equal(document.querySelector('#account-gate').hidden, true);
+  assert.equal(document.querySelector('#shop-logout').hidden, true);
+  await new Promise(resolve => setTimeout(resolve, 0)); resolveAuth(); await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(document.querySelector('#app-startup').hidden, true);
+  assert.equal(document.querySelector('#account-gate').hidden, true);
+  assert.equal(document.querySelector('#shop-logout').hidden, false);
+  assert.equal(document.querySelector('#shop-logout').textContent, 'Log out');
+  click(document, '#lang-ur'); assert.equal(document.querySelector('#shop-logout').textContent, 'سائن آؤٹ');
+  click(document, '#shop-logout');
+  assert.equal(document.querySelector('#account-gate').hidden, false);
+  assert.equal(document.querySelector('#shop-logout').hidden, true);
+  assert.equal(window.localStorage.getItem('dhobi.auth.session.v1'), null);
+});
+
 test('admin password login opens one central shop table with protected Pro and suspension actions', async t => {
   const instance = adminApp({ autoShops: [{ id: 'shop-central-1', shopName: 'Fresh Press', area: 'gulberg', phone: '923001234567', plan: 'free', status: 'active', lastActiveAt: '2026-12-17T10:00:00Z' }] }); t.after(() => instance.dom.window.close());
   await loginAdmin(instance); const { document } = instance;
