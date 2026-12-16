@@ -2,49 +2,91 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0F6848"><title>Dhobi Desk • Sponsor Admin</title>
+  <meta name="theme-color" content="#0F6848"><title>Dhobi Desk • Admin Dashboard</title>
   <style>
-    :root{color-scheme:light;--green:#0F6848;--pale:#f4f6f5;--line:#d9e5df;--ink:#20352d;--muted:#5c7067;--red:#a93333}*{box-sizing:border-box}body{margin:0;background:var(--pale);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{width:min(920px,100% - 28px);margin:28px auto}.top,.card{background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 8px 28px #1232}.top{background:var(--green);color:white;margin-bottom:18px}.top h1{margin:0}.top p{margin:.25rem 0 0;color:#d8eee4}.card{margin:16px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}label,legend{font-weight:700}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:white;color:var(--ink)}textarea{min-height:130px;resize:vertical}input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #69c39b;outline-offset:2px}button{border:1px solid var(--line);border-radius:12px;padding:11px 15px;background:white;color:var(--green);font-weight:700;cursor:pointer}button.primary{background:var(--green);color:white;border-color:var(--green)}button.danger{color:var(--red)}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.radios{display:flex;gap:18px;flex-wrap:wrap}.radios label{font-weight:500}.radios input{width:auto}.hint,.note{color:var(--muted);font-size:.92rem}.note{padding:12px 14px;background:#fff8e8;border:1px solid #ebd8a9;border-radius:12px}.counter{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem}.preview{border-left:4px solid var(--green);background:#eff7f2;padding:15px;border-radius:8px;white-space:pre-wrap}.status{min-height:1.5em;color:var(--green);font-weight:600}.hidden{display:none!important}.quick{display:flex;flex-wrap:wrap;gap:8px}.code{font:13px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}header{display:flex;align-items:center;justify-content:space-between;gap:12px}h2{margin:0 0 16px;font-size:1.25rem}.tag{display:inline-block;background:#e5f4ec;color:var(--green);border-radius:30px;padding:3px 10px;font-size:.85rem;font-weight:700}.shops-table-wrap{overflow-x:auto;margin-top:16px;border:1px solid var(--line);border-radius:14px;background:white}#shops-table{width:100%;min-width:780px;border-collapse:collapse;text-align:left}#shops-table th,#shops-table td{padding:12px 10px;border-bottom:1px solid #e9efeb;vertical-align:middle}#shops-table th{background:#f6f9f7;color:var(--muted);font-size:.82rem;white-space:nowrap}#shops-table td{font-size:.9rem}#shops-table tr:last-child td{border-bottom:0}.plan-badge{display:inline-flex;border-radius:999px;padding:4px 9px;background:#edf3ef;color:#53635b;font-size:.78rem;font-weight:750;white-space:nowrap}.plan-badge.pro{background:#def4e8;color:var(--green)}.plan-badge.suspended{background:#fff0ed;color:var(--red)}.shop-actions{display:flex;gap:6px;flex-wrap:wrap}.shop-actions button,.shop-actions a{width:auto;padding:7px 9px;border-radius:9px;font-size:.78rem;text-decoration:none;white-space:nowrap}.shop-actions a{border:1px solid var(--line);background:#fff;color:var(--green);font-weight:700}.shop-empty{text-align:center;color:var(--muted);padding:22px!important}.admin-qr-dialog{border:0;padding:0;border-radius:18px;width:min(450px,calc(100vw - 24px));box-shadow:0 20px 70px #1235}.admin-qr-sheet{padding:22px;text-align:center}.admin-qr-image{width:280px;max-width:75vw;margin:14px auto;padding:12px;border:1px solid var(--line);border-radius:12px}.admin-qr-image svg{display:block;width:100%;height:auto}.admin-qr-url{font-size:12px;overflow-wrap:anywhere;color:var(--muted)}.admin-qr-dialog[open]{display:block}@media print{body.admin-qr-print>*:not(#admin-qr-dialog){display:none!important}body.admin-qr-print #admin-qr-dialog{display:block!important;position:static!important;width:100%!important;max-height:none!important;box-shadow:none!important}.admin-qr-sheet .sheet-head button,.admin-qr-sheet .actions{display:none!important}.admin-qr-image{width:340px;border:0}}@media(max-width:640px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.wrap{margin:14px auto}.actions button{flex:1 1 140px}}
+    *{box-sizing:border-box}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid #dce6e0;border-radius:10px;background:#fff;color:#0f6848;font-weight:650}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #69c39b;outline-offset:2px}body{min-height:100vh;margin:0;background:#f4f6f5;color:#19372b;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}.pin-page{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 0,#deeee5 0,transparent 43%),#f4f6f5}.pin-card{width:min(430px,100%);padding:36px;background:#fff;border:1px solid #e0e9e3;border-radius:24px;box-shadow:0 18px 55px #173b2916}.brand-mark{display:grid;place-items:center;width:54px;height:54px;margin-bottom:24px;border-radius:17px;background:#0f6848;color:#fff;font-size:27px}.eyebrow{margin:0 0 5px;color:#74877d;font-size:11px;font-weight:800;letter-spacing:.12em}.pin-card h1{margin:0;color:#19372b;font-size:29px}.pin-description{margin:7px 0 25px;color:#74847c}.pin-card>label{display:block;margin-bottom:7px;font-weight:700}.pin-card input{width:100%;margin-bottom:12px;border:1px solid #d8e4dd;border-radius:11px;padding:12px}.pin-warning,.privacy-note,.settings-note{padding:12px 14px;border:1px solid #e5ebe7;border-radius:11px;background:#f7faf8;color:#6d7b74;font-size:12px}.pin-card .primary{width:100%;margin-top:16px}.admin-shell{min-height:100vh;display:flex}.admin-shell.hidden{display:none!important}.sidebar{position:sticky;top:0;display:flex;flex:0 0 260px;flex-direction:column;height:100vh;padding:28px 18px 18px;border-right:1px solid #e2e9e5;background:#fff}.sidebar-brand{display:flex;align-items:center;gap:12px;padding:0 10px;color:inherit;text-decoration:none}.brand-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:#0f6848;color:#fff;font-size:25px}.sidebar-brand strong,.sidebar-brand small,.sidebar-footer strong,.sidebar-footer small{display:block}.sidebar-brand strong{font-size:18px}.sidebar-brand small{margin-top:1px;color:#839188;font-size:9px;font-weight:800;letter-spacing:.14em}.nav-caption{margin:44px 12px 10px;color:#91a098;font-size:10px;font-weight:800;letter-spacing:.14em}.admin-nav{display:grid;gap:5px}.nav-link{display:flex;align-items:center;gap:12px;width:100%;padding:12px 13px;border:0;border-radius:12px;background:transparent;color:#61746a;text-align:left;font-size:13px;font-weight:650}.nav-link>span{width:20px;text-align:center;font-size:17px}.nav-link:hover{background:#f2f7f4}.nav-link.active{background:#0f6848;color:#fff;box-shadow:0 5px 12px #0f684824}.sidebar-footer{display:flex;align-items:center;gap:10px;margin-top:auto;padding:17px 8px 2px;border-top:1px solid #e8eeea}.avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#e1f3e9;color:#0f6848;font-weight:800}.sidebar-footer strong{font-size:12px}.sidebar-footer small{color:#829188;font-size:11px}.admin-main{flex:1;min-width:0;max-width:1600px;margin:0 auto;padding:26px clamp(20px,3.2vw,54px) 56px}.page-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:0 0 27px}.breadcrumb{margin:0 0 10px;color:#91a098;font-size:11px}.breadcrumb span{padding:0 5px;color:#c0cbc5}.page-heading h1{margin:0;color:#19372b;font-size:clamp(26px,2.4vw,33px);letter-spacing:-.035em}.page-heading>div:first-child>p:last-child{margin:6px 0 0;color:#74847c;font-size:13px}.header-tools{display:flex;align-items:center;gap:13px}.local-indicator{display:flex;align-items:center;gap:7px;color:#62756b;font-size:12px}.local-indicator i{width:8px;height:8px;border-radius:50%;background:#21a46b;box-shadow:0 0 0 4px #e1f4e9}.icon-button{display:grid;place-items:center;width:39px;height:39px;border:1px solid #dfe8e2;border-radius:12px;background:#fff;color:#64766c;font-size:16px}.admin-view[hidden]{display:none!important}.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.stat-card{min-height:112px;padding:17px 20px;border:1px solid #e0e8e3;border-radius:17px;background:#fff;box-shadow:0 5px 19px #173b2909}.stat-label{display:block;color:#829188;font-size:10px;font-weight:800;letter-spacing:.09em}.stat-card strong{display:inline-block;margin:7px 8px 0 0;color:#19372b;font-size:30px;line-height:1.15;letter-spacing:-.04em}.stat-card small{display:block;margin-top:4px;color:#89968f;font-size:11px}.dashboard-card{padding:24px;border:1px solid #e0e8e3;border-radius:19px;background:#fff;box-shadow:0 8px 26px #173b290a}.card-heading{display:flex;align-items:center;justify-content:space-between;gap:18px}.card-heading h2{margin:0;color:#19372b;font-size:18px;letter-spacing:-.02em}.card-heading p{margin:5px 0 0;color:#839188;font-size:12px}.primary{background:#0f6848!important;border-color:#0f6848!important;color:#fff!important;box-shadow:0 5px 13px #0f68481c}.primary:hover{background:#0b583d!important}.compact{width:auto;padding:10px 15px;border-radius:10px;font-size:12px}.directory-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:23px}.search-box{display:flex;align-items:center;gap:9px;min-width:min(350px,100%);height:42px;padding:0 12px;border:1px solid #dfe8e2;border-radius:11px;background:#fff;color:#819188}.search-box span{font-size:20px}.search-box input{min-width:0;border:0;padding:7px 0;outline:0;box-shadow:none;font-size:12px}.search-box:focus-within{outline:3px solid #69c39b;outline-offset:2px}.directory-actions{display:flex;gap:8px}.directory-actions button{width:auto;padding:9px 12px;border-radius:10px;font-size:11px}.directory-actions #publish-shops{border-color:#c8ddd0;background:#f5faf7}.privacy-note{display:flex;align-items:flex-start;gap:8px;margin:15px 0 0;padding:9px 11px;background:#f6f9f7;font-size:11px}.privacy-note span{color:#0f6848}.shops-table-wrap{overflow:auto;margin-top:17px;border:1px solid #e8eeea;border-radius:13px;background:#fff}#shops-table{width:100%;min-width:940px;border-collapse:collapse;text-align:left}#shops-table th,#shops-table td{padding:13px 12px;border-bottom:1px solid #edf1ee;vertical-align:middle}#shops-table th{background:#f7f9f8;color:#839188;font-size:9px;letter-spacing:.08em;white-space:nowrap}#shops-table td{color:#52665c;font-size:11px}#shops-table tr:last-child td{border-bottom:0}#shops-table td:first-child strong,#shops-table td:first-child small{display:block}#shops-table td:first-child strong{color:#283d33;font-size:12px}#shops-table td:first-child small{margin-top:3px;color:#96a19b;font-size:10px}.plan-badge{display:inline-flex;border-radius:999px;padding:5px 9px;background:#eef3f0;color:#5b6d63;font-size:9px;font-weight:800;white-space:nowrap}.plan-badge.pro{background:#e1f4e9;color:#0f6848}.plan-badge.suspended{background:#fff0ed;color:#a93333}.plan-badge.expired{background:#fff5e7;color:#92641d}.subscription-state{display:grid;gap:2px;min-width:145px}.subscription-state strong{color:#354c40;font-size:10px}.subscription-state small{color:#89968f;font-size:9px}.subscription-state.expired strong{color:#95651e}.subscription-state.upcoming strong{color:#617168}.shop-actions{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}.shop-actions a,.shop-actions button{width:auto;padding:7px 9px;border-radius:8px;font-size:10px;text-decoration:none}.shop-actions a{border:1px solid #dce6e0;background:#fff;color:#0f6848;font-weight:700}.shop-actions button.renew{background:#0f6848;color:#fff;border-color:#0f6848}.shop-actions .more-menu{position:relative}.more-menu summary{list-style:none;cursor:pointer;padding:6px 8px;border:1px solid #dce6e0;border-radius:8px;color:#53675d;font-size:11px}.more-menu summary::-webkit-details-marker{display:none}.more-menu[open] .menu-list{position:absolute;z-index:8;right:0;top:34px;display:grid;min-width:130px;padding:5px;border:1px solid #dce6e0;border-radius:10px;background:#fff;box-shadow:0 10px 26px #16342520}.shop-actions .menu-list button{width:100%;border:0;background:#fff;text-align:left}.shop-actions .menu-list button:hover{background:#f2f7f4}.shop-actions button.suspend,.shop-actions button.danger{color:#a93333}.shop-actions button.activate{color:#0f6848;background:#e5f5ec}.shop-empty{text-align:center;color:#73837a;padding:35px 14px!important}.table-footer{display:flex;justify-content:space-between;gap:14px;margin:12px 1px 0;color:#8a9791;font-size:10px}.status{min-height:1em;margin:6px 0 0;color:#0f6848;font-size:11px;font-weight:650}.status:empty{display:none}.privacy-note~.shops-table-wrap+ .table-footer{margin-top:14px}.form-card{max-width:980px}.soft-badge{padding:6px 10px;border-radius:999px;background:#e8f5ed;color:#0f6848;font-size:10px;font-weight:750}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}.field{display:grid;align-content:start;gap:6px}.field.full{grid-column:1/-1}.field>label,.field legend{color:#43574d;font-size:12px;font-weight:700}.field input,.field select,.field textarea,.pin-card input{width:100%;border:1px solid #dce6e0;border-radius:10px;background:#fff;padding:11px 12px;color:#263b31;font-size:12px}.field input:focus,.field select:focus,.field textarea:focus,.pin-card input:focus{outline:3px solid #69c39b;outline-offset:1px}.field input[type=checkbox],.check-label input{width:16px;height:16px;padding:0;accent-color:#0f6848}.field small,.hint,.form-hint{color:#87948d;font-size:10px}.scope-field{margin-top:22px;padding:0;border:0}.scope-field legend{margin-bottom:8px;color:#43574d;font-size:12px;font-weight:700}.radios{display:flex;flex-wrap:wrap;gap:18px}.radios label,.check-label{display:flex;align-items:center;gap:7px;color:#43574d;font-size:12px;font-weight:550}.counter{display:flex;justify-content:space-between;gap:10px;color:#87948d;font-size:10px}.quick{display:flex;flex-wrap:wrap;gap:7px}.quick button{width:auto;padding:8px 11px;font-size:11px}.preview{padding:15px;border:1px solid #dcebe1;border-left:3px solid #0f6848;border-radius:10px;background:#f4faf6;color:#40594c;font-size:12px;white-space:pre-wrap}.form-card h3{margin:22px 0 9px;color:#43574d;font-size:12px}.actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}.actions button{width:auto;padding:9px 12px;border-radius:10px;font-size:11px}.settings-note{margin:20px 0 0;font-size:11px}.code{font:12px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.admin-dialog,.subscription-dialog,.admin-qr-dialog{border:0;padding:0;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:21px;box-shadow:0 24px 80px #07180f44}.admin-dialog::backdrop,.subscription-dialog::backdrop,.admin-qr-dialog::backdrop{background:#11271dcc;backdrop-filter:blur(3px)}.dialog-content,.subscription-sheet{display:grid;gap:14px;max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(20px,4vw,30px)}.dialog-heading,.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.dialog-heading h2,.sheet-head h2{margin:0;color:#19372b;font-size:22px}.dialog-content .form-grid{margin-top:3px}.form-hint{margin:0}.dialog-content .actions{justify-content:flex-end}.dialog-content .status{margin:0}.subscription-dialog{max-width:600px}.subscription-note{margin:0;padding:12px 14px;border-radius:10px;background:#f1f7f3;color:#52685d;font-size:11px}.subscription-sheet .actions{justify-content:flex-end}.subscription-sheet .actions button{flex:0 1 auto}.subscription-sheet .status{margin:0;min-height:0}.duration-options{display:flex;flex-wrap:wrap;gap:7px}.duration-options button{width:auto;padding:8px 11px;font-size:11px}.duration-options button[aria-pressed=true]{background:#0f6848;border-color:#0f6848;color:#fff}.admin-qr-dialog{width:min(450px,calc(100vw - 24px))}.admin-qr-sheet{padding:22px;text-align:center}.admin-qr-image{width:280px;max-width:75vw;margin:14px auto;padding:12px;border:1px solid #dce6e0;border-radius:12px}.admin-qr-image svg{display:block;width:100%;height:auto}.admin-qr-url{font-size:11px;overflow-wrap:anywhere;color:#74847c}.admin-qr-dialog[open]{display:block}@media print{body.admin-qr-print>*:not(#admin-qr-dialog){display:none!important}body.admin-qr-print #admin-qr-dialog{display:block!important;position:static!important;width:100%!important;max-height:none!important;box-shadow:none!important}.admin-qr-sheet .sheet-head button,.admin-qr-sheet .actions{display:none!important}.admin-qr-image{width:340px;border:0}}@media(max-width:1000px){.sidebar{flex-basis:225px;padding-right:13px;padding-left:13px}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.directory-tools{align-items:flex-start;flex-direction:column}.directory-actions{align-self:flex-end}}@media(max-width:680px){.admin-shell{display:block}.sidebar{position:sticky;z-index:10;top:0;width:100%;height:auto;padding:10px 13px;border-right:0;border-bottom:1px solid #e2e9e5}.sidebar-brand{padding:0 4px}.sidebar-brand .brand-icon{width:37px;height:37px;border-radius:12px;font-size:21px}.sidebar-brand strong{font-size:15px}.sidebar-brand small{font-size:8px}.nav-caption,.sidebar-footer{display:none}.admin-nav{display:flex;gap:5px;overflow-x:auto;margin-top:9px;padding-bottom:2px}.nav-link{flex:0 0 auto;width:auto;padding:8px 10px;font-size:11px}.nav-link>span{width:auto;font-size:13px}.admin-main{padding:19px 13px 40px}.page-heading{align-items:flex-start;margin-bottom:18px}.header-tools{gap:0}.local-indicator{font-size:0}.local-indicator i{width:9px;height:9px}.icon-button{width:34px;height:34px}.page-heading h1{font-size:25px}.page-heading>div:first-child>p:last-child{max-width:280px;font-size:11px}.stat-grid{gap:9px}.stat-card{min-height:98px;padding:13px}.stat-card strong{font-size:26px}.stat-card small{font-size:9px}.dashboard-card{padding:15px;border-radius:15px}.card-heading{align-items:flex-start}.card-heading h2{font-size:16px}.card-heading p{font-size:10px}.compact{padding:9px 10px;font-size:10px}.directory-tools{gap:9px;margin-top:16px}.search-box{width:100%;min-width:0}.directory-actions{width:100%;align-self:stretch}.directory-actions button{flex:1}.privacy-note{font-size:10px}.table-footer{flex-direction:column;gap:4px}.form-grid{grid-template-columns:1fr;gap:13px}.field.full{grid-column:auto}.pin-card{padding:26px}.dialog-content,.subscription-sheet{padding:19px}.directory-tools+.privacy-note{line-height:1.45}}
   </style>
 </head>
 <body>
-<main class="wrap">
-  <header class="top"><div><h1>Sponsor manager</h1><p>Dhobi Desk static ad configuration</p></div><span class="tag">Browser only</span></header>
-  <section class="card" id="pin-screen" aria-labelledby="lock-title"><h2 id="lock-title">Admin access</h2><p class="note">This PIN is a convenience lock only. Anyone with the site files can inspect or bypass it. Do not treat this static page as fraud-proof access control.</p><div class="field"><label for="admin-pin">PIN</label><input id="admin-pin" type="password" inputmode="numeric" autocomplete="current-password" aria-describedby="pin-error"></div><div class="actions"><button class="primary" id="unlock">Unlock</button></div><p class="status" id="pin-error" role="status"></p></section>
-  <div id="manager" class="hidden">
-    <section class="card"><h2>Ad configuration</h2>
-      <fieldset class="field"><legend>Target scope</legend><div class="radios"><label><input type="radio" name="scope" value="local" checked> Local area ad</label><label><input type="radio" name="scope" value="national"> National ad (all shops)</label></div></fieldset>
-      <div class="grid" style="margin-top:16px">
-        <div class="field" id="area-field"><label for="area">Area slug</label><input id="area" value="johar-town" maxlength="80" placeholder="johar-town" autocomplete="off"><small class="hint">Lowercase words separated by hyphens.</small></div>
-        <div class="field"><label for="expiry">Expiry date</label><input id="expiry" type="date"></div>
-        <div class="field full"><div class="quick"><button type="button" data-days="30">+30 Days</button><button type="button" data-days="90">+90 Days</button><button type="button" data-year="1">+1 Year</button></div></div>
-        <div class="field full"><label for="sponsor-text">Sponsor ad line (English)</label><input id="sponsor-text" maxlength="180" placeholder="Al-Noor Optical, Johar Town — Free Eye Test & 15% Off"><div class="counter"><span>Keep it to one short line</span><span id="counter">0 / 70 characters · 0 words</span></div></div>
-        <div class="field full"><label for="sponsor-urdu">Sponsor ad line (Urdu, optional)</label><input id="sponsor-urdu" maxlength="180" dir="rtl" placeholder="النور آپٹیکل، جوہر ٹاؤن — مفت معائنہ"></div>
-        <div class="field full"><label for="payment-ref">Payment verification note</label><input id="payment-ref" maxlength="160" placeholder="EasyPaisa / JazzCash Rs 4,000 - Paid"></div>
-        <div class="field full"><label class="radios"><input id="active" type="checkbox" checked> Active (Paid)</label><small class="hint">Turn off to pause this sponsor config.</small></div>
-      </div>
-      <h3>Customer message preview</h3><div id="preview" class="preview">Order ready. Sponsor line will appear here.</div>
-      <div class="actions"><button class="primary" id="download">Download JSON</button><button id="copy-json">Copy JSON</button></div><p id="ad-status" class="status" role="status"></p>
-    </section>
-    <section class="card"><h2>Optional GitHub publishing</h2><p class="hint">A fine-grained token with access only to this repository is recommended. The token is saved in this browser's local storage until cleared. GitHub publishing sends it to api.github.com.</p>
-      <div class="grid"><div class="field"><label for="repo-owner">Owner</label><input id="repo-owner" placeholder="your-account"></div><div class="field"><label for="repo-name">Repository</label><input id="repo-name" placeholder="laundry-app"></div><div class="field"><label for="repo-branch">Branch</label><input id="repo-branch" value="main"></div><div class="field"><label for="github-token">Personal access token</label><input id="github-token" type="password" autocomplete="off"></div></div>
-      <div class="actions"><button id="save-github">Save publishing settings</button><button class="primary" id="publish">Publish to GitHub</button><button class="danger" id="clear-github">Clear saved token</button></div><p id="github-status" class="status" role="status"></p>
-    </section>
-    <section class="card"><h2>Shop onboarding link</h2><div class="grid"><div class="field"><label for="shop-name">Shop name</label><input id="shop-name" placeholder="Al-Madina Dry Cleaners"></div><div class="field"><label for="shop-area">Area slug</label><input id="shop-area" value="johar-town" placeholder="johar-town"></div><div class="field full"><label><input id="shop-pro" type="checkbox" style="width:auto"> Pro shop (hide sponsor)</label></div><div class="field full"><label for="base-url">App base URL</label><input id="base-url" inputmode="url"></div><div class="field full"><label for="onboarding-link">Ready-to-share link</label><input id="onboarding-link" class="code" readonly></div></div><div class="actions"><button id="copy-link" class="primary">Copy onboarding link</button></div><p id="link-status" class="status" role="status"></p></section>
-    <section class="card" id="shops-directory"><h2>Registered Shops Directory</h2><p class="note">This directory is a public static file when published. Shop WhatsApp numbers and notes in <code>shops.json</code> can be read by anyone with the app URL; only add details approved for publication.</p>
-      <form id="shop-form" novalidate><input id="shop-id" type="hidden"><div class="grid">
-        <div class="field"><label for="directory-shop-name">Shop name</label><input id="directory-shop-name" maxlength="60" required placeholder="Al-Madina Dry Cleaners"></div>
-        <div class="field"><label for="directory-area">Area slug</label><input id="directory-area" maxlength="80" required placeholder="johar-town"></div>
-        <div class="field"><label for="directory-whatsapp">Shopkeeper WhatsApp number</label><input id="directory-whatsapp" type="tel" inputmode="tel" required placeholder="03001234567"></div>
-        <div class="field"><label for="directory-plan">Plan / status</label><select id="directory-plan"><option value="free">Free (With Ads)</option><option value="pro">Pro (Ad-Free)</option><option value="suspended">Suspended / Inactive</option></select></div>
-        <div class="field full"><label for="directory-notes">Notes / payment reference (optional)</label><input id="directory-notes" maxlength="240" placeholder="Pro Rs 800 paid via JazzCash"></div>
-      </div><div class="actions"><button class="primary" id="save-shop" type="submit">Add shop</button><button id="cancel-shop-edit" type="button" class="hidden">Cancel edit</button></div><p id="shop-form-status" class="status" role="status"></p></form>
-      <div class="field" style="margin-top:20px"><label for="shops-search">Search by shop, area, or WhatsApp</label><input id="shops-search" type="search" placeholder="Search registered shops"></div>
-      <div class="shops-table-wrap"><table id="shops-table"><thead><tr><th>Shop Name</th><th>Area</th><th>WhatsApp #</th><th>Status / Plan</th><th>Actions</th></tr></thead><tbody id="shops-rows"></tbody></table></div>
-      <div class="actions"><button id="download-shops">Download shops.json</button><button class="primary" id="publish-shops">Publish shops.json to GitHub</button></div><p id="shops-status" class="status" role="status"></p>
-    </section>
+  <section id="pin-screen" class="pin-page" aria-labelledby="lock-title">
+    <div class="pin-card">
+      <div class="brand-mark">▱</div>
+      <p class="eyebrow">DHOBI DESK · OWNER CONSOLE</p>
+      <h1 id="lock-title">Admin access</h1>
+      <p class="pin-description">Enter your admin PIN to manage shops and sponsor settings.</p>
+      <label for="admin-pin">PIN</label>
+      <input id="admin-pin" type="password" inputmode="numeric" autocomplete="current-password" aria-describedby="pin-error">
+      <div class="pin-warning">This static PIN is a convenience lock, not secure authentication.</div>
+      <button class="primary" id="unlock" type="button">Unlock dashboard</button>
+      <p class="status" id="pin-error" role="status"></p>
+    </div>
+  </section>
+  <div id="manager" class="admin-shell hidden">
+    <aside class="sidebar" aria-label="Admin navigation">
+      <a class="sidebar-brand" href="./admin.html" aria-label="Dhobi Desk admin home"><span class="brand-icon">▱</span><span><strong>Dhobi Desk</strong><small>OWNER CONSOLE</small></span></a>
+      <p class="nav-caption">WORKSPACE</p>
+      <nav class="admin-nav">
+        <button type="button" class="nav-link active" data-view-link="shops" aria-current="page"><span>▤</span> Registered shops</button>
+        <button type="button" class="nav-link" data-view-link="ads"><span>◈</span> Sponsor ads</button>
+        <button type="button" class="nav-link" data-view-link="onboarding"><span>↗</span> Shop onboarding</button>
+        <button type="button" class="nav-link" data-view-link="settings"><span>⚙</span> Settings</button>
+      </nav>
+      <div class="sidebar-footer"><span class="avatar">H</span><span><strong>Admin</strong><small>Local browser</small></span></div>
+    </aside>
+    <main class="admin-main">
+      <header class="page-heading">
+        <div><p class="breadcrumb">Dhobi Desk <span>/</span> Shop management</p><h1 id="admin-page-title">Registered shops</h1><p id="admin-page-subtitle">Manage shops, plans, and renewals from one place.</p></div>
+        <div class="header-tools"><span class="local-indicator"><i></i> Local changes</span><button type="button" class="icon-button" aria-label="Help" title="Help">?</button></div>
+      </header>
+      <section class="admin-view" id="admin-view-shops" data-admin-view="shops">
+        <div class="stat-grid">
+          <article class="stat-card"><span class="stat-label">TOTAL SHOPS</span><strong id="stat-total">0</strong><small>All registered areas</small></article>
+          <article class="stat-card"><span class="stat-label">PRO ACTIVE</span><strong id="stat-pro">0</strong><small>Ad-free subscriptions</small></article>
+          <article class="stat-card"><span class="stat-label">EXPIRING SOON</span><strong id="stat-expiring">0</strong><small>Within the next 7 days</small></article>
+          <article class="stat-card"><span class="stat-label">SUSPENDED</span><strong id="stat-suspended">0</strong><small>Access paused</small></article>
+        </div>
+        <section class="dashboard-card" id="shops-directory" aria-labelledby="shops-title">
+          <div class="card-heading"><div><h2 id="shops-title">Shop directory</h2><p>Registered shops, plan status, and subscription dates.</p></div><button id="add-shop-open" type="button" class="primary compact">＋ Add shop</button></div>
+          <div class="directory-tools"><label class="search-box" for="shops-search"><span>⌕</span><input id="shops-search" type="search" placeholder="Search shop, area or WhatsApp" aria-label="Search shop, area or WhatsApp"></label><div class="directory-actions"><button id="download-shops" type="button">Download shops.json</button><button id="publish-shops" type="button">Publish shops.json</button></div></div>
+          <p class="privacy-note"><span>ⓘ</span> Published directory details, including shop WhatsApp numbers and notes, are public. Add only information approved for publication.</p>
+          <div class="shops-table-wrap"><table id="shops-table"><thead><tr><th>SHOP</th><th>AREA</th><th>WHATSAPP</th><th>PLAN</th><th>SUBSCRIPTION</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="shops-rows"></tbody></table></div>
+          <div class="table-footer"><span id="shops-count">0 shops</span><span>Changes save in this browser. Download or publish shops.json to sync.</span></div>
+          <p id="shops-status" class="status" role="status"></p>
+        </section>
+      </section>
+      <section class="admin-view" id="admin-view-ads" data-admin-view="ads" hidden>
+        <section class="dashboard-card form-card"><div class="card-heading"><div><h2>Sponsor ads</h2><p>Configure national or local sponsor placement.</p></div><span class="soft-badge">Browser only</span></div>
+          <fieldset class="field scope-field"><legend>Target scope</legend><div class="radios"><label><input type="radio" name="scope" value="local" checked> Local area ad</label><label><input type="radio" name="scope" value="national"> National ad (all shops)</label></div></fieldset>
+          <div class="form-grid">
+            <div class="field" id="area-field"><label for="area">Area slug</label><input id="area" value="johar-town" maxlength="80" placeholder="johar-town" autocomplete="off"><small class="hint">Lowercase words separated by hyphens.</small></div>
+            <div class="field"><label for="expiry">Expiry date</label><input id="expiry" type="date"></div>
+            <div class="field full"><div class="quick"><button type="button" data-days="30">+30 days</button><button type="button" data-days="90">+90 days</button><button type="button" data-year="1">+1 year</button></div></div>
+            <div class="field full"><label for="sponsor-text">Sponsor ad line (English)</label><input id="sponsor-text" maxlength="180" placeholder="Your business offer in one short line"><div class="counter"><span>Keep it to one short line</span><span id="counter">0 / 70 characters · 0 words</span></div></div>
+            <div class="field full"><label for="sponsor-urdu">Sponsor ad line (Urdu, optional)</label><input id="sponsor-urdu" maxlength="180" dir="rtl" placeholder="اردو میں اسپانسر پیغام"></div>
+            <div class="field full"><label for="payment-ref">Payment verification note</label><input id="payment-ref" maxlength="160" placeholder="Payment reference · internal note"></div>
+            <div class="field full"><label class="check-label"><input id="active" type="checkbox" checked> Active (paid)</label><small class="hint">Turn off to pause this sponsor config.</small></div>
+          </div>
+          <h3>Customer message preview</h3><div id="preview" class="preview">Order ready. The sponsor line will appear here.</div>
+          <div class="actions"><button class="primary" id="download" type="button">Download JSON</button><button id="copy-json" type="button">Copy JSON</button><button id="publish" type="button">Publish to GitHub</button></div><p id="ad-status" class="status" role="status"></p>
+        </section>
+      </section>
+      <section class="admin-view" id="admin-view-onboarding" data-admin-view="onboarding" hidden>
+        <section class="dashboard-card form-card"><div class="card-heading"><div><h2>Shop onboarding link</h2><p>Create a ready-to-share setup link for a shop.</p></div></div>
+          <div class="form-grid"><div class="field"><label for="shop-name">Shop name</label><input id="shop-name" placeholder="Shop name"></div><div class="field"><label for="shop-area">Area slug</label><input id="shop-area" value="johar-town" placeholder="johar-town"></div><div class="field full"><label class="check-label"><input id="shop-pro" type="checkbox"> Pro shop (hide sponsor)</label></div><div class="field full"><label for="base-url">App base URL</label><input id="base-url" inputmode="url"></div><div class="field full"><label for="onboarding-link">Ready-to-share link</label><input id="onboarding-link" class="code" readonly></div></div>
+          <div class="actions"><button id="copy-link" class="primary" type="button">Copy onboarding link</button></div><p id="link-status" class="status" role="status"></p>
+        </section>
+      </section>
+      <section class="admin-view" id="admin-view-settings" data-admin-view="settings" hidden>
+        <section class="dashboard-card form-card"><div class="card-heading"><div><h2>GitHub publishing</h2><p>Use the same repository settings to publish sponsor JSON and shops.json.</p></div></div>
+          <p class="settings-note">A fine-grained, repository-scoped token is recommended. The token is stored in this browser and sent to api.github.com only when you publish.</p>
+          <div class="form-grid"><div class="field"><label for="repo-owner">Owner</label><input id="repo-owner" placeholder="github-owner"></div><div class="field"><label for="repo-name">Repository</label><input id="repo-name" placeholder="repository-name"></div><div class="field"><label for="repo-branch">Branch</label><input id="repo-branch" value="main"></div><div class="field"><label for="github-token">Personal access token</label><input id="github-token" type="password" autocomplete="off"></div></div>
+          <div class="actions"><button id="save-github" type="button">Save publishing settings</button><button class="danger" id="clear-github" type="button">Clear saved token</button></div><p id="github-status" class="status" role="status"></p>
+        </section>
+      </section>
+    </main>
   </div>
-</main>
+  <dialog id="shop-form-dialog" class="admin-dialog" aria-labelledby="shop-form-title"><form id="shop-form" class="dialog-content" novalidate><header class="dialog-heading"><div><p class="eyebrow">SHOP PROFILE</p><h2 id="shop-form-title">Add shop</h2></div><button id="shop-form-close" type="button" class="icon-button" aria-label="Close">×</button></header><input id="shop-id" type="hidden"><div class="form-grid"><div class="field"><label for="directory-shop-name">Shop name</label><input id="directory-shop-name" maxlength="60" required placeholder="Shop name"></div><div class="field"><label for="directory-area">Area slug</label><input id="directory-area" maxlength="80" required placeholder="johar-town"></div><div class="field"><label for="directory-whatsapp">Shopkeeper WhatsApp number</label><input id="directory-whatsapp" type="tel" inputmode="tel" required placeholder="03001234567"></div><div class="field"><label for="directory-plan">Plan</label><select id="directory-plan"><option value="free">Free · With ads</option><option value="pro">Pro · Ad-free</option></select></div><div class="field"><label for="directory-status">Account status</label><select id="directory-status"><option value="active">Active</option><option value="suspended">Suspended</option></select></div><div class="field full"><label for="directory-notes">Internal note</label><input id="directory-notes" maxlength="240" placeholder="Optional note"></div></div><p class="form-hint">Pro term length and payment reference are managed through Upgrade or Renew after saving.</p><div class="actions"><button class="primary" id="save-shop" type="submit">Add shop</button><button id="cancel-shop-edit" type="button" class="hidden">Cancel edit</button></div><p id="shop-form-status" class="status" role="status"></p></form></dialog>
+<dialog id="subscription-dialog" class="subscription-dialog" aria-labelledby="subscription-title"><form id="subscription-form" class="subscription-sheet" novalidate><header class="sheet-head"><div><p class="eyebrow">SHOP SUBSCRIPTION</p><h2 id="subscription-title">Set Pro subscription</h2></div><button id="subscription-close" type="button" aria-label="Close">×</button></header><p id="subscription-shop" class="subscription-shop"></p><div class="field"><label for="subscription-start">Starts on</label><input id="subscription-start" type="date" required></div><fieldset class="field duration-field"><legend>Duration</legend><div class="duration-options"><button type="button" data-subscription-days="30" aria-pressed="true">30 days</button><button type="button" data-subscription-days="90" aria-pressed="false">90 days</button><button type="button" data-subscription-days="180" aria-pressed="false">180 days</button><button type="button" data-subscription-year="1" aria-pressed="false">1 year</button><button type="button" data-subscription-custom aria-pressed="false">Custom date</button></div></fieldset><div class="field"><label for="subscription-expiry">Expires on</label><input id="subscription-expiry" type="date" required></div><p class="subscription-note">Renewing early adds the selected duration after the current expiry. After expiry, Pro ends and Free with ads applies automatically.</p><div class="field"><label for="subscription-payment">Payment reference / note <span class="hint">(optional)</span></label><input id="subscription-payment" maxlength="160" placeholder="e.g., Rs 800 received via JazzCash"></div><p id="subscription-error" class="status" role="alert"></p><div class="actions"><button id="subscription-cancel" type="button">Cancel</button><button class="primary" id="subscription-save" type="submit">Save subscription</button></div></form></dialog>
 <dialog id="admin-qr-dialog" class="admin-qr-dialog"><div class="admin-qr-sheet"><header class="sheet-head"><h2 id="admin-qr-title">Shop QR Code</h2><button id="admin-qr-close" type="button" aria-label="Close">×</button></header><div id="admin-qr-image" class="admin-qr-image"></div><p id="admin-qr-url" class="admin-qr-url"></p><div class="actions"><button id="admin-qr-print" type="button" class="primary">Print / Save QR Poster</button></div></div></dialog>
 <script src="./qr.js"></script>
 <script>
@@ -69,6 +111,25 @@
   const cleanShopName = value => String(value || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
   const normalizePhone = value => { const digits = String(value || '').replace(/\D/g, ''); if (/^03\d{9}$/.test(digits)) return `92${digits.slice(1)}`; if (/^923\d{9}$/.test(digits)) return digits; return null; };
   const formatPhone = value => { const digits = String(value || '').replace(/\D/g, '').replace(/^92/, '0'); return digits.length === 11 ? `${digits.slice(0,4)} ${digits.slice(4)}` : value; };
+  const localDay = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+  const validDay = value => { if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const [y,m,d] = value.split('-').map(Number), date = new Date(Date.UTC(y,m-1,d)); return date.getUTCFullYear() === y && date.getUTCMonth() === m-1 && date.getUTCDate() === d; };
+  const shiftDay = (value, days) => { const date = new Date(`${value}T12:00:00`); date.setDate(date.getDate() + days); return localDay(date); };
+  function hasCurrentSubscription(shop, today = localDay()) {
+    if (!shop || shop.plan !== 'pro') return false;
+    const start = shop.subscriptionStartDate || '', expiry = shop.subscriptionExpiresAt || '';
+    if ((start && !validDay(start)) || (expiry && !validDay(expiry))) return false;
+    return (!start || today >= start) && (!expiry || today <= expiry);
+  }
+  function isProActive(shop, today = localDay()) { return shop?.status === 'active' && hasCurrentSubscription(shop, today); }
+  function subscriptionState(shop, today = localDay()) {
+    const start = shop.subscriptionStartDate || '', expiry = shop.subscriptionExpiresAt || '';
+    if ((start && !validDay(start)) || (expiry && !validDay(expiry))) return 'invalid';
+    if (expiry && today > expiry) return 'expired';
+    if (start && today < start) return 'upcoming';
+    if (shop.plan === 'pro') return 'active';
+    return 'none';
+  }
+  const displayDate = value => validDay(value) ? new Date(`${value}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
   function normalizeDirectory(data) {
     const input = Array.isArray(data) ? data : data?.shops;
     if (!Array.isArray(input)) return null;
@@ -78,28 +139,35 @@
       const id = String(raw.id || '').trim(), shopName = cleanShopName(raw.shopName), area = slug(raw.area), whatsapp = normalizePhone(raw.whatsapp);
       if (!/^[a-zA-Z0-9_-]{1,90}$/.test(id) || seen.has(id) || !shopName || !area || !whatsapp) continue;
       seen.add(id);
-      const plan = ['free','pro','suspended'].includes(raw.plan) ? raw.plan : raw.pro === true ? 'pro' : 'free';
-      const status = raw.status === 'suspended' || plan === 'suspended' ? 'suspended' : 'active';
-      const pro = status === 'active' && (raw.pro === true || plan === 'pro');
-      records.push({ id, shopName, area, whatsapp, plan: status === 'suspended' ? 'suspended' : pro ? 'pro' : 'free', pro, status, notes: typeof raw.notes === 'string' ? raw.notes.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 240) : '' });
+      const legacySuspended = raw.plan === 'suspended';
+      const requestedPro = raw.pro === true || raw.plan === 'pro' || (legacySuspended && raw.pro === true);
+      const status = raw.status === 'suspended' || legacySuspended ? 'suspended' : 'active';
+      const plan = requestedPro ? 'pro' : 'free';
+      const subscriptionStartDate = typeof raw.subscriptionStartDate === 'string' ? raw.subscriptionStartDate.slice(0, 10) : '';
+      const subscriptionExpiresAt = typeof raw.subscriptionExpiresAt === 'string' ? raw.subscriptionExpiresAt.slice(0, 10) : '';
+      const record = { id, shopName, area, whatsapp, plan, pro: false, status, subscriptionStartDate, subscriptionExpiresAt, paymentRef: typeof raw.paymentRef === 'string' ? raw.paymentRef.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 160) : '', notes: typeof raw.notes === 'string' ? raw.notes.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 240) : '' };
+      const state = subscriptionState(record);
+      if (state === 'expired' || state === 'invalid') record.plan = 'free';
+      record.pro = isProActive(record);
+      records.push(record);
     }
     if (input.length && !records.length) return null;
     return { version: 1, shops: records };
   }
-  function exportDirectory() { return JSON.stringify({ version: 1, shops }, null, 2) + '\n'; }
-  function persistShops(message = 'Directory saved in this browser.') {
-    try { localStorage.setItem(SHOP_KEY, exportDirectory()); setStatus('shop-form-status', message); }
-    catch { setStatus('shop-form-status', 'Could not save the directory in browser storage.', true); }
+  function exportDirectory() { const today = localDay(); const current = shops.map(shop => { const expired = (shop.subscriptionExpiresAt && validDay(shop.subscriptionExpiresAt) && today > shop.subscriptionExpiresAt) || (shop.subscriptionExpiresAt && !validDay(shop.subscriptionExpiresAt)); const plan = expired ? 'free' : shop.plan; return { ...shop, plan, pro: plan === 'pro' && isProActive({ ...shop, plan }) }; }); return JSON.stringify({ version: 1, shops: current }, null, 2) + '\n'; }
+  function persistShops(message = 'Directory saved in this browser.', target = 'shop-form-status') {
+    try { localStorage.setItem(SHOP_KEY, exportDirectory()); setStatus(target, message); }
+    catch { setStatus(target, 'Could not save the directory in browser storage.', true); }
   }
   function appUrlForShop(shop) {
     const url = new URL('./index.html', location.href); url.search = ''; url.hash = '';
-    url.searchParams.set('shopId', shop.id); url.searchParams.set('shop', shop.shopName); url.searchParams.set('area', shop.area); url.searchParams.set('pro', shop.pro ? '1' : '0');
+    url.searchParams.set('shopId', shop.id); url.searchParams.set('shop', shop.shopName); url.searchParams.set('area', shop.area); url.searchParams.set('pro', isProActive(shop) ? '1' : '0');
     return url.href;
   }
   function onboardingUrlForShop(shop) {
     let base; try { base = new URL($('base-url').value.trim()); } catch { base = new URL('./', location.href); }
     const url = new URL('./index.html', base); url.search = ''; url.hash = '';
-    url.searchParams.set('shopId', shop.id); url.searchParams.set('shop', shop.shopName); url.searchParams.set('area', shop.area); url.searchParams.set('pro', shop.pro ? '1' : '0');
+    url.searchParams.set('shopId', shop.id); url.searchParams.set('shop', shop.shopName); url.searchParams.set('area', shop.area); url.searchParams.set('pro', isProActive(shop) ? '1' : '0');
     return url.href;
   }
   function openDirectoryQr(shop) {
@@ -112,24 +180,51 @@
   function makeActionButton(label, handler, danger = false) {
     const button = document.createElement('button'); button.type = 'button'; button.textContent = label; if (danger) button.className = 'danger'; button.addEventListener('click', handler); return button;
   }
+  function renderStats() {
+    const today = localDay(), total = shops.length, pro = shops.filter(shop => isProActive(shop)).length, suspended = shops.filter(shop => shop.status === 'suspended').length;
+    const expiring = shops.filter(shop => {
+      if (!isProActive(shop) || !validDay(shop.subscriptionExpiresAt)) return false;
+      const remaining = Math.ceil((Date.parse(`${shop.subscriptionExpiresAt}T00:00:00`) - Date.parse(`${today}T00:00:00`)) / 86400000);
+      return remaining >= 0 && remaining <= 7;
+    }).length;
+    $('stat-total').textContent = String(total); $('stat-pro').textContent = String(pro); $('stat-expiring').textContent = String(expiring); $('stat-suspended').textContent = String(suspended);
+    $('shops-count').textContent = `${total} ${total === 1 ? 'shop' : 'shops'}`;
+  }
   function renderShops() {
     const host = $('shops-rows'); if (!host) return;
+    renderStats();
     host.replaceChildren();
     const query = $('shops-search').value.trim().toLowerCase(), digits = query.replace(/\D/g, '');
     const phoneQuery = normalizePhone(query) || (digits.startsWith('03') ? `92${digits.slice(1)}` : digits);
     const visible = shops.filter(shop => `${shop.shopName} ${shop.area}`.toLowerCase().includes(query) || (phoneQuery && shop.whatsapp.includes(phoneQuery)));
-    if (!visible.length) { const row = document.createElement('tr'), cell = document.createElement('td'); cell.colSpan = 5; cell.className = 'shop-empty'; cell.textContent = shops.length ? 'No shops match this search.' : 'No shops registered yet.'; row.append(cell); host.append(row); return; }
+    $('shops-count').textContent = query ? `Showing ${visible.length} of ${shops.length} shops` : `${shops.length} ${shops.length === 1 ? 'shop' : 'shops'}`;
+    if (!visible.length) { const row = document.createElement('tr'), cell = document.createElement('td'); cell.colSpan = 7; cell.className = 'shop-empty'; cell.textContent = shops.length ? 'No shops match this search.' : 'No shops registered yet.'; row.append(cell); host.append(row); return; }
     visible.forEach(shop => {
       const row = document.createElement('tr');
-      for (const value of [shop.shopName, shop.area, `+92 ${shop.whatsapp.slice(2,5)} ${shop.whatsapp.slice(5)}`]) { const cell = document.createElement('td'); cell.textContent = value; row.append(cell); }
-      const badgeCell = document.createElement('td'), badge = document.createElement('span'); badge.className = `plan-badge ${shop.status === 'suspended' ? 'suspended' : shop.pro ? 'pro' : ''}`; badge.textContent = shop.status === 'suspended' ? 'Suspended' : shop.pro ? 'Pro · Ad-free' : 'Free · With ads'; badgeCell.append(badge); row.append(badgeCell);
+      const nameCell = document.createElement('td'), name = document.createElement('strong'), shopMeta = document.createElement('small'); name.textContent = shop.shopName; shopMeta.textContent = `ID: ${shop.id}`; shopMeta.className = 'shop-id-meta'; nameCell.append(name, shopMeta); row.append(nameCell);
+      for (const value of [shop.area, `+92 ${shop.whatsapp.slice(2,5)} ${shop.whatsapp.slice(5)}`]) { const cell = document.createElement('td'); cell.textContent = value; row.append(cell); }
+      const planCell = document.createElement('td'), planBadge = document.createElement('span'); planBadge.className = `plan-badge ${shop.plan === 'pro' ? 'pro' : ''}`; planBadge.textContent = shop.plan === 'pro' ? 'Pro · Ad-free' : 'Free · With ads'; planCell.append(planBadge); row.append(planCell);
+      const state = subscriptionState(shop), subCell = document.createElement('td'), subState = document.createElement('div'); subState.className = `subscription-state ${state}`;
+      const subTitle = document.createElement('strong'), subDetail = document.createElement('small');
+      if (state === 'expired') { subTitle.textContent = `Expired ${displayDate(shop.subscriptionExpiresAt)}`; subDetail.textContent = 'Free plan applied'; }
+      else if (state === 'invalid') { subTitle.textContent = 'Invalid subscription date'; subDetail.textContent = 'Edit to correct the expiry date'; }
+      else if (state === 'upcoming') { subTitle.textContent = `Starts ${displayDate(shop.subscriptionStartDate)}`; subDetail.textContent = `Expires ${displayDate(shop.subscriptionExpiresAt)}`; }
+      else if (state === 'active' && shop.subscriptionExpiresAt) { const remaining = Math.max(0, Math.ceil((Date.parse(`${shop.subscriptionExpiresAt}T00:00:00`) - Date.parse(`${localDay()}T00:00:00`)) / 86400000)); subTitle.textContent = `Active until ${displayDate(shop.subscriptionExpiresAt)}`; subDetail.textContent = `${remaining} day${remaining === 1 ? '' : 's'} remaining`; }
+      else if (state === 'active') { subTitle.textContent = 'No expiry set'; subDetail.textContent = 'Pro subscription'; }
+      else { subTitle.textContent = 'No paid subscription'; subDetail.textContent = 'Free plan'; }
+      subState.append(subTitle, subDetail); subCell.append(subState); row.append(subCell);
+      const statusCell = document.createElement('td'), statusBadge = document.createElement('span'); statusBadge.className = `plan-badge ${shop.status === 'suspended' ? 'suspended' : ''}`; statusBadge.textContent = shop.status === 'suspended' ? 'Suspended' : 'Active'; statusCell.append(statusBadge); row.append(statusCell);
       const actionsCell = document.createElement('td'), actions = document.createElement('div'); actions.className = 'shop-actions';
       const open = document.createElement('a'); open.href = appUrlForShop(shop); open.target = '_blank'; open.rel = 'noopener noreferrer'; open.textContent = 'Open Shop'; actions.append(open);
       const message = `Assalam-o-Alaikum ${shop.shopName}! Dhobi Desk app setup ke liye aapka link: ${onboardingUrlForShop(shop)}`;
-      const whatsapp = document.createElement('a'); whatsapp.href = `https://wa.me/${shop.whatsapp}?text=${encodeURIComponent(message)}`; whatsapp.target = '_blank'; whatsapp.rel = 'noopener noreferrer'; whatsapp.textContent = 'WhatsApp'; actions.append(whatsapp);
-      actions.append(makeActionButton('QR Code', () => openDirectoryQr(shop)));
-      actions.append(makeActionButton('Edit', () => loadShopForEdit(shop.id)));
-      actions.append(makeActionButton('Delete', () => deleteShop(shop.id), true));
+      const whatsapp = document.createElement('a'); whatsapp.href = `https://wa.me/${shop.whatsapp}?text=${encodeURIComponent(message)}`; whatsapp.target = '_blank'; whatsapp.rel = 'noopener noreferrer'; whatsapp.textContent = 'WhatsApp';
+      const subscription = makeActionButton(['active','upcoming','expired','invalid'].includes(state) && (shop.plan === 'pro' || shop.subscriptionExpiresAt) ? 'Renew' : 'Upgrade', () => openSubscription(shop.id)); subscription.className = 'renew'; actions.append(subscription);
+      const more = document.createElement('details'); more.className = 'more-menu'; const summary = document.createElement('summary'); summary.textContent = 'More'; summary.setAttribute('aria-label', `More actions for ${shop.shopName}`); const menu = document.createElement('div'); menu.className = 'menu-list';
+      menu.append(whatsapp);
+      menu.append(makeActionButton('QR Code', () => openDirectoryQr(shop)));
+      menu.append(makeActionButton('Edit', () => loadShopForEdit(shop.id)));
+      const toggle = makeActionButton(shop.status === 'suspended' ? 'Activate' : 'Suspend', () => toggleShopStatus(shop.id)); toggle.className = shop.status === 'suspended' ? 'activate' : 'suspend'; menu.append(toggle);
+      menu.append(makeActionButton('Delete shop', () => deleteShop(shop.id), true)); more.append(summary, menu); actions.append(more);
       actionsCell.append(actions); row.append(actionsCell); host.append(row);
     });
   }
@@ -142,23 +237,64 @@
     renderShops();
     if (!directory) setStatus('shops-status', 'Could not load shops.json or a local directory cache.', true);
   }
-  function clearShopForm() { editingShopId = ''; $('shop-id').value = ''; $('shop-form').reset(); $('directory-plan').value = 'free'; $('save-shop').textContent = 'Add shop'; $('cancel-shop-edit').classList.add('hidden'); }
+  function clearShopForm() { editingShopId = ''; $('shop-id').value = ''; $('shop-form').reset(); $('directory-plan').value = 'free'; $('directory-status').value = 'active'; $('shop-form-title').textContent = 'Add shop'; $('save-shop').textContent = 'Add shop'; $('cancel-shop-edit').classList.add('hidden'); if ($('shop-form-dialog').open) $('shop-form-dialog').close(); }
   function loadShopForEdit(id) {
     const shop = shops.find(item => item.id === id); if (!shop) return;
-    editingShopId = shop.id; $('shop-id').value = shop.id; $('directory-shop-name').value = shop.shopName; $('directory-area').value = shop.area; $('directory-whatsapp').value = formatPhone(shop.whatsapp); $('directory-plan').value = shop.status === 'suspended' ? 'suspended' : shop.pro ? 'pro' : 'free'; $('directory-notes').value = shop.notes; $('save-shop').textContent = 'Save changes'; $('cancel-shop-edit').classList.remove('hidden'); $('shop-form-status').textContent = 'Editing this shop. Update fields and save.'; $('directory-shop-name').focus();
+    editingShopId = shop.id; $('shop-id').value = shop.id; $('directory-shop-name').value = shop.shopName; $('directory-area').value = shop.area; $('directory-whatsapp').value = formatPhone(shop.whatsapp); $('directory-plan').value = shop.plan === 'pro' ? 'pro' : 'free'; $('directory-status').value = shop.status; $('directory-notes').value = shop.notes; $('shop-form-title').textContent = 'Edit shop'; $('save-shop').textContent = 'Save changes'; $('cancel-shop-edit').classList.remove('hidden'); $('shop-form-status').textContent = ''; $('shop-form-dialog').showModal(); $('directory-shop-name').focus();
   }
   function saveShop(event) {
     event.preventDefault();
-    const shopName = cleanShopName($('directory-shop-name').value), area = slug($('directory-area').value), whatsapp = normalizePhone($('directory-whatsapp').value), plan = $('directory-plan').value;
+    const shopName = cleanShopName($('directory-shop-name').value), area = slug($('directory-area').value), whatsapp = normalizePhone($('directory-whatsapp').value), selection = $('directory-plan').value;
     if (!shopName) { setStatus('shop-form-status', 'Enter a shop name.', true); $('directory-shop-name').focus(); return; }
     if (!area) { setStatus('shop-form-status', 'Enter a valid area slug.', true); $('directory-area').focus(); return; }
     if (!whatsapp) { setStatus('shop-form-status', 'Enter a valid Pakistani WhatsApp number (03001234567).', true); $('directory-whatsapp').focus(); return; }
-    if (!['free','pro','suspended'].includes(plan)) { setStatus('shop-form-status', 'Choose a valid plan/status.', true); $('directory-plan').focus(); return; }
+    if (!['free','pro','suspended'].includes(selection)) { setStatus('shop-form-status', 'Choose a valid plan/status.', true); $('directory-plan').focus(); return; }
     const id = editingShopId || `shop-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}`;
-    const record = { id, shopName, area, whatsapp, plan, pro: plan === 'pro', status: plan === 'suspended' ? 'suspended' : 'active', notes: $('directory-notes').value.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 240) };
+    const existing = shops.find(shop => shop.id === id);
+    let plan = selection;
+    let status = $('directory-status').value === 'suspended' ? 'suspended' : 'active';
+    let subscriptionStartDate = existing?.subscriptionStartDate || '', subscriptionExpiresAt = existing?.subscriptionExpiresAt || '', paymentRef = existing?.paymentRef || '';
+    if (plan === 'pro' && (!validDay(subscriptionExpiresAt) || localDay() > subscriptionExpiresAt)) { subscriptionStartDate = localDay(); subscriptionExpiresAt = shiftDay(subscriptionStartDate, 30); }
+    const record = { id, shopName, area, whatsapp, plan, pro: false, status, subscriptionStartDate, subscriptionExpiresAt, paymentRef, notes: $('directory-notes').value.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 240) };
+    record.pro = isProActive(record);
     const index = shops.findIndex(shop => shop.id === id); if (index < 0) shops.push(record); else shops[index] = record;
-    persistShops(index < 0 ? 'Shop added. Download or publish shops.json to sync it to the live app.' : 'Shop updated. Publish shops.json to sync changes to the live app.');
+    persistShops(index < 0 ? 'Shop added. Use Upgrade to set a Pro subscription. Download or publish shops.json to sync.' : 'Shop updated. Publish shops.json to sync changes to the live app.', 'shops-status');
     clearShopForm(); renderShops();
+  }
+  function toggleShopStatus(id) {
+    const shop = shops.find(item => item.id === id); if (!shop) return;
+    shop.status = shop.status === 'suspended' ? 'active' : 'suspended'; shop.pro = isProActive(shop);
+    persistShops(shop.status === 'suspended' ? 'Shop suspended locally. Publish shops.json to sync this change.' : 'Shop activated locally. Publish shops.json to sync this change.'); renderShops();
+  }
+  let subscriptionShopId = '', durationMode = { days: 30 }, subscriptionRenewalBase = '';
+  const setDurationSelection = activeButton => document.querySelectorAll('[data-subscription-days],[data-subscription-year],[data-subscription-custom]').forEach(button => button.setAttribute('aria-pressed', String(button === activeButton)));
+  function expiryForStart(start) {
+    if (!validDay(start)) return '';
+    const base = validDay(subscriptionRenewalBase) && subscriptionRenewalBase > start ? subscriptionRenewalBase : start;
+    if (durationMode.days) return shiftDay(base, durationMode.days);
+    if (durationMode.year) { const date = new Date(`${base}T12:00:00`), month = date.getMonth(), day = date.getDate(); date.setFullYear(date.getFullYear() + durationMode.year); if (date.getMonth() !== month) date.setDate(0); return localDay(date); }
+    return '';
+  }
+  function openSubscription(id) {
+    const shop = shops.find(item => item.id === id); if (!shop) return;
+    subscriptionShopId = id; durationMode = { days: 30 };
+    const isRenewal = shop.plan === 'pro' && subscriptionState(shop) === 'active';
+    $('subscription-title').textContent = isRenewal ? 'Renew Pro plan' : 'Set Pro subscription';
+    $('subscription-shop').textContent = `${shop.shopName} · ${shop.area} · ${formatPhone(shop.whatsapp)}`;
+    const today = localDay(), existingExpiry = validDay(shop.subscriptionExpiresAt) ? shop.subscriptionExpiresAt : '';
+    const start = isRenewal && validDay(shop.subscriptionStartDate) ? shop.subscriptionStartDate : today;
+    subscriptionRenewalBase = isRenewal && existingExpiry >= today ? existingExpiry : start;
+    $('subscription-start').value = start; $('subscription-expiry').value = expiryForStart(start); $('subscription-payment').value = shop.paymentRef || ''; $('subscription-error').textContent = '';
+    setDurationSelection(document.querySelector('[data-subscription-days="30"]')); $('subscription-dialog').showModal();
+  }
+  function saveSubscription(event) {
+    event.preventDefault(); const shop = shops.find(item => item.id === subscriptionShopId); if (!shop) return;
+    const start = $('subscription-start').value, expiry = $('subscription-expiry').value;
+    if (!validDay(start)) { setStatus('subscription-error', 'Choose a valid subscription start date.', true); $('subscription-start').focus(); return; }
+    if (!validDay(expiry)) { setStatus('subscription-error', 'Choose a valid subscription expiry date.', true); $('subscription-expiry').focus(); return; }
+    if (expiry < start) { setStatus('subscription-error', 'Expiry date must be on or after the start date.', true); $('subscription-expiry').focus(); return; }
+    shop.plan = 'pro'; shop.subscriptionStartDate = start; shop.subscriptionExpiresAt = expiry; shop.paymentRef = $('subscription-payment').value.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 160); shop.pro = isProActive(shop);
+    persistShops('Subscription saved locally. Publish shops.json to sync it to the live app.', 'shops-status'); $('subscription-dialog').close(); renderShops();
   }
   function deleteShop(id) {
     const shop = shops.find(item => item.id === id); if (!shop || !confirm(`Delete ${shop.shopName} from the directory?`)) return;
@@ -181,9 +317,31 @@
       setStatus('shops-status', `Published shops.json to ${owner}/${repo}@${branch}.`);
     } catch (error) { setStatus('shops-status', error.message, true); }
   }
+  const adminViewLabels = {
+    shops: ['Registered shops', 'Manage shops, plans, and renewals from one place.'],
+    ads: ['Sponsor ads', 'Configure local and national sponsor placements.'],
+    onboarding: ['Shop onboarding', 'Create a ready-to-share setup link for a shop.'],
+    settings: ['Settings', 'Manage the shared GitHub publishing connection.']
+  };
+  function setAdminView(name) {
+    if (!adminViewLabels[name]) return;
+    document.querySelectorAll('[data-admin-view]').forEach(view => { view.hidden = view.dataset.adminView !== name; });
+    document.querySelectorAll('[data-view-link]').forEach(link => {
+      const active = link.dataset.viewLink === name;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+    });
+    $('admin-page-title').textContent = adminViewLabels[name][0];
+    $('admin-page-subtitle').textContent = adminViewLabels[name][1];
+    if (name === 'shops') renderShops();
+  }
   $('unlock').addEventListener('click', () => { if ($('admin-pin').value === DEFAULT_PIN) { sessionStorage.setItem(SESSION, '1'); $('pin-screen').classList.add('hidden'); $('manager').classList.remove('hidden'); } else setStatus('pin-error', 'PIN is incorrect.', true); });
   $('admin-pin').addEventListener('keydown', event => { if (event.key === 'Enter') $('unlock').click(); });
   if (sessionStorage.getItem(SESSION) === '1') { $('pin-screen').classList.add('hidden'); $('manager').classList.remove('hidden'); }
+  document.querySelectorAll('[data-view-link]').forEach(link => link.addEventListener('click', () => setAdminView(link.dataset.viewLink)));
+  $('add-shop-open').addEventListener('click', () => { clearShopForm(); $('shop-form-status').textContent = ''; $('shop-form-dialog').showModal(); $('directory-shop-name').focus(); });
+  $('shop-form-close').addEventListener('click', () => $('shop-form-dialog').close());
+  $('shop-form-dialog').addEventListener('click', event => { if (event.target === $('shop-form-dialog')) $('shop-form-dialog').close(); });
   document.querySelectorAll('input[name="scope"]').forEach(input => input.addEventListener('change', update));
   ['area','sponsor-text','sponsor-urdu','expiry','payment-ref','active'].forEach(id => $(id).addEventListener('input', update));
   $('area').addEventListener('change', () => { $('area').value = slug($('area').value); update(); });
@@ -194,6 +352,20 @@
   const gh = stored(); $('repo-owner').value = gh.owner || ''; $('repo-name').value = gh.repo || ''; $('repo-branch').value = gh.branch || 'main'; $('github-token').value = gh.token || '';
   $('base-url').value = new URL('./', location.href).href; ['shop-name','shop-area','shop-pro','base-url'].forEach(id => $(id).addEventListener('input', makeOnboardingLink)); $('copy-link').addEventListener('click', () => $('onboarding-link').value ? copy($('onboarding-link').value, 'link-status') : setStatus('link-status', 'Enter a valid app URL, shop name, and area.', true));
   $('shop-form').addEventListener('submit', saveShop); $('cancel-shop-edit').addEventListener('click', clearShopForm); $('shops-search').addEventListener('input', renderShops);
+  document.querySelectorAll('[data-subscription-days],[data-subscription-year],[data-subscription-custom]').forEach(button => button.addEventListener('click', () => {
+    if (button.hasAttribute('data-subscription-days')) durationMode = { days: Number(button.dataset.subscriptionDays) };
+    else if (button.hasAttribute('data-subscription-year')) durationMode = { year: Number(button.dataset.subscriptionYear) };
+    else durationMode = {};
+    setDurationSelection(button);
+    if (durationMode.days || durationMode.year) $('subscription-expiry').value = expiryForStart($('subscription-start').value);
+    else $('subscription-expiry').focus();
+  }));
+  $('subscription-start').addEventListener('change', () => { if (durationMode.days || durationMode.year) $('subscription-expiry').value = expiryForStart($('subscription-start').value); });
+  $('subscription-expiry').addEventListener('input', () => { durationMode = {}; setDurationSelection(document.querySelector('[data-subscription-custom]')); });
+  $('subscription-form').addEventListener('submit', saveSubscription);
+  $('subscription-close').addEventListener('click', () => $('subscription-dialog').close());
+  $('subscription-cancel').addEventListener('click', () => $('subscription-dialog').close());
+  $('subscription-dialog').addEventListener('click', event => { if (event.target === $('subscription-dialog')) $('subscription-dialog').close(); });
   $('download-shops').addEventListener('click', downloadShops); $('publish-shops').addEventListener('click', publishShops);
   $('admin-qr-close').addEventListener('click', () => $('admin-qr-dialog').close()); $('admin-qr-dialog').addEventListener('click', event => { if (event.target === $('admin-qr-dialog')) $('admin-qr-dialog').close(); });
   $('admin-qr-print').addEventListener('click', () => { document.body.classList.add('admin-qr-print'); window.print(); setTimeout(() => document.body.classList.remove('admin-qr-print'), 500); });

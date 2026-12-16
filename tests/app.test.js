@@ -9,6 +9,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const trackHtml = fs.readFileSync(path.join(root, 'track.html'), 'utf8');
 const DAY = 24 * 60 * 60 * 1000;
+const dayKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+const addDaysToKey = (value, days) => { const date = new Date(`${value}T12:00:00`); date.setDate(date.getDate() + days); return dayKey(date); };
 
 function adminApp({ directory = { version: 1, shops: [] }, offline = false, githubMock = false } = {}) {
   const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
@@ -17,6 +19,8 @@ function adminApp({ directory = { version: 1, shops: [] }, offline = false, gith
     Object.defineProperty(window.navigator, 'clipboard', { value: { writeText: async text => copied.push(text) } });
     window.TextEncoder = require('node:util').TextEncoder;
     window.DhobiQR = { toSvg: text => `<svg data-value="${text}"></svg>` };
+    window.HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', ''); };
+    window.HTMLDialogElement.prototype.close = function () { this.removeAttribute('open'); };
     window.confirm = () => true;
     window.fetch = async (url, options) => {
       if (String(url) === './shops.json') {
@@ -181,8 +185,8 @@ test('active message template can be edited, switched, persisted, previewed, and
   const instance = app(); t.after(() => instance.dom.window.close());
   const { document, window, opened } = instance;
   click(document, '#rate-open'); click(document, '#settings-messages');
-  assert.equal(document.querySelectorAll('#template-list .template-card').length, 3);
-  document.querySelectorAll('.template-edit')[1].click();
+  assert.equal(document.querySelectorAll('#template-list .template-card').length, 1);
+  click(document, '#add-template');
   const second = document.querySelector('textarea[data-template="1"]');
   second.value = 'Hello {shop}: {items}, token {token}, total Rs {total}';
   second.dispatchEvent(new window.Event('input', { bubbles: true }));
@@ -190,8 +194,9 @@ test('active message template can be edited, switched, persisted, previewed, and
   document.querySelectorAll('.template-card .active-toggle')[1].click();
   const persisted = JSON.parse(window.localStorage.getItem('dhobi.templates.v1'));
   assert.equal(persisted.filter(item => item.active).length, 1); assert.equal(persisted[1].active, true);
-  assert.equal(persisted[0].active, false); assert.equal(persisted[2].active, false);
-  assert.match(document.querySelector('#template-preview').textContent, /Hello Al-Madina Dry Cleaners: 3 Dresses and 1 Coat/);
+  assert.equal(persisted[0].active, false);
+  assert.match(document.querySelector('#template-preview').textContent, /Hello \{shop\}: \{items\}, token \{token\}, total Rs \{total\}/);
+  assert.doesNotMatch(document.querySelector('#template-preview').textContent, /3 Dresses|Token: 43|1,200/);
   document.querySelector('#rates-dialog').close();
   setValue(document, '#phone', '03001234567'); click(document, '#add-order'); await new Promise(resolve => setTimeout(resolve, 0));
   click(document, '.order-card .ready');
@@ -199,6 +204,18 @@ test('active message template can be edited, switched, persisted, previewed, and
   assert.match(opened[0][0], /^https:\/\/wa\.me\/923001234567\?text=/);
   assert.match(message, /Hello Al-Madina Dry Cleaners: 1 Dress, token 1, total Rs 250/);
   assert.match(message, /Sponsored by: Test Sponsor/);
+});
+
+test('the single polished default WhatsApp message uses the real order fields without sample data', t => {
+  const instance = app(); t.after(() => instance.dom.window.close());
+  const { window } = instance;
+  assert.equal(window.LaundryApp.DEFAULT_TEMPLATES.length, 1);
+  const order = { token: 8, total: 450, items: [{ name: 'Coat', qty: 1, price: 450 }] };
+  const english = window.LaundryApp.makeMessage(order, '', 'en', true);
+  assert.match(english, /Assalam-o-Alaikum/); assert.match(english, /1 Coat/); assert.match(english, /Token #8/); assert.match(english, /Rs 450/);
+  assert.doesNotMatch(english, /43|1,200|3 Dresses/);
+  const urdu = window.LaundryApp.makeMessage(order, '', 'ur', true);
+  assert.match(urdu, /1 کوٹ/); assert.match(urdu, /ٹوکن نمبر 8/); assert.match(urdu, /450 روپے/);
 });
 
 test('ready moves to done, resend reopens WhatsApp, and done can return to pending', t => {
@@ -276,7 +293,7 @@ test('Urdu mode localizes item names, order amounts, settings guidance, and What
   assert.equal(document.querySelector('.token-badge .ltr-number').textContent, '1');
   assert.deepEqual([...document.querySelectorAll('.order-sub .ltr-number')].map(number => number.textContent), ['1', '450']);
   assert.equal(document.querySelector('#phone').dir, 'ltr'); assert.equal(document.querySelector('#search-token').dir, 'ltr');
-  assert.match(window.LaundryApp.makeMessage({ token: 1, phone: '923001234567', total: 450, items: [{ name: 'Coat', qty: 1, price: 450 }] }), /اشیا: 1 کوٹ[\s\S]*ٹوکن نمبر: 1[\s\S]*450 روپے/);
+  assert.match(window.LaundryApp.makeMessage({ token: 1, phone: '923001234567', total: 450, items: [{ name: 'Coat', qty: 1, price: 450 }] }), /1 کوٹ[\s\S]*ٹوکن نمبر 1[\s\S]*کل رقم 450 روپے/);
   assert.doesNotMatch(window.LaundryApp.makeMessage({ token: 1, total: 450, items: [{ name: 'Coat', qty: 1, price: 450 }] }), /Items:|Token:|Total:|Coat|Rs/);
   click(document, '#rate-open');
   assert.equal(document.querySelector('#shop-name-label').textContent, 'دکان کا نام');
@@ -289,27 +306,50 @@ test('Urdu mode localizes item names, order amounts, settings guidance, and What
   assert.match(document.querySelector('textarea[data-template="0"]').value, /\{اشیا\}|\{ٹوکن\}|\{رقم\}|\{دکان\}/);
 });
 
-test('message templates can be added, edited, activated, removed, and persisted beyond three', t => {
+test('one clean default message remains; custom messages can be added, edited, activated, removed, and persisted', t => {
   const instance = app(); t.after(() => instance.dom.window.close());
   const { document, window } = instance;
   click(document, '#rate-open'); click(document, '#settings-messages');
+  assert.equal(document.querySelectorAll('.template-card').length, 1);
   click(document, '#add-template');
-  assert.equal(document.querySelectorAll('.template-card').length, 4);
-  const fourth = document.querySelectorAll('.template-card')[3];
-  const textarea = fourth.querySelector('textarea'); assert.ok(textarea);
+  assert.equal(document.querySelectorAll('.template-card').length, 2);
+  const second = document.querySelectorAll('.template-card')[1];
+  const textarea = second.querySelector('textarea'); assert.ok(textarea);
   textarea.value = 'Ready for {shop}: {items}, token {token}, Rs {total}';
-  textarea.dispatchEvent(new window.Event('input', { bubbles: true })); fourth.querySelector('.template-save').click();
-  fourth.querySelector('.active-toggle').click();
+  textarea.dispatchEvent(new window.Event('input', { bubbles: true })); second.querySelector('.template-save').click();
+  second.querySelector('.active-toggle').click();
   assert.equal(JSON.parse(window.localStorage.getItem('dhobi.templates.v1')).filter(item => item.active).length, 1);
-  click(document, '#add-template');
+  for (let i = 0; i < 3; i++) {
+    click(document, '#add-template');
+    const card = document.querySelectorAll('.template-card')[document.querySelectorAll('.template-card').length - 1];
+    card.querySelector('textarea').value = `Custom message ${i + 1} {items} {token}`;
+    card.querySelector('textarea').dispatchEvent(new window.Event('input', { bubbles: true })); card.querySelector('.template-save').click();
+  }
   assert.equal(document.querySelectorAll('.template-card').length, 5);
-  document.querySelectorAll('.template-card')[4].querySelector('.template-delete').click();
-  assert.equal(document.querySelectorAll('.template-card').length, 4);
+  click(document, '#add-template');
+  assert.equal(document.querySelectorAll('.template-card').length, 6);
+  document.querySelectorAll('.template-card')[5].querySelector('.template-delete').click();
+  assert.equal(document.querySelectorAll('.template-card').length, 5);
   const saved = JSON.parse(window.localStorage.getItem('dhobi.templates.v1'));
-  assert.equal(saved.length, 4);
+  assert.equal(saved.length, 5);
   const reload = app({ templates: saved }); t.after(() => reload.dom.window.close());
   click(reload.document, '#rate-open'); click(reload.document, '#settings-messages');
-  assert.equal(reload.document.querySelectorAll('.template-card').length, 4);
+  assert.equal(reload.document.querySelectorAll('.template-card').length, 5);
+});
+
+test('legacy stock WhatsApp templates are removed while shop-created templates are preserved', t => {
+  const previous = [
+    { text: 'Assalam o Alaikum! Aapka order tayyar hai.\n\nItems: {items}\nToken: #{token}\nTotal: Rs {total}\n\nShukriya,\n{shop}', textUr: 'السلام علیکم! آپ کا آرڈر تیار ہے۔\n\nاشیا: {items}\nٹوکن نمبر: {token}\nکل رقم: {total} روپے\n\nشکریہ،\n{shop}', active: true },
+    { text: 'Assalam o Alaikum! {shop} par aapka order tayyar hai.\n\nItems: {items}\nToken: #{token}\nBill: Rs {total}\n\nMeherbani farma kar apna order le jayein.', textUr: 'السلام علیکم! {shop} پر آپ کا آرڈر تیار ہے۔\n\nاشیا: {items}\nٹوکن نمبر: {token}\nبل: {total} روپے\n\nبراہ کرم اپنا آرڈر لے جائیں۔', active: false },
+    { text: 'Order ready hai.\n\nItems: {items}\nToken: #{token}\nTotal: Rs {total}\n\nShukriya,\n{shop}', textUr: 'آپ کا آرڈر تیار ہے۔\n\nاشیا: {items}\nٹوکن نمبر: {token}\nکل رقم: {total} روپے\n\nشکریہ،\n{shop}', active: false },
+    { text: 'My own message {items}', textUr: 'میرا پیغام {اشیا}', active: false }
+  ];
+  const instance = app({ templates: previous }); t.after(() => instance.dom.window.close());
+  const { document } = instance; click(document, '#rate-open'); click(document, '#settings-messages');
+  assert.equal(document.querySelectorAll('.template-card').length, 2);
+  assert.equal(JSON.parse(instance.window.localStorage.getItem('dhobi.templates.v1')).length, 2);
+  assert.match(document.querySelectorAll('.template-copy')[0].textContent, /Kul raqam/);
+  assert.match(document.querySelectorAll('.template-copy')[1].textContent, /My own message/);
 });
 
 test('shop and Pro flags apply while sponsor CTA stays available and sponsor attribution is omitted', t => {
@@ -461,6 +501,22 @@ test('admin PIN reveals sponsor tools, JSON export uses schema, and onboarding l
   assert.equal(new URL(document.querySelector('#onboarding-link').value).searchParams.get('pro'), '1');
 });
 
+test('premium admin dashboard starts without demo shops and routes add/edit tools cleanly', async t => {
+  const instance = adminApp(); t.after(() => instance.dom.window.close());
+  const { document } = instance;
+  setValue(document, '#admin-pin', '7860'); click(document, '#unlock'); await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(document.querySelector('#stat-total').textContent, '0');
+  assert.equal(document.querySelector('#stat-pro').textContent, '0');
+  assert.match(document.querySelector('#shops-rows').textContent, /No shops registered yet/);
+  click(document, '[data-view-link="ads"]'); assert.equal(document.querySelector('#admin-view-ads').hidden, false); assert.equal(document.querySelector('#admin-view-shops').hidden, true);
+  click(document, '[data-view-link="onboarding"]'); assert.equal(document.querySelector('#admin-view-onboarding').hidden, false);
+  click(document, '[data-view-link="settings"]'); assert.equal(document.querySelector('#admin-view-settings').hidden, false);
+  click(document, '[data-view-link="shops"]'); click(document, '#add-shop-open'); assert.equal(document.querySelector('#shop-form-dialog').open, true);
+  setValue(document, '#directory-shop-name', 'Fresh Press'); setValue(document, '#directory-area', 'Gulberg'); setValue(document, '#directory-whatsapp', '03001234567'); setValue(document, '#directory-plan', 'pro', 'change'); click(document, '#save-shop');
+  assert.equal(document.querySelector('#shop-form-dialog').open, false);
+  assert.equal(document.querySelector('#stat-total').textContent, '1'); assert.equal(document.querySelector('#stat-pro').textContent, '1');
+});
+
 test('admin directory adds and edits shops, normalizes WhatsApp, and creates personalized WhatsApp onboarding links', async t => {
   const instance = adminApp(); t.after(() => instance.dom.window.close());
   const { document } = instance;
@@ -488,6 +544,48 @@ test('admin directory adds and edits shops, normalizes WhatsApp, and creates per
   saved = JSON.parse(instance.window.localStorage.getItem('dhobi.admin.shops.v1'));
   assert.equal(saved.shops.length, 1); assert.equal(saved.shops[0].area, 'dha-lahore'); assert.equal(saved.shops[0].pro, true); assert.equal(saved.shops[0].plan, 'pro');
   assert.match(document.querySelector('#shops-rows').textContent, /Pro · Ad-free/);
+});
+
+test('shop subscription modal supports duration presets, custom dates, payment notes, and suspend/reactivate actions', async t => {
+  const today = dayKey(), expiry = addDaysToKey(today, 30);
+  const directory = { version: 1, shops: [{ id: 'shop-sub-1', shopName: 'Al-Madina Cleaners', area: 'johar-town', whatsapp: '923001234567', plan: 'pro', pro: true, status: 'active', subscriptionStartDate: today, subscriptionExpiresAt: expiry, paymentRef: '', notes: '' }] };
+  const instance = adminApp({ directory }); t.after(() => instance.dom.window.close());
+  const { document, window } = instance;
+  setValue(document, '#admin-pin', '7860'); click(document, '#unlock'); await new Promise(resolve => setTimeout(resolve, 0));
+  assert.match(document.querySelector('#shops-table thead').textContent, /PLAN.*SUBSCRIPTION.*STATUS.*ACTIONS/);
+  assert.match(document.querySelector('#shops-rows').textContent, /Active until/);
+  const row = document.querySelector('#shops-rows tr'); [...row.querySelectorAll('button')].find(button => button.textContent === 'Renew').click();
+  assert.equal(document.querySelector('#subscription-dialog').open, true);
+  const start = today;
+  assert.equal(document.querySelector('#subscription-start').value, start);
+  click(document, '[data-subscription-days="90"]');
+  assert.equal(document.querySelector('#subscription-expiry').value, addDaysToKey(expiry, 90));
+  setValue(document, '#subscription-payment', 'Rs 800 received via JazzCash');
+  document.querySelector('#subscription-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  let saved = JSON.parse(window.localStorage.getItem('dhobi.admin.shops.v1')).shops[0];
+  assert.equal(saved.plan, 'pro'); assert.equal(saved.pro, true); assert.equal(saved.subscriptionStartDate, start); assert.equal(saved.subscriptionExpiresAt, addDaysToKey(expiry, 90)); assert.equal(saved.paymentRef, 'Rs 800 received via JazzCash');
+  assert.equal(document.querySelector('#subscription-dialog').open, false);
+  const refreshedRow = document.querySelector('#shops-rows tr');
+  [...refreshedRow.querySelectorAll('button')].find(button => button.textContent === 'Suspend').click();
+  saved = JSON.parse(window.localStorage.getItem('dhobi.admin.shops.v1')).shops[0]; assert.equal(saved.status, 'suspended'); assert.equal(saved.pro, false);
+  [...document.querySelectorAll('#shops-rows tr button')].find(button => button.textContent === 'Activate').click();
+  saved = JSON.parse(window.localStorage.getItem('dhobi.admin.shops.v1')).shops[0]; assert.equal(saved.status, 'active'); assert.equal(saved.pro, true);
+});
+
+test('expired Pro subscriptions downgrade to Free in the admin directory and app shop sync', async t => {
+  const date = new Date(); date.setDate(date.getDate() - 1); const yesterday = dayKey(date);
+  const expiredShop = { id: 'shop-expired-1', shopName: 'Old Press', area: 'gulberg', whatsapp: '923001234567', plan: 'pro', pro: true, status: 'active', subscriptionStartDate: yesterday, subscriptionExpiresAt: yesterday, notes: '' };
+  const admin = adminApp({ directory: { version: 1, shops: [expiredShop] } }); t.after(() => admin.dom.window.close());
+  setValue(admin.document, '#admin-pin', '7860'); click(admin.document, '#unlock'); await new Promise(resolve => setTimeout(resolve, 0));
+  const saved = JSON.parse(admin.window.localStorage.getItem('dhobi.admin.shops.v1')).shops[0];
+  assert.equal(saved.plan, 'free'); assert.equal(saved.pro, false);
+  assert.match(admin.document.querySelector('#shops-rows').textContent, /Expired .*Free plan applied/);
+  const shopUrl = new URL([...admin.document.querySelectorAll('#shops-rows a')].find(link => link.textContent === 'Open Shop').href);
+  assert.equal(shopUrl.searchParams.get('pro'), '0');
+  const instance = app({ query: `?shopId=${expiredShop.id}&pro=1`, shopDirectory: { version: 1, shops: [expiredShop] } }); t.after(() => instance.dom.window.close());
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const order = { token: 2, total: 250, items: [{ name: 'Dress', qty: 1, price: 250 }] };
+  assert.match(instance.window.LaundryApp.makeMessage(order, 'Sponsor offer', 'en'), /Sponsor offer/);
 });
 
 test('admin publishes shops.json using the saved GitHub repository settings', async t => {
@@ -661,7 +759,7 @@ test('PWA shell, sponsor schema, static admin tools, and scrolling affordances a
   assert.equal(shopDirectory.version, 1); assert.ok(Array.isArray(shopDirectory.shops));
   const admin = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   assert.match(admin, /DEFAULT_PIN = '7860'/); assert.match(admin, /sponsors\/\$\{name\}/); assert.match(admin, /api\.github\.com/); assert.match(admin, /onboarding-link/);
-  assert.match(admin, /Registered Shops Directory/); assert.match(admin, /publish-shops/);
+  assert.match(admin, /Shop directory/); assert.match(admin, /publish-shops/); assert.match(admin, /data-view-link="shops"/);
   assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /Search Token # or Last 4 Phone Digits/);
   assert.match(fs.readFileSync(path.join(root, 'worker.mjs'), 'utf8'), /CREATE|public_status/);
   assert.match(fs.readFileSync(path.join(root, 'wrangler.toml'), 'utf8'), /database_name = "dhobidesk-tracking"/);
