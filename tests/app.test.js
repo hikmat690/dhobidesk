@@ -702,6 +702,7 @@ test('customer tracking has separate exact token and last-four phone searches ac
   assert.equal(document.querySelector('#search-token').placeholder, 'Search through token');
   assert.equal(document.querySelector('#search-phone').placeholder, 'Search through phone last 4 digits');
   assert.doesNotMatch(document.querySelector('#search-token').placeholder + document.querySelector('#search-phone').placeholder, /#/);
+  assert.match(trackHtml, /@media\(max-width:520px\)\{\.wrap \.search-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.equal(document.querySelector('#ready-count').textContent, '1'); assert.equal(document.querySelector('#pending-count').textContent, '3');
   assert.match(document.querySelector('#orders').textContent, /READY/); assert.match(document.querySelector('#orders').textContent, /Token #42/); assert.match(document.querySelector('#orders').textContent, /3 Dresses and 1 Coat/); assert.match(document.querySelector('#orders').textContent, /•••• 4567/);
   assert.doesNotMatch(document.body.textContent, /923001234567|03001234567/);
