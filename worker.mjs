@@ -1,7 +1,7 @@
 const MAX_BODY_BYTES = 2_000_000;
 const MAX_ORDERS = 5000;
 const SESSION_SECONDS = 4 * 60 * 60;
-const PASSWORD_ITERATIONS = 210_000;
+const PASSWORD_ITERATIONS = 100_000;
 const DEFAULT_RATES = { dress: [], piece: [] };
 const DEFAULT_TEMPLATES = [{ text: 'Assalam o Alaikum! Aapka order tayyar hai. {items} Token #{token}. Kul raqam Rs {total}. Shukriya, {shop}', textUr: 'السلام علیکم! آپ کا آرڈر تیار ہے۔ {اشیا}، ٹوکن نمبر {ٹوکن}۔ کل رقم {رقم} روپے۔ شکریہ، {دکان}', active: true }];
 
@@ -177,7 +177,7 @@ export async function handleRequest(request, env) {
       await env.DB.prepare('UPDATE shop_accounts SET shop_name=?2, area=?3, last_active_at=?4 WHERE shop_id=?1').bind(row.shop_id, shopName, area, now).run();
       await env.DB.prepare('INSERT INTO shop_state (shop_id, orders_json, rates_json, templates_json, language, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT(shop_id) DO UPDATE SET orders_json=excluded.orders_json, rates_json=excluded.rates_json, templates_json=excluded.templates_json, language=excluded.language, updated_at=excluded.updated_at').bind(row.shop_id, JSON.stringify(state.orders), JSON.stringify(state.rates), JSON.stringify(state.templates), state.language, now).run();
       const updated = { ...row, shop_name: shopName, area, last_active_at: now };
-      await env.DB.prepare('INSERT INTO shop_registry (shop_id, shop_name, area, created_at, last_seen_at) VALUES (?1, ?2, ?3, ?4, ?4) ON CONFLICT(shop_id) DO UPDATE SET shop_name=excluded.shop_name, area=excluded.area, last_seen_at=excluded.last_seen_at').bind(row.shop_id, shopName, area, row.created_at, now).run();
+      await env.DB.prepare('INSERT INTO shop_registry (shop_id, shop_name, area, created_at, last_seen_at) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(shop_id) DO UPDATE SET shop_name=excluded.shop_name, area=excluded.area, last_seen_at=excluded.last_seen_at').bind(row.shop_id, shopName, area, row.created_at, now).run();
       const publicData = publicPayload(updated, state, now);
       await env.DB.prepare('INSERT INTO public_status (shop_id, write_key_hash, payload_json, updated_at) VALUES (?1, \'account-managed\', ?2, ?3) ON CONFLICT(shop_id) DO UPDATE SET payload_json=excluded.payload_json, updated_at=excluded.updated_at').bind(row.shop_id, JSON.stringify(publicData), now).run();
       return json({ ok: true, updatedAt: now }, 200, origin);

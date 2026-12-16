@@ -684,7 +684,7 @@ test('Cloudflare tracking API authenticates shop updates and publishes only allo
 function makeTestD1() {
   const accounts=new Map(), states=new Map(), metrics=new Map(), sponsors=new Map(), publicStatus=new Map(), attempts=new Map();
   const day=new Date().toISOString().slice(0,10);
-  return { accounts, states, metrics, sponsors, publicStatus, attempts, prepare(sql) { return { async first() { if(sql.includes('SUM(orders_created)')) { const rows=[...metrics.values()]; return {total_orders:rows.reduce((n,x)=>n+x.orders_created,0),total_whatsapp_clicks:rows.reduce((n,x)=>n+x.whatsapp_clicks,0)}; } return null; }, async all() { if(sql.includes('FROM sponsors')) return {results:[...sponsors.values()]}; return {results:[]}; }, bind(...v) { return {
+  return { accounts, states, metrics, sponsors, publicStatus, attempts, prepare(sql) { return { async first() { if(sql.includes('SUM(orders_created)')) { const rows=[...metrics.values()]; return {total_orders:rows.reduce((n,x)=>n+x.orders_created,0),total_whatsapp_clicks:rows.reduce((n,x)=>n+x.whatsapp_clicks,0)}; } return null; }, async all() { if(sql.includes('FROM sponsors')) return {results:[...sponsors.values()]}; return {results:[]}; }, bind(...v) { const maxBinding = Math.max(0, ...Array.from(sql.matchAll(/\?(\d+)/g), match => Number(match[1]))); if (v.length !== maxBinding) throw new Error(`SQL expects ${maxBinding} bindings; received ${v.length}`); return {
     async first() {
       if(sql.includes('SELECT * FROM shop_accounts WHERE phone')) return [...accounts.values()].find(row=>row.phone===v[0])||null;
       if(sql.includes('SELECT * FROM shop_accounts WHERE shop_id')) return accounts.get(v[0])||null;
