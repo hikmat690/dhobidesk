@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dhobi-desk-v25';
+const CACHE_NAME = 'dhobi-desk-v25-sponsor-table-fix';
 const SHELL = ['./', './index.html', './admin.html', './admin', './track.html', './track', './qr.js', './manifest.json', './shops.json'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -10,6 +10,19 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.mode === 'navigate' && /\/admin(?:\.html)?\/?$/.test(url.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(request);
+        if (response.ok) await cache.put(request, response.clone());
+        return response;
+      } catch {
+        return await cache.match(request) || await cache.match('./admin.html') || caches.match('./admin.html');
+      }
+    })());
+    return;
+  }
   if (/\/(?:sponsors\/[^/]+|status\/[A-Za-z0-9_-]+|shops)\.json$/.test(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
