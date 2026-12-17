@@ -23,7 +23,9 @@ Open `http://127.0.0.1:8000/`. Service workers and installation require HTTPS or
 
 `admin.html` is not linked from the shop app. It requires Worker secrets `ADMIN_ID`, `ADMIN_PASSWORD`, and `ADMIN_SESSION_SECRET`, and provides an owner dashboard for shop accounts, activity counts, Pro dates, suspension, and sponsor configuration. Rotate the admin password with `npx wrangler secret put ADMIN_PASSWORD` and the session secret with `npx wrangler secret put ADMIN_SESSION_SECRET`.
 
-Shop state and credentials are stored in the Cloudflare D1 database configured by `wrangler.toml`. Passwords are PBKDF2 hashes; the browser keeps a short-lived bearer session. Public tracking status is a separate sanitized record and never contains full phone numbers or private order notes. The admin panel's GitHub publishing option is optional and can publish static JSON; central shop, sponsor, and account changes use the authenticated Worker API.
+Shop state and credentials are stored in the Cloudflare D1 database configured by `wrangler.toml`. Passwords are PBKDF2 hashes and cannot be viewed from the admin panel; the browser keeps a short-lived bearer session. Public tracking status is a separate sanitized record and never contains full phone numbers or private order notes. Central shop and sponsor changes use the authenticated Worker API. The admin Settings tab exports a JSON backup of the live shops list and provides support/payment details.
+
+Sponsor ads are managed in the admin Sponsor ads tab. National and area ads can be added, edited, toggled, and deleted; deletion requires confirmation and is enforced by the authenticated Worker route. With no active, unexpired sponsor the app shows no ad placement. The shopkeeper app footer provides a WhatsApp support/sponsorship link to `03317253853`.
 
 Sponsors resolve from the Worker database in National, then area order. Only active sponsors with a valid, current expiry date are returned. Without a valid sponsor the placement is hidden. Pro shops do not see sponsor placements or WhatsApp attribution.
 

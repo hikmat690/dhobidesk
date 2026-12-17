@@ -17,6 +17,13 @@
     .urdu .ltr-number{font-family:Arial,"Segoe UI",sans-serif;font-variant-numeric:lining-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}.urdu input[type=number],.urdu input[type=tel],.urdu input[type=search]{font-family:Arial,"Segoe UI",sans-serif;font-variant-numeric:lining-nums;direction:ltr}.urdu .order-phone{direction:ltr;unicode-bidi:isolate}.template-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.template-copy{white-space:pre-wrap;overflow-wrap:anywhere;color:#3c4a42;font-size:13px;line-height:1.65;margin:8px 1px}.template-edit{border:1px solid #cddbd2;background:#fff;color:var(--green);border-radius:9px;padding:7px 10px;font-size:12px;font-weight:750}.template-delete{border:1px solid #f1d6d4;background:#fff7f6;color:var(--danger);border-radius:9px;padding:7px 10px;font-size:12px;font-weight:750}.template-save{border:0;border-radius:9px;padding:8px 11px;background:var(--green);color:#fff;font-size:12px;font-weight:800}.template-cancel{border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:#fff;color:#53635b;font-size:12px;font-weight:750}.add-template{margin:0 0 9px;font-size:13px}#add-template:disabled{opacity:.55;cursor:not-allowed}.template-card textarea{font-family:inherit}.urdu .template-card textarea,.urdu .template-copy{font-family:"Noto Nastaliq Urdu","Urdu Typesetting","Noto Naskh Arabic",serif;font-size:15px;line-height:2}.urdu .template-actions button{font-size:13px}.urdu .language button{white-space:nowrap;padding-inline:5px}.shop-profile{margin:0 0 14px}.shop-profile label{display:block;margin-bottom:6px;color:#3a4941;font-size:12px;font-weight:750}.shop-profile-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.shop-profile-row input{min-width:0;border:1px solid var(--line);border-radius:9px;padding:10px 11px}.urdu .shop-profile label{font-size:14px;line-height:1.9}.urdu .shop-profile-row input{font-size:14px}
     .suspended-banner{max-width:960px;margin:14px auto 0;padding:12px 16px;border:1px solid #edc7bf;border-radius:12px;background:#fff2ef;color:#8c2d28;font-size:13px;font-weight:750;line-height:1.6;box-shadow:0 4px 14px #7d302012}.suspended-banner[hidden]{display:none}.qr-sheet{text-align:center}.qr-shop-name{font-weight:800;color:var(--green);margin:8px}.qr-code{display:grid;place-items:center;margin:12px auto;width:min(300px,80vw);padding:14px;background:#fff;border:1px solid var(--line);border-radius:12px}.qr-code svg{width:100%;height:auto}.qr-link{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.qr-sheet .primary{width:auto}.qr-poster{display:none}@media print{body.qr-printing>*:not(#qr-dialog){display:none!important}body.qr-printing #qr-dialog{display:block!important;position:static!important;width:100%!important;max-height:none!important;overflow:visible!important;box-shadow:none!important}body.qr-printing #qr-dialog::backdrop{display:none}.qr-sheet{max-height:none!important;text-align:center;padding:30px}.qr-sheet .sheet-head button,.qr-sheet .template-actions,.qr-status{display:none!important}.qr-code{width:320px;border:0}.qr-link{font-size:14px;color:#222}}
   </style>
+<style>
+  .support-footer{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px;padding:12px 14px max(14px,env(safe-area-inset-bottom));background:#fffefa;color:#dc2626;text-align:center;font-size:12px;font-weight:750;border-top:1px solid var(--line)}
+  .support-footer a{color:#16a34a;font-weight:850;text-decoration:none;white-space:nowrap}
+  .support-footer a:hover{text-decoration:underline;text-underline-offset:3px}
+  .urdu .support-footer{direction:rtl;font-size:15px;line-height:2}
+  @media(max-width:560px){.support-footer{font-size:11px;padding-inline:8px}.urdu .support-footer{font-size:14px}}
+</style>
 </head>
 <body>
   <section id="app-startup" class="app-startup" role="status" aria-live="polite">DHOBI DESK</section>
@@ -59,6 +66,7 @@
     </section>
   </main>
   <footer class="sponsor sponsor-promo" id="sponsor" hidden><div class="sponsor-line" id="sponsor-line"></div></footer>
+  <footer class="support-footer"><span id="support-footer-copy">For any help or sponsorship please contact with</span> <a href="https://wa.me/923317253853?text=Assalam-o-Alaikum!%20I%20need%20help%20or%20sponsorship%20details%20for%20Dhobi%20Desk." target="_blank" rel="noopener noreferrer" dir="ltr">03317253853</a></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <dialog id="rates-dialog"><div class="sheet"><div class="sheet-head"><h2 id="rates-title">Settings</h2><button class="sheet-close" id="rates-close" aria-label="Close">×</button></div>
     <div class="shop-profile"><label id="shop-name-label" for="shopNameInput">Shop Name</label><div class="shop-profile-row"><input id="shopNameInput" type="text" maxlength="60" placeholder="e.g., Al-Madina Dry Cleaners"><button id="saveShopName" type="button" class="secondary">Save</button></div></div>
@@ -739,6 +747,7 @@
   }
   function renderLanguage() {
     document.documentElement.lang = language === 'ur' ? 'ur' : 'en'; document.documentElement.dir = language === 'ur' ? 'rtl' : 'ltr'; document.body.classList.toggle('urdu', language === 'ur');
+    $('support-footer-copy').textContent = language === 'ur' ? 'مدد یا اشتہار کے لیے رابطہ کریں' : 'For any help or sponsorship please contact with';
     translateAccountGate();
     setSyncState(accountToken && navigator.onLine ? 'Synced' : 'Offline');
     document.title = `${displayShopName(shopTitle)} | ${t('appTitle')}`;

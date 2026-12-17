@@ -127,7 +127,7 @@ async function adminLogin(request, env, origin) {
 
 export async function handleRequest(request, env) {
   const origin = allowedOrigin(request.headers.get('Origin'));
-  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...(origin ? { 'Access-Control-Allow-Origin': origin } : {}), 'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Shop-Key', 'Access-Control-Max-Age': '86400', Vary: 'Origin' } });
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...(origin ? { 'Access-Control-Allow-Origin': origin } : {}), 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Shop-Key', 'Access-Control-Max-Age': '86400', Vary: 'Origin' } });
   const url = new URL(request.url), path = url.pathname;
   try {
     if (path === '/api/health' && request.method === 'GET') return json({ ok: true, service: 'Dhobi Desk' }, 200, origin);
@@ -240,6 +240,17 @@ export async function handleRequest(request, env) {
       const now = new Date().toISOString();
       await env.DB.prepare('INSERT INTO sponsors (scope_key,active,sponsor_text,expiry_date,payment_note,updated_at) VALUES (?1,?2,?3,?4,?5,?6) ON CONFLICT(scope_key) DO UPDATE SET active=excluded.active,sponsor_text=excluded.sponsor_text,expiry_date=excluded.expiry_date,payment_note=excluded.payment_note,updated_at=excluded.updated_at').bind(scope, active ? 1 : 0, sponsorText, expiryDate, paymentNote, now).run();
       return json({ ok: true, sponsor: { scope, active, sponsorText, expiryDate, paymentNote, updatedAt: now } }, 200, origin);
+    }
+    const sponsorMatch = path.match(/^\/api\/admin\/sponsor\/([A-Za-z0-9_-]{1,80})\/?$/);
+    if (sponsorMatch && request.method === 'DELETE') {
+      if (!await getAdmin(request, env)) return json({ error: 'Admin access required.' }, 401, origin);
+      const rawScope = decodeURIComponent(sponsorMatch[1]);
+      const scope = rawScope === 'national' ? 'national' : slug(rawScope);
+      if (!scope || scope !== rawScope) return json({ error: 'Invalid sponsor scope.' }, 400, origin);
+      const existing = await env.DB.prepare('SELECT scope_key FROM sponsors WHERE scope_key=?1').bind(scope).first();
+      if (!existing) return json({ error: 'Sponsor not found.' }, 404, origin);
+      await env.DB.prepare('DELETE FROM sponsors WHERE scope_key=?1').bind(scope).run();
+      return json({ ok: true, deleted: scope }, 200, origin);
     }
     const statusMatch = path.match(/^\/api\/status\/([A-Za-z0-9_-]{1,90})\/?$/);
     if (statusMatch && request.method === 'GET') {

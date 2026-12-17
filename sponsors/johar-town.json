@@ -1,8 +1,8 @@
 {
   "area": "johar-town",
-  "active": true,
-  "sponsorText": "Al-Noor Optical, Johar Town — Free Eye Test & 15% Off",
-  "sponsorTextUr": "النور آپٹیکل کی جانب سے: جوہر ٹاؤن، مفت آنکھوں کا معائنہ اور 15٪ رعایت",
+  "active": false,
+  "sponsorText": "",
+  "sponsorTextUr": "",
   "expiryDate": "2027-01-16",
-  "paymentRef": "JazzCash Rs 4,000 - Paid"
+  "paymentRef": ""
 }

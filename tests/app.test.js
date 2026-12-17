@@ -12,9 +12,9 @@ const DAY = 24 * 60 * 60 * 1000;
 const dayKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 const addDaysToKey = (value, days) => { const date = new Date(`${value}T12:00:00`); date.setDate(date.getDate() + days); return dayKey(date); };
 
-function adminApp({ directory = { version: 1, shops: [] }, autoShops = [], offline = false, githubMock = false, legacySession = false } = {}) {
+function adminApp({ directory = { version: 1, shops: [] }, autoShops = [], autoSponsors = [], offline = false, githubMock = false, legacySession = false } = {}) {
   const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
-  const copied = [], githubCalls = [], adminApiCalls = [];
+  const copied = [], githubCalls = [], adminApiCalls = []; let sponsorRows = autoSponsors.map(item => ({ ...item }));
   const dom = new JSDOM(adminHtml, { url: 'https://laundry.test/admin.html', runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(window) {
     if (legacySession) window.sessionStorage.setItem('dhobi.admin.unlocked.v1', '1');
     Object.defineProperty(window.navigator, 'clipboard', { value: { writeText: async text => copied.push(text) } });
@@ -34,8 +34,10 @@ function adminApp({ directory = { version: 1, shops: [] }, autoShops = [], offli
         const body = JSON.parse(options?.body || '{}');
         return body.password === 'test-admin-password' ? { ok: true, status: 200, json: async () => ({ sessionToken: 'test.admin-session', expiresAt: Math.floor(Date.now() / 1000) + 3600 }) } : { ok: false, status: 401, json: async () => ({ error: 'Admin credentials are incorrect' }) };
       }
-      if (String(url).endsWith('/api/admin/dashboard')) return { ok: true, status: 200, json: async () => ({ kpis: { totalShops: autoShops.length, activeToday: autoShops.length, todayOrders: 0, totalOrders: 0, todayWhatsappClicks: 0, totalWhatsappClicks: 0 }, shops: autoShops.map(shop => ({ ...shop, phone: shop.phone || '923001234567', plan: shop.plan || 'free', status: shop.status || 'active' })), sponsors: [] }) };
-      if (String(url).endsWith('/api/admin/shop/update') || String(url).endsWith('/api/admin/sponsor/save')) return { ok: true, status: 200, json: async () => ({ ok: true }) };
+      if (String(url).endsWith('/api/admin/dashboard')) return { ok: true, status: 200, json: async () => ({ kpis: { totalShops: autoShops.length, activeToday: autoShops.length, todayOrders: 0, totalOrders: 0, todayWhatsappClicks: 0, totalWhatsappClicks: 0 }, shops: autoShops.map(shop => ({ ...shop, phone: shop.phone || '923001234567', plan: shop.plan || 'free', status: shop.status || 'active' })), sponsors: sponsorRows.map(item => ({ ...item })) }) };
+      if (String(url).endsWith('/api/admin/shop/update')) return { ok: true, status: 200, json: async () => ({ ok: true }) };
+      if (String(url).endsWith('/api/admin/sponsor/save')) { const body = JSON.parse(options.body); sponsorRows = sponsorRows.filter(item => item.scope !== body.scope); sponsorRows.push({ scope: body.scope, active: body.active, sponsorText: body.sponsorText, expiryDate: body.expiryDate, paymentNote: body.paymentNote }); return { ok: true, status: 200, json: async () => ({ ok: true }) }; }
+      if (String(url).includes('/api/admin/sponsor/') && options?.method === 'DELETE') { const scope = decodeURIComponent(String(url).split('/').pop()); sponsorRows = sponsorRows.filter(item => item.scope !== scope); return { ok: true, status: 200, json: async () => ({ ok: true, deleted: scope }) }; }
       if (githubMock && String(url).includes('api.github.com')) {
         githubCalls.push({ url: String(url), options });
         return options?.method === 'PUT' ? { ok: true, status: 201, json: async () => ({}) } : { ok: false, status: 404, json: async () => ({}) };
@@ -291,6 +293,7 @@ test('language toggle switches UI direction, accessibility labels, and persisten
   assert.doesNotMatch(visible.textContent, /اردو|آرڈر/);
   click(document, '#lang-ur'); await new Promise(resolve => setTimeout(resolve, 0));
   assert.equal(document.documentElement.lang, 'ur'); assert.equal(document.documentElement.dir, 'rtl');
+  assert.equal(document.querySelector('#support-footer-copy').textContent, 'مدد یا اشتہار کے لیے رابطہ کریں');
   assert.equal(document.querySelector('#shop-subtitle').textContent, 'جوہر ٹاؤن • دھوبی ڈیسک');
   assert.equal(document.querySelector('#cat-dress').textContent, 'لباس');
   assert.equal(document.querySelector('#qty-plus').getAttribute('aria-label'), 'تعداد بڑھائیں');
@@ -558,10 +561,28 @@ test('admin password login opens one central shop table with protected Pro and s
   const instance = adminApp({ autoShops: [{ id: 'shop-central-1', shopName: 'Fresh Press', area: 'gulberg', phone: '923001234567', plan: 'free', status: 'active', lastActiveAt: '2026-12-17T10:00:00Z' }] }); t.after(() => instance.dom.window.close());
   await loginAdmin(instance); const { document } = instance;
   assert.equal(document.querySelector('#stat-total').textContent, '1'); assert.match(document.querySelector('#central-shops-rows').textContent, /Fresh Press/);
+  assert.equal(document.querySelector('#admin-view-shops').hidden, false); assert.equal(document.querySelector('#admin-view-onboarding').hidden, true);
   assert.equal(document.querySelector('#shops-rows'), null); assert.match(document.querySelector('#central-shops-rows a.owner-wa').href, /wa\.me\/923001234567/);
+  assert.match(document.querySelector('#central-shops-rows').textContent, /••••••••/); assert.match(document.querySelector('#central-shops-rows').textContent, /Securely hashed/);
   click(document, '#central-shops-rows [data-central-action="renew30"]'); await new Promise(resolve => setTimeout(resolve, 0));
   assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/shop/update') && JSON.parse(call.options.body).plan === 'pro'));
   setValue(document, '#shops-search', 'not found'); assert.match(document.querySelector('#central-shops-rows').textContent, /No shops match/);
+});
+
+test('admin sponsor ads open scoped forms, save to D1, edit, toggle, and confirm delete', async t => {
+  const existing = { scope: 'johar-town', active: true, sponsorText: 'Local offer', expiryDate: '2099-12-31', paymentNote: 'Paid by JazzCash' };
+  const instance = adminApp({ autoSponsors: [existing] }); t.after(() => instance.dom.window.close()); await loginAdmin(instance); const { document } = instance;
+  click(document, '[data-view-link="ads"]'); await new Promise(resolve => setTimeout(resolve, 0));
+  assert.match(document.querySelector('#central-sponsor-list').textContent, /Local offer/); assert.match(document.querySelector('#central-sponsor-list').textContent, /Paid by JazzCash/);
+  click(document, '#add-national-ad'); assert.equal(document.querySelector('#sponsor-dialog').open, true); assert.equal(document.querySelector('input[name="scope"][value="national"]').checked, true);
+  setValue(document, '#sponsor-text', 'Nationwide offer'); setValue(document, '#expiry', '2099-12-31'); setValue(document, '#payment-ref', 'Rs 3000 Paid'); click(document, '#save-sponsor'); await new Promise(resolve => setTimeout(resolve, 0));
+  assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/sponsor/save') && JSON.parse(call.options.body).scope === 'national'));
+  click(document, '#add-local-ad'); assert.equal(document.querySelector('input[name="scope"][value="local"]').checked, true); document.querySelector('#area').value = 'gulberg'; setValue(document, '#sponsor-text', 'Gulberg offer'); setValue(document, '#expiry', '2099-12-31'); click(document, '#save-sponsor'); await new Promise(resolve => setTimeout(resolve, 0));
+  click(document, '#central-sponsor-list [data-sponsor-action="edit"][data-scope="johar-town"]'); assert.equal(document.querySelector('#sponsor-dialog').open, true); assert.equal(document.querySelector('#sponsor-text').value, 'Local offer'); assert.equal(document.querySelector('#payment-ref').value, 'Paid by JazzCash'); setValue(document, '#sponsor-text', 'Edited local offer'); click(document, '#save-sponsor'); await new Promise(resolve => setTimeout(resolve, 0)); assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/sponsor/save') && JSON.parse(call.options.body).sponsorText === 'Edited local offer'));
+  instance.window.confirm = () => false; const deletesBeforeCancel = instance.adminApiCalls.filter(call => call.options.method === 'DELETE').length; click(document, '#central-sponsor-list [data-sponsor-action="delete"][data-scope="johar-town"]'); assert.equal(instance.adminApiCalls.filter(call => call.options.method === 'DELETE').length, deletesBeforeCancel);
+  instance.window.confirm = () => true;
+  click(document, '#central-sponsor-list [data-sponsor-action="toggle"][data-scope="johar-town"]'); await new Promise(resolve => setTimeout(resolve, 0)); assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/sponsor/save') && JSON.parse(call.options.body).active === false));
+  click(document, '#central-sponsor-list [data-sponsor-action="delete"][data-scope="johar-town"]'); await new Promise(resolve => setTimeout(resolve, 0)); assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/sponsor/johar-town') && call.options.method === 'DELETE'));
 });
 
 test('admin logout clears the bearer session and locks the dashboard', async t => {
@@ -729,6 +750,7 @@ function makeTestD1() {
       else if(sql.includes('UPDATE public_status')) { const r=publicStatus.get(v[0]);if(r){r.payload_json=v[1];r.updated_at=v[2];} }
       else if(sql.includes('INSERT INTO shop_daily_metrics')) { const key=v[0]+':'+v[1], row=metrics.get(key)||{shop_id:v[0],date_key:v[1],orders_created:0,whatsapp_clicks:0,active_pings:0}; const col=sql.includes('orders_created')?'orders_created':sql.includes('whatsapp_clicks')?'whatsapp_clicks':'active_pings';row[col]++;metrics.set(key,row); }
       else if(sql.includes('INSERT INTO sponsors')) sponsors.set(v[0],{scope_key:v[0],active:v[1],sponsor_text:v[2],expiry_date:v[3],payment_note:v[4],updated_at:v[5]});
+      else if(sql.includes('DELETE FROM sponsors')) sponsors.delete(v[0]);
       else if(sql.includes('INSERT INTO admin_login_attempts')) attempts.set(v[0],{failed_count:v[1],locked_until:v[2],updated_at:v[3]});
       else if(sql.includes('DELETE FROM admin_login_attempts')) attempts.delete(v[0]);
       return { success:true };
@@ -774,6 +796,9 @@ test('Worker SaaS registration, PBKDF2 login, cross-browser sync, analytics, adm
   response=await handleRequest(request('/api/sponsor?area=johar-town'),env);assert.equal((await response.json()).sponsorText,'National ad');
   await handleRequest(request('/api/admin/sponsor/save','POST',{scope:'national',active:false,sponsorText:'',expiryDate:'2099-12-31'},adminToken),env);
   response=await handleRequest(request('/api/sponsor?area=johar-town'),env);assert.equal((await response.json()).sponsorText,'Local ad');
+  response=await handleRequest(request('/api/admin/sponsor/johar-town','DELETE',undefined,adminToken),env);assert.equal(response.status,200);assert.equal((await response.json()).deleted,'johar-town');
+  response=await handleRequest(request('/api/sponsor?area=johar-town'),env);assert.equal((await response.json()).active,false);
+  response=await handleRequest(request('/api/admin/sponsor/johar-town','DELETE'),env);assert.equal(response.status,401);
   const badLogin=()=>handleRequest(request('/api/admin/login','POST',{login:'owner',password:'wrong'},undefined,{'CF-Connecting-IP':'192.0.2.55'}),env);
   for(let i=0;i<5;i++) response=await badLogin();assert.equal(response.status,429);
 });
@@ -791,7 +816,9 @@ test('PWA shell, sponsor schema, static admin tools, and scrolling affordances a
   const shopDirectory = JSON.parse(fs.readFileSync(path.join(root, 'shops.json'), 'utf8'));
   assert.equal(shopDirectory.version, 1); assert.ok(Array.isArray(shopDirectory.shops));
   const admin = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
-  assert.match(admin, /api\/admin\/login/); assert.match(admin, /api\/admin\/dashboard/); assert.match(admin, /api\/admin\/sponsor\/save/); assert.match(admin, /api\.github\.com/); assert.match(admin, /onboarding-link/);
+  assert.match(admin, /api\/admin\/login/); assert.match(admin, /api\/admin\/dashboard/); assert.match(admin, /api\/admin\/sponsor\/save/); assert.match(admin, /api\/admin\/sponsor/); assert.match(admin, /onboarding-link/);
+  assert.match(admin, /\+ Add National Ad/); assert.match(admin, /\+ Add Local Area Ad/); assert.match(admin, /sponsor-dialog/); assert.match(admin, /PAYMENT NOTE/); assert.match(admin, /Export Shops Backup \(JSON\)/); assert.doesNotMatch(admin, /api\.github\.com|github-token|repo-owner|Publish to GitHub/);
+  assert.match(html, /For any help or sponsorship please contact with/); assert.match(html, /href="https:\/\/wa\.me\/923317253853\?text=/); assert.match(html, /\.support-footer a\{color:#16a34a/); assert.match(html, /#dc2626/);
   assert.match(admin, /Registered shops/); assert.match(admin, /central-shops-rows/); assert.match(admin, /data-view-link="shops"/);
   assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /aria-label="Search through token"/);
   assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /aria-label="Search through phone last 4 digits"/);
