@@ -16,7 +16,7 @@ Open `http://127.0.0.1:8000/`. Service workers and installation require HTTPS or
 2. Add one or more items to a token, then save it. Use the separate phone and token searches to find orders.
 3. Mark an order ready to open the active WhatsApp message in `wa.me`; review it and send it manually. No message is sent automatically.
 4. Edit orders, move them between Pending and Done, or restore deletions from the 30-day trash.
-5. Edit rates, shop profile, and message templates in Settings. New installs start with one message template; more can be added. Urdu mode translates the built-in item names, order details, and message copy while numbers stay in English numerals.
+5. In Settings, shop name and login-synced city/area are read-only until **Edit**; **Save** updates the profile together. Signup validation appears under the field that needs correction. Edit rates and message templates there too. New installs start with one message template; more can be added. Urdu mode translates the built-in item names, order details, and message copy while numbers stay in English numerals.
 6. Customer QR posters open `track.html?shopId=...`. Public tracking shows the token, item names and quantities, total, and only the phone's last four digits.
 
 ## Owner administration

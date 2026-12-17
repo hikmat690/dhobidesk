@@ -336,7 +336,8 @@ test('Urdu mode localizes item names, order amounts, settings guidance, and What
   assert.doesNotMatch(window.LaundryApp.makeMessage({ token: 1, total: 450, items: [{ name: 'Coat', qty: 1, price: 450 }] }), /Items:|Token:|Total:|Coat|Rs/);
   click(document, '#rate-open');
   assert.equal(document.querySelector('#shop-name-label').textContent, 'دکان کا نام');
-  assert.equal(document.querySelector('#saveShopName').textContent, 'محفوظ کریں');
+  assert.equal(document.querySelector('#editShopProfile').textContent, 'ترمیم');
+  assert.equal(document.querySelector('#saveShopProfile').textContent, 'محفوظ کریں');
   click(document, '#settings-messages');
   assert.match(document.querySelector('#wa-note').textContent, /پیغام واٹس ایپ/);
   assert.deepEqual([...document.querySelectorAll('#variable-chips button')].map(button => button.textContent), ['{اشیا}', '{ٹوکن}', '{رقم}', '{دکان}']);
@@ -402,17 +403,19 @@ test('Pro status cannot be granted through a URL flag or static directory entry'
   assert.match(window.LaundryApp.makeMessage(order, '', 'ur', true), /آپ کا آرڈر تیار ہے/);
 });
 
-test('Shop Name settings save to localStorage, persist on reload, and fill WhatsApp {shop}', t => {
-  const instance = app(); t.after(() => instance.dom.window.close());
+test('Shop Name settings save to localStorage, persist on reload, and fill WhatsApp {shop}', async t => {
+  const instance = app({ query: '?city=lahore&area=johar-town' }); t.after(() => instance.dom.window.close());
+  await new Promise(resolve => setTimeout(resolve, 0));
   const { document, window } = instance;
   click(document, '#rate-open');
   assert.equal(document.querySelector('#shop-name-label').textContent, 'Shop Name');
-  setValue(document, '#shopNameInput', 'Fresh Press Laundry'); click(document, '#saveShopName');
+  assert.equal(document.querySelector('#shopNameInput').value, 'Al-Madina Dry Cleaners');
+  click(document, '#editShopProfile'); setValue(document, '#shopNameInput', 'Fresh Press Laundry'); click(document, '#saveShopProfile');
   assert.equal(document.querySelector('#shop-title').textContent, 'Fresh Press Laundry');
   assert.match(document.title, /Fresh Press Laundry/);
   assert.equal(window.localStorage.getItem('dhobi.shop.v1'), '"Fresh Press Laundry"');
 
-  const reload = app({ shopName: JSON.parse(window.localStorage.getItem('dhobi.shop.v1')) }); t.after(() => reload.dom.window.close());
+  const reload = app({ query: '?city=lahore&area=johar-town', shopName: JSON.parse(window.localStorage.getItem('dhobi.shop.v1')) }); t.after(() => reload.dom.window.close());
   assert.equal(reload.document.querySelector('#shop-title').textContent, 'Fresh Press Laundry');
   click(reload.document, '#rate-open'); reload.document.querySelector('#rates-dialog').close();
   setValue(reload.document, '#phone', '03001234567'); click(reload.document, '#add-order');
@@ -441,7 +444,7 @@ test('Location / Area is normalized, persisted, overrides stored value from URL,
   click(document, '#rate-open');
   assert.equal(document.querySelector('#shop-area-label').textContent, 'Location / Area');
   assert.equal(document.querySelector('#shop-area-select').value, 'johar-town');
-  setValue(document, '#shop-city-select', 'islamabad', 'change'); setValue(document, '#shop-area-select', 'f-10-islamabad', 'change'); click(document, '#saveShopArea');
+  click(document, '#editShopProfile'); setValue(document, '#shop-city-select', 'islamabad', 'change'); setValue(document, '#shop-area-select', 'f-10-islamabad', 'change'); click(document, '#saveShopProfile');
   assert.equal(document.querySelector('#shop-subtitle').textContent, 'F-10 Islamabad • Dhobi Desk');
   assert.equal(window.localStorage.getItem('dhobi_shop_area'), '"f-10-islamabad"');
   await new Promise(resolve => setTimeout(resolve, 0));
@@ -452,8 +455,8 @@ test('Location / Area is normalized, persisted, overrides stored value from URL,
 
 test('custom shop area is saved without an area slug and sponsor lookup stays scoped to its city', async t => {
   const instance = app({ query: '?city=lahore' }); t.after(() => instance.dom.window.close()); await new Promise(resolve => setTimeout(resolve, 0));
-  click(instance.document, '#rate-open'); setValue(instance.document, '#shop-area-select', '__custom__', 'change');
-  setValue(instance.document, '#shop-custom-area', 'Model Town Extension'); click(instance.document, '#saveShopArea'); await new Promise(resolve => setTimeout(resolve, 0));
+  click(instance.document, '#rate-open'); click(instance.document, '#editShopProfile'); setValue(instance.document, '#shop-area-select', '__custom__', 'change');
+  setValue(instance.document, '#shop-custom-area', 'Model Town Extension'); click(instance.document, '#saveShopProfile'); await new Promise(resolve => setTimeout(resolve, 0));
   assert.equal(instance.document.querySelector('#shop-subtitle').textContent, 'Model Town Extension • Dhobi Desk');
   assert.equal(JSON.parse(instance.window.localStorage.getItem('dhobi.shop_area_slug.v1')), '');
   assert.equal(JSON.parse(instance.window.localStorage.getItem('dhobi.shop_custom_area.v1')), 'Model Town Extension');
@@ -552,13 +555,30 @@ test('shop account registration creates a session and keeps the password out of 
   assert.doesNotMatch(window.localStorage.getItem('dhobi.auth.session.v1'), /a-strong-password/);
 });
 
+test('signup validation marks the invalid phone field inline in red without submitting', async t => {
+  const instance = app({ query: '?city=lahore&area=johar-town' }); t.after(() => instance.dom.window.close()); await new Promise(resolve => setTimeout(resolve, 0));
+  const { document, window, trackingCalls } = instance; click(document, '#account-register-tab');
+  setValue(document, '#account-register-name', 'Fresh Press'); setValue(document, '#register-city', 'lahore', 'change'); setValue(document, '#register-area', 'johar-town', 'change');
+  setValue(document, '#account-register-phone', '0333333333333'); setValue(document, '#account-register-password', 'secure-pass');
+  document.querySelector('#account-register-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  const input = document.querySelector('#account-register-phone'), error = document.querySelector('#register-phone-error');
+  assert.equal(error.hidden, false); assert.match(error.textContent, /0300 7258736/); assert.equal(input.getAttribute('aria-invalid'), 'true');
+  assert.ok(input.closest('.account-field').classList.contains('has-error')); assert.equal(document.querySelector('#account-error').textContent, '');
+  assert.equal(trackingCalls.some(call => call.url.endsWith('/api/auth/register')), false);
+});
+
 test('saved shop sessions restore server state and send debounced cross-browser sync', async t => {
-  const result = { sessionToken: 'renewed.session', shop: { id: 'shop-synced', shopId: 'shop-synced', phone: '923001234567', shopName: 'Cloud Cleaners', area: 'dha-lahore', plan: 'pro', status: 'active', subscriptionExpiry: '2099-12-31' }, state: { orders: [], rates: { dress: [], piece: [] }, templates: [{ text: 'Hello {shop}', textUr: 'سلام {دکان}', active: true }], language: 'ur' } };
+  const result = { sessionToken: 'renewed.session', shop: { id: 'shop-synced', shopId: 'shop-synced', phone: '923001234567', shopName: 'Cloud Cleaners', area: 'Gulberg', citySlug: 'lahore', areaSlug: 'gulberg', customArea: '', plan: 'pro', status: 'active', subscriptionExpiry: '2099-12-31' }, state: { orders: [], rates: { dress: [], piece: [] }, templates: [{ text: 'Hello {shop}', textUr: 'سلام {دکان}', active: true }], language: 'ur' } };
   const instance = app({ authToken: 'old.session', accountResponses: { '/api/auth/me': { body: result } } }); t.after(() => instance.dom.window.close());
   await new Promise(resolve => setTimeout(resolve, 0));
   assert.equal(instance.document.querySelector('#account-gate').hidden, true); assert.equal(instance.document.querySelector('#shop-title').textContent, 'Cloud Cleaners');
   assert.equal(instance.document.documentElement.lang, 'ur'); assert.equal(JSON.parse(instance.window.localStorage.getItem('dhobi.auth.session.v1')), 'renewed.session');
-  setValue(instance.document, '#shopNameInput', 'Cloud Cleaners East'); click(instance.document, '#saveShopName'); assert.equal(instance.document.querySelector('#shop-title').textContent, 'Cloud Cleaners East'); await new Promise(resolve => setTimeout(resolve, 720));
+  assert.equal(instance.document.querySelector('#shopNameInput').value, 'Cloud Cleaners');
+  assert.equal(instance.document.querySelector('#shop-city-select').value, 'lahore');
+  assert.equal(instance.document.querySelector('#shop-area-select').value, 'gulberg');
+  assert.equal(instance.document.querySelector('#shopNameInput').readOnly, true);
+  click(instance.document, '#rate-open'); click(instance.document, '#editShopProfile');
+  setValue(instance.document, '#shopNameInput', 'Cloud Cleaners East'); click(instance.document, '#saveShopProfile'); assert.equal(instance.document.querySelector('#shop-title').textContent, 'Cloud Cleaners East'); await new Promise(resolve => setTimeout(resolve, 720));
   const sync = instance.trackingCalls.filter(item => item.url.endsWith('/api/sync/state')).at(-1);
   assert.ok(sync); assert.equal(JSON.parse(sync.options.body).shopName, 'Cloud Cleaners East');
 });
@@ -905,7 +925,7 @@ test('PWA shell, sponsor schema, static admin tools, and scrolling affordances a
   const admin = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   assert.match(admin, /api\/admin\/login/); assert.match(admin, /api\/admin\/dashboard/); assert.match(admin, /api\/admin\/sponsor\/save/); assert.match(admin, /api\/admin\/sponsor/); assert.match(admin, /onboarding-link/);
   assert.match(admin, /\+ Add National Ad/); assert.match(admin, /\+ Add Local Area Ad/); assert.match(admin, /sponsor-dialog/); assert.match(admin, /PAYMENT NOTE/); assert.match(admin, /Export Shops Backup \(JSON\)/); assert.doesNotMatch(admin, /api\.github\.com|github-token|repo-owner|Publish to GitHub/);
-  assert.match(html, /If you need any help or sponsorship then contact with/); assert.match(html, /href="https:\/\/wa\.me\/923317253853\?text=/); assert.match(html, /\.support-contact a\{color:#16a34a/); assert.match(html, /#dc2626/); assert.match(sw, /dhobi-desk-v26/);
+  assert.match(html, /If you need any help or sponsorship then contact with/); assert.match(html, /href="https:\/\/wa\.me\/923317253853\?text=/); assert.match(html, /\.support-contact a\{color:#16a34a/); assert.match(html, /#dc2626/); assert.match(sw, /dhobi-desk-v27-profile-edit-validation/);
   assert.match(admin, /Registered shops/); assert.match(admin, /central-shops-rows/); assert.match(admin, /data-view-link="shops"/);
   assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /aria-label="Search through token"/);
   assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /aria-label="Search through phone last 4 digits"/);
