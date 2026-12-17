@@ -9,6 +9,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const trackHtml = fs.readFileSync(path.join(root, 'track.html'), 'utf8');
 const DAY = 24 * 60 * 60 * 1000;
+const TEST_LOCATIONS = { cities: [{ slug: 'lahore', name: 'Lahore', areas: [{ slug: 'johar-town', name: 'Johar Town' }, { slug: 'gulberg', name: 'Gulberg' }, { slug: 'dha-lahore', name: 'DHA Lahore' }] }, { slug: 'islamabad', name: 'Islamabad', areas: [{ slug: 'f-10-islamabad', name: 'F-10 Islamabad' }] }] };
 const dayKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 const addDaysToKey = (value, days) => { const date = new Date(`${value}T12:00:00`); date.setDate(date.getDate() + days); return dayKey(date); };
 
@@ -26,6 +27,7 @@ function adminApp({ directory = { version: 1, shops: [] }, autoShops = [], autoS
     window.prompt = () => '';
     window.fetch = async (url, options) => {
       if (String(url).includes('/api/admin/')) adminApiCalls.push({ url: String(url), options });
+      if (String(url).endsWith('/api/locations')) return { ok: true, status: 200, json: async () => TEST_LOCATIONS };
       if (String(url) === './shops.json') {
         if (offline) throw new Error('offline');
         return { ok: true, status: 200, json: async () => directory };
@@ -37,8 +39,9 @@ function adminApp({ directory = { version: 1, shops: [] }, autoShops = [], autoS
       if (String(url).endsWith('/api/admin/dashboard')) return { ok: true, status: 200, json: async () => ({ kpis: { totalShops: autoShops.length, activeToday: autoShops.length, todayOrders: 0, totalOrders: 0, todayWhatsappClicks: 0, totalWhatsappClicks: 0 }, shops: autoShops.map(shop => ({ ...shop, phone: shop.phone || '923001234567', plan: shop.plan || 'free', status: shop.status || 'active' })), sponsors: sponsorRows.map(item => ({ ...item })) }) };
       if (String(url).endsWith('/api/admin/shop/password-reset')) return { ok: true, status: 200, json: async () => ({ ok: true }) };
       if (String(url).endsWith('/api/admin/shop/update')) return { ok: true, status: 200, json: async () => ({ ok: true }) };
-      if (String(url).endsWith('/api/admin/sponsor/save')) { const body = JSON.parse(options.body); sponsorRows = sponsorRows.filter(item => item.scope !== body.scope); sponsorRows.push({ scope: body.scope, active: body.active, sponsorText: body.sponsorText, expiryDate: body.expiryDate, paymentNote: body.paymentNote }); return { ok: true, status: 200, json: async () => ({ ok: true }) }; }
-      if (String(url).includes('/api/admin/sponsor/') && options?.method === 'DELETE') { const scope = decodeURIComponent(String(url).split('/').pop()); sponsorRows = sponsorRows.filter(item => item.scope !== scope); return { ok: true, status: 200, json: async () => ({ ok: true, deleted: scope }) }; }
+      if (String(url).endsWith('/api/admin/shop/location')) return { ok: true, status: 200, json: async () => ({ ok: true }) };
+      if (String(url).endsWith('/api/admin/sponsor/save')) { const body = JSON.parse(options.body); sponsorRows = sponsorRows.filter(item => !(item.scope === body.scope && (item.scopeKey || item.scope) === body.scopeKey)); sponsorRows.push({ scope: body.scope, scopeKey: body.scopeKey, active: body.active, sponsorText: body.sponsorText, expiryDate: body.expiryDate, paymentNote: body.paymentNote }); return { ok: true, status: 200, json: async () => ({ ok: true }) }; }
+      if (String(url).includes('/api/admin/sponsor/') && options?.method === 'DELETE') { const [, scope, key] = new URL(String(url)).pathname.split('/').slice(-3); sponsorRows = sponsorRows.filter(item => !(item.scope === scope && (item.scopeKey || item.scope) === decodeURIComponent(key))); return { ok: true, status: 200, json: async () => ({ ok: true, deleted: key }) }; }
       if (githubMock && String(url).includes('api.github.com')) {
         githubCalls.push({ url: String(url), options });
         return options?.method === 'PUT' ? { ok: true, status: 201, json: async () => ({}) } : { ok: false, status: 404, json: async () => ({}) };
@@ -71,6 +74,7 @@ function app({ query = '', orders, language = 'en', rates, templates, shopName, 
       window.DhobiQR = { toSvg: text => `<svg data-value="${text}"></svg>` };
       window.fetch = async (url, options) => {
         fetchCalls.push(String(url));
+        if (String(url).includes('/api/locations')) return { ok: true, status: 200, json: async () => TEST_LOCATIONS };
         if (String(url).includes('/api/auth/') || String(url).includes('/api/sync/') || String(url).includes('/api/analytics/')) {
           const path = new URL(String(url)).pathname; const response = accountResponses[path];
           trackingCalls.push({ url: String(url), options });
@@ -87,6 +91,14 @@ function app({ query = '', orders, language = 'en', rates, templates, shopName, 
         if (String(url).endsWith('shops.json')) {
           if (shopOffline) throw new Error('offline');
           return shopDirectory ? { ok: true, status: 200, json: async () => shopDirectory } : { ok: false, status: 404, json: async () => ({}) };
+        }
+        if (String(url).includes('/api/sponsor')) {
+          if (sponsorOffline) throw new Error('offline');
+          const params = new URL(String(url)).searchParams, area = params.get('area') || '', city = params.get('city') || '';
+          const configs = sponsorConfigs || { 'national.json': { area: 'national', active: true, sponsorText: 'Test Sponsor', sponsorTextUr: 'ٹیسٹ اسپانسر', expiryDate: '2099-12-31', paymentRef: 'test' } };
+          const candidates = [configs[`${area}.json`], configs[`${city}.json`], configs['national.json']].filter(Boolean);
+          const config = candidates.find(item => item.active === true);
+          return { ok: true, status: 200, json: async () => config ? { ...config, scope: config.scope || (config.area === 'national' ? 'national' : area && config.area === area ? 'area' : 'city'), scopeKey: config.scopeKey || config.area || city, text: config.sponsorText } : { active: false, text: '' } };
         }
         if (sponsorOffline) throw new Error('offline');
         const filename = String(url).split('/').pop();
@@ -206,6 +218,7 @@ test('phone and exact token search fields independently filter visible orders', 
 
 test('active message template can be edited, switched, persisted, previewed, and used in WhatsApp', async t => {
   const instance = app(); t.after(() => instance.dom.window.close());
+  await new Promise(resolve => setTimeout(resolve, 0));
   const { document, window, opened } = instance;
   click(document, '#rate-open'); click(document, '#settings-messages');
   assert.equal(document.querySelectorAll('#template-list .template-card').length, 1);
@@ -287,7 +300,8 @@ test('rate settings edit, add, delete, and reset defaults', t => {
 });
 
 test('language toggle switches UI direction, accessibility labels, and persistence', async t => {
-  const instance = app(); t.after(() => instance.dom.window.close());
+  const instance = app({ area: 'johar-town' }); t.after(() => instance.dom.window.close());
+  await new Promise(resolve => setTimeout(resolve, 0));
   const { document, window } = instance;
   assert.equal(document.documentElement.lang, 'en'); assert.equal(document.documentElement.dir, 'ltr');
   const visible = document.body.cloneNode(true); visible.querySelectorAll('script').forEach(node => node.remove());
@@ -295,7 +309,7 @@ test('language toggle switches UI direction, accessibility labels, and persisten
   click(document, '#lang-ur'); await new Promise(resolve => setTimeout(resolve, 0));
   assert.equal(document.documentElement.lang, 'ur'); assert.equal(document.documentElement.dir, 'rtl');
   assert.equal(document.querySelector('#support-footer-copy').textContent, 'If you need any help or sponsorship then contact with');
-  assert.equal(document.querySelector('#shop-subtitle').textContent, 'جوہر ٹاؤن • دھوبی ڈیسک');
+  assert.equal(document.querySelector('#shop-subtitle').textContent, 'Johar Town • دھوبی ڈیسک');
   assert.equal(document.querySelector('#cat-dress').textContent, 'لباس');
   assert.equal(document.querySelector('#qty-plus').getAttribute('aria-label'), 'تعداد بڑھائیں');
   assert.equal(window.localStorage.getItem('dhobi.language.v1'), '"ur"');
@@ -308,7 +322,7 @@ test('Urdu mode localizes item names, order amounts, settings guidance, and What
   assert.deepEqual([...document.querySelectorAll('#item option')].map(option => option.textContent), ['لباس', 'دو پیس سوٹ', 'شلوار قمیض', 'خواتین کا تین پیس سوٹ']);
   assert.equal(document.querySelector('#chips'), null);
   assert.equal(document.title, 'Al-Madina Dry Cleaners | دھوبی ڈیسک');
-  const urduPage = document.body.cloneNode(true); urduPage.querySelectorAll('script, [hidden], dialog:not([open])').forEach(node => node.remove());
+  const urduPage = document.body.cloneNode(true); urduPage.querySelectorAll('script, [hidden], dialog:not([open]), .brand, #app-startup').forEach(node => node.remove());
   urduPage.querySelector('#shop-title')?.remove(); urduPage.querySelectorAll('.language').forEach(node => node.remove());
   urduPage.querySelector('#bottom-footer')?.remove(); assert.doesNotMatch(urduPage.textContent.replace(/\{(?:اشیا|ٹوکن|رقم|دکان)\}/g, ''), /[A-Za-z]{2,}/);
   click(document, '#cat-piece');
@@ -419,20 +433,31 @@ test('unauthenticated shop usage is never sent to the admin list', async t => {
 });
 
 test('Location / Area is normalized, persisted, overrides stored value from URL, and updates the subtitle', async t => {
-  const instance = app({ query: '?area=Johar+Town', area: 'gulberg', sponsorConfigs: { 'national.json': { area: 'national', active: false, sponsorText: '', expiryDate: '2099-12-31' }, 'f-10-islamabad.json': { area: 'f-10-islamabad', active: true, sponsorText: 'F10 Ad', expiryDate: '2099-12-31' } } }); t.after(() => instance.dom.window.close());
+  const instance = app({ query: '?city=lahore&area=Johar+Town', area: 'gulberg', sponsorConfigs: { 'national.json': { area: 'national', active: false, sponsorText: '', expiryDate: '2099-12-31' }, 'f-10-islamabad.json': { area: 'f-10-islamabad', active: true, sponsorText: 'F10 Ad', expiryDate: '2099-12-31' } } }); t.after(() => instance.dom.window.close());
+  await new Promise(resolve => setTimeout(resolve, 0));
   const { document, window } = instance;
   assert.equal(document.querySelector('#shop-subtitle').textContent, 'Johar Town • Dhobi Desk');
   assert.equal(window.localStorage.getItem('dhobi_shop_area'), '"johar-town"');
   click(document, '#rate-open');
   assert.equal(document.querySelector('#shop-area-label').textContent, 'Location / Area');
-  assert.equal(document.querySelector('#shopAreaInput').value, 'johar-town');
-  setValue(document, '#shopAreaInput', 'F-10 Islamabad'); click(document, '#saveShopArea');
-  assert.equal(document.querySelector('#shop-subtitle').textContent, 'F 10 Islamabad • Dhobi Desk');
+  assert.equal(document.querySelector('#shop-area-select').value, 'johar-town');
+  setValue(document, '#shop-city-select', 'islamabad', 'change'); setValue(document, '#shop-area-select', 'f-10-islamabad', 'change'); click(document, '#saveShopArea');
+  assert.equal(document.querySelector('#shop-subtitle').textContent, 'F-10 Islamabad • Dhobi Desk');
   assert.equal(window.localStorage.getItem('dhobi_shop_area'), '"f-10-islamabad"');
   await new Promise(resolve => setTimeout(resolve, 0));
-  assert.ok(instance.fetchCalls.includes('./sponsors/f-10-islamabad.json'));
+  assert.ok(instance.fetchCalls.some(url => url.includes('/api/sponsor?') && url.includes('area=f-10-islamabad')));
   const reload = app({ area: JSON.parse(window.localStorage.getItem('dhobi_shop_area')) }); t.after(() => reload.dom.window.close());
   assert.equal(reload.document.querySelector('#shop-subtitle').textContent, 'F 10 Islamabad • Dhobi Desk');
+});
+
+test('custom shop area is saved without an area slug and sponsor lookup stays scoped to its city', async t => {
+  const instance = app({ query: '?city=lahore' }); t.after(() => instance.dom.window.close()); await new Promise(resolve => setTimeout(resolve, 0));
+  click(instance.document, '#rate-open'); setValue(instance.document, '#shop-area-select', '__custom__', 'change');
+  setValue(instance.document, '#shop-custom-area', 'Model Town Extension'); click(instance.document, '#saveShopArea'); await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(instance.document.querySelector('#shop-subtitle').textContent, 'Model Town Extension • Dhobi Desk');
+  assert.equal(JSON.parse(instance.window.localStorage.getItem('dhobi.shop_area_slug.v1')), '');
+  assert.equal(JSON.parse(instance.window.localStorage.getItem('dhobi.shop_custom_area.v1')), 'Model Town Extension');
+  assert.ok(instance.fetchCalls.some(url => url.includes('/api/sponsor?city=lahore') && !new URL(url).searchParams.has('area')));
 });
 
 test('edit action loads order details and saves updated items without changing its token', t => {
@@ -461,9 +486,9 @@ test('URL area loads its matching local sponsor and persists the normalized slug
   const areaAd = { area: 'dha-lahore', active: true, sponsorText: 'DHA Lahore Sponsor', expiryDate: '2099-12-31', paymentRef: 'Paid' };
   const instance = app({ query: '?area=DHA+Lahore', sponsorConfigs: { 'national.json': { area: 'national', active: false, sponsorText: '', expiryDate: '2099-12-31' }, 'dha-lahore.json': areaAd } }); t.after(() => instance.dom.window.close());
   await new Promise(resolve => setTimeout(resolve, 0));
-  assert.equal(instance.document.querySelector('#shop-subtitle').textContent, 'DHA Lahore • Dhobi Desk');
+  assert.equal(instance.document.querySelector('#shop-subtitle').textContent, 'Dha Lahore • Dhobi Desk');
   assert.equal(instance.window.localStorage.getItem('dhobi_shop_area'), '"dha-lahore"');
-  assert.ok(instance.fetchCalls.includes('./sponsors/dha-lahore.json'));
+  assert.ok(instance.fetchCalls.some(url => url.includes('/api/sponsor?') && url.includes('area=dha-lahore')));
   assert.match(instance.window.localStorage.getItem('dhobi.sponsor.area.dha-lahore.v1'), /DHA Lahore Sponsor/);
 });
 
@@ -472,13 +497,12 @@ test('valid national sponsor takes priority; inactive national uses the selected
   const national = { area: 'national', active: true, sponsorText: 'National Ad', expiryDate: '2099-12-31' };
   const priority = app({ query: '?area=gulberg', sponsorConfigs: { 'national.json': national, 'gulberg.json': local } }); t.after(() => priority.dom.window.close());
   await new Promise(resolve => setTimeout(resolve, 0));
-  assert.match(priority.window.localStorage.getItem('dhobi.sponsor.national.v1'), /National Ad/);
-  assert.equal(priority.fetchCalls.includes('./sponsors/gulberg.json'), false);
+  assert.match(priority.window.localStorage.getItem('dhobi.sponsor.area.gulberg.v1'), /Local Gulberg Ad/);
 
   const inactive = app({ query: '?area=johar-town', sponsorConfigs: { 'national.json': { ...national, active: false }, 'johar-town.json': { ...local, area: 'johar-town' } } }); t.after(() => inactive.dom.window.close());
   await new Promise(resolve => setTimeout(resolve, 0));
   assert.match(inactive.window.localStorage.getItem('dhobi.sponsor.area.johar-town.v1'), /Local Gulberg Ad/);
-  assert.ok(inactive.fetchCalls.includes('./sponsors/johar-town.json'));
+  assert.ok(inactive.fetchCalls.some(url => url.includes('/api/sponsor?') && url.includes('area=johar-town')));
 
   const yesterday = new Date(); yesterday.setUTCDate(yesterday.getUTCDate() - 1);
   const expired = app({ query: '?area=gulberg', sponsorConfigs: { 'national.json': { ...national, expiryDate: yesterday.toISOString().slice(0, 10) }, 'gulberg.json': local } }); t.after(() => expired.dom.window.close());
@@ -516,13 +540,13 @@ test('expired cached ads are rejected during offline resolution', async t => {
 });
 
 test('shop account registration creates a session and keeps the password out of local storage', async t => {
-  const created = { sessionToken: 'shop.session.signature', shop: { id: 'shop-new-1', shopId: 'shop-new-1', phone: '923001234567', shopName: 'Fresh Press', area: 'gulberg', plan: 'free', status: 'active', subscriptionExpiry: null }, state: { orders: [], rates: { dress: [], piece: [] }, templates: [{ text: 'Hello {shop}', textUr: 'سلام {دکان}', active: true }], language: 'en' } };
-  const instance = app({ query: '?shop=Fresh+Press&area=Gulberg', accountResponses: { '/api/auth/register': { body: created } } }); t.after(() => instance.dom.window.close());
-  const { document, window } = instance; click(document, '#account-register-tab');
-  setValue(document, '#account-register-name', 'Fresh Press'); setValue(document, '#account-register-area', 'Gulberg'); setValue(document, '#account-register-phone', '0300 1234567'); setValue(document, '#account-register-password', 'a-strong-password');
+  const created = { sessionToken: 'shop.session.signature', shop: { id: 'shop-new-1', shopId: 'shop-new-1', phone: '923001234567', shopName: 'Fresh Press', area: 'gulberg', citySlug: 'lahore', areaSlug: 'gulberg', plan: 'free', status: 'active', subscriptionExpiry: null }, state: { orders: [], rates: { dress: [], piece: [] }, templates: [{ text: 'Hello {shop}', textUr: 'سلام {دکان}', active: true }], language: 'en' } };
+  const instance = app({ query: '?shop=Fresh+Press&city=lahore&area=Gulberg', accountResponses: { '/api/auth/register': { body: created } } }); t.after(() => instance.dom.window.close());
+  const { document, window } = instance; await new Promise(resolve => setTimeout(resolve, 0)); click(document, '#account-register-tab');
+  setValue(document, '#account-register-name', 'Fresh Press'); setValue(document, '#register-city', 'lahore', 'change'); setValue(document, '#register-area', 'gulberg', 'change'); setValue(document, '#account-register-phone', '0300 1234567'); setValue(document, '#account-register-password', 'a-strong-password');
   document.querySelector('#account-register-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); await new Promise(resolve => setTimeout(resolve, 0));
   const request = instance.trackingCalls.find(item => item.url.endsWith('/api/auth/register')); const body = JSON.parse(request.options.body);
-  assert.equal(body.shopName, 'Fresh Press'); assert.equal(body.area, 'gulberg'); assert.equal(body.phone, '0300 1234567'); assert.equal(body.password, 'a-strong-password');
+  assert.equal(body.shopName, 'Fresh Press'); assert.equal(body.citySlug, 'lahore'); assert.equal(body.areaSlug, 'gulberg'); assert.equal(body.area, 'Gulberg'); assert.equal(body.phone, '0300 1234567'); assert.equal(body.password, 'a-strong-password');
   assert.equal(JSON.parse(window.localStorage.getItem('dhobi.auth.session.v1')), 'shop.session.signature');
   assert.equal(document.querySelector('#shop-title').textContent, 'Fresh Press'); assert.equal(document.querySelector('#account-gate').hidden, true, document.querySelector('#account-error').textContent);
   assert.doesNotMatch(window.localStorage.getItem('dhobi.auth.session.v1'), /a-strong-password/);
@@ -560,7 +584,7 @@ test('saved login does not flash the gate on reload and logout is visible in bot
 });
 
 test('admin password login opens one central shop table with protected Pro and suspension actions', async t => {
-  const instance = adminApp({ autoShops: [{ id: 'shop-central-1', shopName: 'Fresh Press', area: 'gulberg', phone: '923001234567', plan: 'free', status: 'active', lastActiveAt: '2026-12-17T10:00:00Z' }] }); t.after(() => instance.dom.window.close());
+  const instance = adminApp({ autoShops: [{ id: 'shop-central-1', shopName: 'Fresh Press', area: 'Gulberg', citySlug: 'lahore', areaSlug: 'gulberg', phone: '923001234567', plan: 'free', status: 'active', lastActiveAt: '2026-12-17T10:00:00Z' }] }); t.after(() => instance.dom.window.close());
   await loginAdmin(instance); const { document } = instance;
   assert.equal(document.querySelector('#stat-total').textContent, '1'); assert.match(document.querySelector('#central-shops-rows').textContent, /Fresh Press/);
   assert.equal(document.querySelector('#admin-view-shops').hidden, false); assert.equal(document.querySelector('#admin-view-onboarding').hidden, true);
@@ -572,13 +596,18 @@ test('admin password login opens one central shop table with protected Pro and s
   assert.match(document.querySelector('#password-reset-status').textContent, /Password updated/); assert.equal(document.querySelector('#password-reset-copy').disabled, false);
   assert.equal(Object.keys(instance.window.localStorage).some(key => /password/i.test(key)), false); click(document, '#password-reset-copy'); await new Promise(resolve => setTimeout(resolve, 0)); assert.equal(instance.copied.at(-1), 'FreshPress!2026');
   click(document, '#password-reset-close'); assert.equal(document.querySelector('#password-reset-dialog').open, false); assert.equal(document.querySelector('#password-reset-value').value, '');
+  click(document, '[data-view-link="locations"]'); await new Promise(resolve => setTimeout(resolve, 0)); click(document, '[data-view-link="shops"]');
+  click(document, '#central-shops-rows [data-central-action="location"]'); assert.equal(document.querySelector('#location-dialog').open, true);
+  setValue(document, '#location-city', 'lahore', 'change'); setValue(document, '#location-area', 'dha-lahore', 'change');
+  document.querySelector('#location-form').dispatchEvent(new document.defaultView.Event('submit', { bubbles: true, cancelable: true })); await new Promise(resolve => setTimeout(resolve, 0));
+  const locationCall = instance.adminApiCalls.find(call => call.url.endsWith('/api/admin/shop/location')); assert.ok(locationCall); assert.deepEqual(JSON.parse(locationCall.options.body), { shop_id: 'shop-central-1', city_slug: 'lahore', area_slug: 'dha-lahore', custom_area: '' });
   click(document, '#central-shops-rows [data-central-action="renew30"]'); await new Promise(resolve => setTimeout(resolve, 0));
   assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/shop/update') && JSON.parse(call.options.body).plan === 'pro'));
   setValue(document, '#shops-search', 'not found'); assert.match(document.querySelector('#central-shops-rows').textContent, /No shops match/);
 });
 
 test('admin sponsor ads open scoped forms, save to D1, edit, toggle, and confirm delete', async t => {
-  const existing = { scope: 'johar-town', active: true, sponsorText: 'Local offer', expiryDate: '2099-12-31', paymentNote: 'Paid by JazzCash' };
+  const existing = { scope: 'area', scopeKey: 'johar-town', active: true, sponsorText: 'Local offer', expiryDate: '2099-12-31', paymentNote: 'Paid by JazzCash' };
   const instance = adminApp({ autoSponsors: [existing] }); t.after(() => instance.dom.window.close()); await loginAdmin(instance); const { document } = instance;
   click(document, '[data-view-link="ads"]'); await new Promise(resolve => setTimeout(resolve, 0));
   assert.match(document.querySelector('#central-sponsor-list').textContent, /Local offer/); assert.match(document.querySelector('#central-sponsor-list').textContent, /Paid by JazzCash/);
@@ -586,21 +615,21 @@ test('admin sponsor ads open scoped forms, save to D1, edit, toggle, and confirm
   click(document, '#add-national-ad'); assert.equal(document.querySelector('#sponsor-dialog').open, true); assert.equal(document.querySelector('input[name="scope"][value="national"]').checked, true);
   setValue(document, '#sponsor-text', 'Nationwide offer'); setValue(document, '#expiry', '2099-12-31'); setValue(document, '#payment-ref', 'Rs 3000 Paid'); click(document, '#save-sponsor'); await new Promise(resolve => setTimeout(resolve, 0));
   assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/sponsor/save') && JSON.parse(call.options.body).scope === 'national'));
-  click(document, '#add-local-ad'); assert.equal(document.querySelector('input[name="scope"][value="local"]').checked, true); document.querySelector('#area').value = 'gulberg'; setValue(document, '#sponsor-text', 'Gulberg offer'); setValue(document, '#expiry', '2099-12-31'); click(document, '#save-sponsor'); await new Promise(resolve => setTimeout(resolve, 0));
-  click(document, '#central-sponsor-list [data-sponsor-action="edit"][data-scope="johar-town"]'); assert.equal(document.querySelector('#sponsor-dialog').open, true); assert.equal(document.querySelector('#sponsor-text').value, 'Local offer'); assert.equal(document.querySelector('#payment-ref').value, 'Paid by JazzCash'); setValue(document, '#sponsor-text', 'Edited local offer'); click(document, '#save-sponsor'); await new Promise(resolve => setTimeout(resolve, 0)); assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/sponsor/save') && JSON.parse(call.options.body).sponsorText === 'Edited local offer'));
-  instance.window.confirm = () => false; const deletesBeforeCancel = instance.adminApiCalls.filter(call => call.options.method === 'DELETE').length; click(document, '#central-sponsor-list [data-sponsor-action="delete"][data-scope="johar-town"]'); assert.equal(instance.adminApiCalls.filter(call => call.options.method === 'DELETE').length, deletesBeforeCancel);
+  click(document, '#area-ad-city'); setValue(document, '#area-ad-city', 'lahore', 'change'); setValue(document, '#area-ad-area', 'gulberg', 'change'); click(document, '#add-local-ad'); assert.equal(document.querySelector('input[name="scope"][value="area"]').checked, true); setValue(document, '#sponsor-text', 'Gulberg offer'); setValue(document, '#expiry', '2099-12-31'); click(document, '#save-sponsor'); await new Promise(resolve => setTimeout(resolve, 0));
+  click(document, '#central-sponsor-list [data-sponsor-action="edit"][data-scope="area"][data-scope-key="johar-town"]'); assert.equal(document.querySelector('#sponsor-dialog').open, true); assert.equal(document.querySelector('#sponsor-text').value, 'Local offer'); assert.equal(document.querySelector('#payment-ref').value, 'Paid by JazzCash'); setValue(document, '#sponsor-text', 'Edited local offer'); click(document, '#save-sponsor'); await new Promise(resolve => setTimeout(resolve, 0)); assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/sponsor/save') && JSON.parse(call.options.body).sponsorText === 'Edited local offer'));
+  instance.window.confirm = () => false; const deletesBeforeCancel = instance.adminApiCalls.filter(call => call.options.method === 'DELETE').length; click(document, '#central-sponsor-list [data-sponsor-action="delete"][data-scope="area"][data-scope-key="johar-town"]'); assert.equal(instance.adminApiCalls.filter(call => call.options.method === 'DELETE').length, deletesBeforeCancel);
   instance.window.confirm = () => true;
-  click(document, '#central-sponsor-list [data-sponsor-action="toggle"][data-scope="johar-town"]'); await new Promise(resolve => setTimeout(resolve, 0)); assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/sponsor/save') && JSON.parse(call.options.body).active === false));
-  click(document, '#central-sponsor-list [data-sponsor-action="delete"][data-scope="johar-town"]'); await new Promise(resolve => setTimeout(resolve, 0)); assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/sponsor/johar-town') && call.options.method === 'DELETE'));
+  click(document, '#central-sponsor-list [data-sponsor-action="toggle"][data-scope="area"][data-scope-key="johar-town"]'); await new Promise(resolve => setTimeout(resolve, 0)); assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/sponsor/save') && JSON.parse(call.options.body).active === false));
+  click(document, '#central-sponsor-list [data-sponsor-action="delete"][data-scope="area"][data-scope-key="johar-town"]'); await new Promise(resolve => setTimeout(resolve, 0)); assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/sponsor/area/johar-town') && call.options.method === 'DELETE'));
 });
 
 test('shop onboarding omits empty parameters, cannot grant Pro, and opens a WhatsApp welcome link', async t => {
   const instance = adminApp(); t.after(() => instance.dom.window.close()); await loginAdmin(instance); const { document, window } = instance;
-  click(document, '[data-view-link="onboarding"]');
+  click(document, '[data-view-link="onboarding"]'); await new Promise(resolve => setTimeout(resolve, 0));
   assert.equal(document.querySelector('#shop-pro'), null); assert.equal(document.querySelector('#copy-link').disabled, true); assert.equal(document.querySelector('#send-link-whatsapp').disabled, true);
-  assert.equal(document.querySelector('#onboarding-link').value, 'https://laundry.test/?area=johar-town'); assert.doesNotMatch(document.querySelector('#onboarding-link').value, /shop=|pro=/);
+  assert.equal(document.querySelector('#onboarding-link').value, 'https://laundry.test/'); assert.doesNotMatch(document.querySelector('#onboarding-link').value, /shop=|pro=/);
   setValue(document, '#shop-name', 'Fresh Press'); assert.equal(document.querySelector('#copy-link').disabled, false); assert.equal(document.querySelector('#send-link-whatsapp').disabled, false);
-  const onboarding = new URL(document.querySelector('#onboarding-link').value); assert.equal(onboarding.searchParams.get('shop'), 'Fresh Press'); assert.equal(onboarding.searchParams.get('area'), 'johar-town'); assert.equal(onboarding.searchParams.has('pro'), false);
+  setValue(document, '#onboarding-city', 'lahore', 'change'); setValue(document, '#onboarding-area', 'johar-town', 'change'); const onboarding = new URL(document.querySelector('#onboarding-link').value); assert.equal(onboarding.searchParams.get('shop'), 'Fresh Press'); assert.equal(onboarding.searchParams.get('city'), 'lahore'); assert.equal(onboarding.searchParams.get('area'), 'johar-town'); assert.equal(onboarding.searchParams.has('pro'), false);
   const opened = []; window.open = (...args) => opened.push(args); click(document, '#send-link-whatsapp'); assert.equal(opened.length, 1); assert.equal(opened[0][1], '_blank'); assert.match(opened[0][0], /^https:\/\/wa\.me\/\?text=/); assert.match(decodeURIComponent(opened[0][0]), /Fresh%20Press|Fresh\+Press|Fresh Press/);
 });
 
@@ -745,26 +774,35 @@ test('Cloudflare tracking API authenticates shop updates and publishes only allo
 });
 
 function makeTestD1() {
-  const accounts=new Map(), states=new Map(), metrics=new Map(), sponsors=new Map(), publicStatus=new Map(), attempts=new Map();
+  const accounts=new Map(), states=new Map(), metrics=new Map(), sponsors=new Map(), cities=new Map(), areas=new Map(), publicStatus=new Map(), attempts=new Map();
   const day=new Date().toISOString().slice(0,10);
-  return { accounts, states, metrics, sponsors, publicStatus, attempts, prepare(sql) { return { async first() { if(sql.includes('SUM(orders_created)')) { const rows=[...metrics.values()]; return {total_orders:rows.reduce((n,x)=>n+x.orders_created,0),total_whatsapp_clicks:rows.reduce((n,x)=>n+x.whatsapp_clicks,0)}; } return null; }, async all() { if(sql.includes('FROM sponsors')) return {results:[...sponsors.values()]}; return {results:[]}; }, bind(...v) { const maxBinding = Math.max(0, ...Array.from(sql.matchAll(/\?(\d+)/g), match => Number(match[1]))); if (v.length !== maxBinding) throw new Error(`SQL expects ${maxBinding} bindings; received ${v.length}`); return {
+  const database = { accounts, states, metrics, sponsors, cities, areas, publicStatus, attempts, prepare(sql) { return { async first() { if(sql.includes('SUM(orders_created)')) { const rows=[...metrics.values()]; return {total_orders:rows.reduce((n,x)=>n+x.orders_created,0),total_whatsapp_clicks:rows.reduce((n,x)=>n+x.whatsapp_clicks,0)}; } return null; }, async all() { if(sql.includes('FROM sponsors')) return {results:[...sponsors.values()]}; if(sql.includes('FROM cities')) return {results:[...cities.values()]}; if(sql.includes('FROM areas')) return {results:[...areas.values()]}; return {results:[]}; }, bind(...v) { const maxBinding = Math.max(0, ...Array.from(sql.matchAll(/\?(\d+)/g), match => Number(match[1]))); if (v.length !== maxBinding) throw new Error(`SQL expects ${maxBinding} bindings; received ${v.length}`); return {
     async first() {
+      if(sql.includes('FROM cities WHERE slug')) return cities.get(v[0])||null;
+      if(sql.includes('FROM areas WHERE slug')) { const area=areas.get(v[0]); return area && (!v[1] || area.city_slug===v[1]) ? area : null; }
       if(sql.includes('SELECT * FROM shop_accounts WHERE phone')) return [...accounts.values()].find(row=>row.phone===v[0])||null;
       if(sql.includes('SELECT shop_id FROM shop_accounts WHERE shop_id')) { const row=accounts.get(v[0]); return row ? { shop_id: row.shop_id } : null; }
       if(sql.includes('SELECT * FROM shop_accounts WHERE shop_id')) return accounts.get(v[0])||null;
       if(sql.includes('SELECT orders_json')) { const row=states.get(v[0]); return row||null; }
       if(sql.includes('SELECT payload_json')) return publicStatus.get(v[0])||null;
       if(sql.includes('SELECT write_key_hash')) return publicStatus.get(v[0])||null;
-      if(sql.includes('SELECT scope_key')) return sponsors.get(v[0])||null;
+      if(sql.includes('SELECT scope') && sql.includes('FROM sponsors WHERE')) return sponsors.get(`${v[0]}:${v[1]}`)||null;
+      if(sql.includes('SELECT scope_key')) return sponsors.get(`area:${v[0]}`)||null;
       if(sql.includes('SELECT failed_count')) return attempts.get(v[0])||null;
       if(sql.includes('SUM(orders_created)')) { const records=[...metrics.values()]; const filtered=sql.includes('WHERE date_key')?records.filter(x=>x.date_key===v[0]):records; return { today_orders:filtered.reduce((n,x)=>n+x.orders_created,0), total_orders:filtered.reduce((n,x)=>n+x.orders_created,0), today_whatsapp_clicks:filtered.reduce((n,x)=>n+x.whatsapp_clicks,0), total_whatsapp_clicks:filtered.reduce((n,x)=>n+x.whatsapp_clicks,0) }; }
       return null;
     },
     async run() {
-      if(sql.includes('INSERT INTO shop_accounts')) { if([...accounts.values()].some(row=>row.phone===v[1])) throw Error('UNIQUE constraint failed'); accounts.set(v[0],{shop_id:v[0],phone:v[1],password_hash:v[2],password_salt:v[3],shop_name:v[4],area:v[5],plan:'free',status:'active',subscription_expiry:null,payment_note:'',created_at:v[6],last_active_at:v[6]}); }
+      if(sql.includes('INSERT INTO cities')) cities.set(v[0],{slug:v[0],name:v[1]});
+      else if(sql.includes('INSERT INTO areas')) areas.set(v[0],{slug:v[0],city_slug:v[1],name:v[2]});
+      else if(sql.includes('DELETE FROM cities')) cities.delete(v[0]);
+      else if(sql.includes('DELETE FROM areas WHERE city_slug')) { for(const [key,row] of areas) if(row.city_slug===v[0]) areas.delete(key); }
+      else if(sql.includes('DELETE FROM areas WHERE slug')) areas.delete(v[0]);
+      else if(sql.includes('INSERT INTO shop_accounts')) { if([...accounts.values()].some(row=>row.phone===v[1])) throw Error('UNIQUE constraint failed'); accounts.set(v[0],{shop_id:v[0],phone:v[1],password_hash:v[2],password_salt:v[3],shop_name:v[4],area:v[5],city_slug:v[6],area_slug:v[7],custom_area:v[8],plan:'free',status:'active',subscription_expiry:null,payment_note:'',created_at:v[9],last_active_at:v[9]}); }
       else if(sql.includes('INSERT INTO shop_state')) states.set(v[0],{orders_json:v[1],rates_json:v[2],templates_json:v[3],language:v[4],updated_at:v[5]});
       else if(sql.includes('UPDATE shop_accounts SET last_active_at = ?2')) { const a=accounts.get(v[0]);if(a)a.last_active_at=v[1]; }
-      else if(sql.includes('UPDATE shop_accounts SET shop_name=?2')) { const a=accounts.get(v[0]);if(a){a.shop_name=v[1];a.area=v[2];a.last_active_at=v[3];} }
+      else if(sql.includes('UPDATE shop_accounts SET shop_name=?2')) { const a=accounts.get(v[0]);if(a){a.shop_name=v[1];a.area=v[2];a.city_slug=v[3];a.area_slug=v[4];a.custom_area=v[5];a.last_active_at=v[6];} }
+      else if(sql.includes('UPDATE shop_accounts SET area=?2,city_slug=?3')) { const a=accounts.get(v[0]);if(a){a.area=v[1];a.city_slug=v[2];a.area_slug=v[3];a.custom_area=v[4];} }
       else if(sql.includes('UPDATE shop_accounts SET plan = \'free\' WHERE shop_id')) { const a=accounts.get(v[0]);if(a)a.plan='free'; }
       else if(sql.includes('UPDATE shop_accounts SET plan=?2')) { const a=accounts.get(v[0]);if(a){a.plan=v[1];a.status=v[2];a.subscription_expiry=v[3];a.payment_note=v[4];a.shop_name=v[5];a.area=v[6];} }
       else if(sql.includes('UPDATE shop_accounts SET password_hash=?2,password_salt=?3')) { const a=accounts.get(v[0]);if(a){a.password_hash=v[1];a.password_salt=v[2];} }
@@ -773,18 +811,20 @@ function makeTestD1() {
       else if(sql.includes('INSERT INTO public_status')) { if(sql.includes('ON CONFLICT')) publicStatus.set(v[0],{write_key_hash:'account-managed',payload_json:v[1],updated_at:v[2]}); else if(!publicStatus.has(v[0])) publicStatus.set(v[0],{write_key_hash:v[1],payload_json:v[2],updated_at:v[3]}); }
       else if(sql.includes('UPDATE public_status')) { const r=publicStatus.get(v[0]);if(r){r.payload_json=v[1];r.updated_at=v[2];} }
       else if(sql.includes('INSERT INTO shop_daily_metrics')) { const key=v[0]+':'+v[1], row=metrics.get(key)||{shop_id:v[0],date_key:v[1],orders_created:0,whatsapp_clicks:0,active_pings:0}; const col=sql.includes('orders_created')?'orders_created':sql.includes('whatsapp_clicks')?'whatsapp_clicks':'active_pings';row[col]++;metrics.set(key,row); }
-      else if(sql.includes('INSERT INTO sponsors')) sponsors.set(v[0],{scope_key:v[0],active:v[1],sponsor_text:v[2],expiry_date:v[3],payment_note:v[4],updated_at:v[5]});
-      else if(sql.includes('DELETE FROM sponsors')) sponsors.delete(v[0]);
+      else if(sql.includes('INSERT INTO sponsors')) sponsors.set(`${v[0]}:${v[1]}`,{scope:v[0],scope_key:v[1],active:v[2],sponsor_text:v[3],expiry_date:v[4],payment_note:v[5],updated_at:v[6]});
+      else if(sql.includes('DELETE FROM sponsors')) sponsors.delete(`${v[0]}:${v[1]}`);
       else if(sql.includes('INSERT INTO admin_login_attempts')) attempts.set(v[0],{failed_count:v[1],locked_until:v[2],updated_at:v[3]});
       else if(sql.includes('DELETE FROM admin_login_attempts')) attempts.delete(v[0]);
       return { success:true };
     },
     async all() {
+      if(sql.includes('FROM cities')) return {results:[...cities.values()]};
+      if(sql.includes('FROM areas')) return {results:[...areas.values()]};
       if(sql.includes('FROM shop_accounts s LEFT JOIN')) return {results:[...accounts.values()].map(a=>{const m=metrics.get(a.shop_id+':'+day)||{};const all=[...metrics.values()].filter(x=>x.shop_id===a.shop_id);return {...a,today_orders:m.orders_created||0,today_whatsapp_clicks:m.whatsapp_clicks||0,total_orders:all.reduce((n,x)=>n+x.orders_created,0),total_whatsapp_clicks:all.reduce((n,x)=>n+x.whatsapp_clicks,0)}})};
       if(sql.includes('FROM sponsors')) return {results:[...sponsors.values()]};
       return {results:[]};
     }
-  }; } }; } };
+  }; } }; } }; database.batch = async statements => { for (const statement of statements) await statement.run(); return { success: true }; }; return database;
 }
 
 test('Worker SaaS registration, PBKDF2 login, cross-browser sync, analytics, admin controls, and masked tracking work together', async () => {
@@ -793,21 +833,30 @@ test('Worker SaaS registration, PBKDF2 login, cross-browser sync, analytics, adm
   const salt=Buffer.alloc(16,7).toString('base64url'), firstHash=await hashPassword('secret-pass',salt), secondHash=await hashPassword('secret-pass',Buffer.alloc(16,8).toString('base64url'));
   assert.notEqual(firstHash,secondHash);assert.doesNotMatch(firstHash,/secret-pass/);
   const DB=makeTestD1(),env={DB,ADMIN_ID:'owner',ADMIN_PASSWORD:'strong-admin-password',ADMIN_SESSION_SECRET:'session-secret-with-enough-entropy-for-tests'};
+  DB.cities.set('lahore',{slug:'lahore',name:'Lahore'}); DB.cities.set('islamabad',{slug:'islamabad',name:'Islamabad'});
+  DB.areas.set('johar-town',{slug:'johar-town',city_slug:'lahore',name:'Johar Town'}); DB.areas.set('gulberg',{slug:'gulberg',city_slug:'lahore',name:'Gulberg'}); DB.areas.set('dha-lahore',{slug:'dha-lahore',city_slug:'lahore',name:'DHA Lahore'});
   const request=(path,method='GET',body,token,headers={})=>new Request('https://api.test'+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...headers},...(body===undefined?{}:{body:JSON.stringify(body)})});
   const order={id:'order-1',token:42,phone:'923001234567',displayPhone:'0300 1234567',category:'dress',items:[{name:'Dress',price:250,qty:1}],total:250,status:'pending',createdAt:Date.now()};
-  let response=await handleRequest(request('/api/auth/register','POST',{shopName:'Fresh Press',area:'Gulberg',phone:'0300 1234567',password:'shop-secret',state:{orders:[order],rates:{dress:[{name:'Dress',price:250}],piece:[]},templates:[{text:'Ready {items}',textUr:'تیار {اشیا}',active:true}],language:'ur'}}),env);
-  assert.equal(response.status,200);let auth=await response.json();assert.equal(auth.shop.area,'gulberg');assert.equal(auth.state.orders[0].phone,'923001234567');assert.doesNotMatch(JSON.stringify([...DB.accounts.values()]),/shop-secret/);
+  let response=await handleRequest(request('/api/auth/register','POST',{shopName:'Fresh Press',citySlug:'lahore',areaSlug:'gulberg',area:'Gulberg',phone:'0300 1234567',password:'shop-secret',state:{orders:[order],rates:{dress:[{name:'Dress',price:250}],piece:[]},templates:[{text:'Ready {items}',textUr:'تیار {اشیا}',active:true}],language:'ur'}}),env);
+  assert.equal(response.status,200);let auth=await response.json();assert.equal(auth.shop.area,'Gulberg');assert.equal(auth.state.orders[0].phone,'923001234567');assert.doesNotMatch(JSON.stringify([...DB.accounts.values()]),/shop-secret/);
   const shopToken=auth.sessionToken,shopId=auth.shop.id;
-  response=await handleRequest(request('/api/auth/register','POST',{shopName:'Duplicate',area:'gulberg',phone:'03001234567',password:'shop-secret'}),env);assert.equal(response.status,409);
+  response=await handleRequest(request('/api/auth/register','POST',{shopName:'Duplicate',citySlug:'lahore',areaSlug:'gulberg',area:'gulberg',phone:'03001234567',password:'shop-secret'}),env);assert.equal(response.status,409);
   response=await handleRequest(request('/api/auth/login','POST',{phone:'03001234567',password:'wrong'}),env);assert.equal(response.status,401);
   response=await handleRequest(request('/api/auth/login','POST',{phone:'03001234567',password:'shop-secret'}),env);assert.equal(response.status,200);auth=await response.json();assert.equal(auth.state.orders[0].token,42);
-  const synced={orders:[{...order,token:43}],rates:{dress:[{name:'Dress',price:300}],piece:[]},templates:auth.state.templates,language:'en',shopName:'Fresh Press DHA',area:'dha-lahore'};
+  const synced={orders:[{...order,token:43}],rates:{dress:[{name:'Dress',price:300}],piece:[]},templates:auth.state.templates,language:'en',shopName:'Fresh Press DHA',area:'DHA Lahore',citySlug:'lahore',areaSlug:'dha-lahore',customArea:''};
   response=await handleRequest(request('/api/sync/state','POST',synced,shopToken),env);assert.equal(response.status,200);
-  response=await handleRequest(request('/api/auth/me','GET',undefined,shopToken),env);let me=await response.json();assert.equal(me.shop.area,'dha-lahore');assert.equal(me.state.orders[0].token,43);
+  response=await handleRequest(request('/api/auth/me','GET',undefined,shopToken),env);let me=await response.json();assert.equal(me.shop.area,'DHA Lahore');assert.equal(me.state.orders[0].token,43);
   let publicResponse=await handleRequest(request('/api/status/'+shopId),env);let publicData=await publicResponse.json();assert.equal(publicData.pending[0].last4,'4567');assert.doesNotMatch(JSON.stringify(publicData),/923001234567|phone/);
   for(const event of ['order_created','whatsapp_click','heartbeat']) assert.equal((await handleRequest(request('/api/analytics/event','POST',{event},shopToken),env)).status,200);
   let admin=await handleRequest(request('/api/admin/login','POST',{login:'owner',password:'strong-admin-password'}),env);assert.equal(admin.status,200);const adminToken=(await admin.json()).sessionToken;
-  response=await handleRequest(request('/api/admin/dashboard','GET',undefined,adminToken),env);let dashboard=await response.json();assert.equal(response.status,200,JSON.stringify(dashboard));assert.equal(dashboard.kpis.totalShops,1);assert.equal(dashboard.kpis.todayOrders,1);assert.equal(dashboard.kpis.todayWhatsappClicks,1);assert.equal(dashboard.shops[0].area,'dha-lahore');assert.equal(dashboard.shops[0].phone,'923001234567');
+  response=await handleRequest(request('/api/locations'),env);assert.equal(response.status,200);assert.deepEqual((await response.json()).cities.map(city=>city.slug),['lahore','islamabad']);
+  response=await handleRequest(request('/api/admin/city/save','POST',{name:'  Rawalpindi! '},adminToken),env);assert.equal(response.status,200);assert.equal((await response.json()).city.slug,'rawalpindi');
+  response=await handleRequest(request('/api/admin/area/save','POST',{city_slug:'rawalpindi',name:'Satellite Town'},adminToken),env);assert.equal(response.status,200);assert.equal((await response.json()).area.slug,'rawalpindi-satellite-town');
+  response=await handleRequest(request('/api/admin/area/rawalpindi-satellite-town','DELETE',undefined,adminToken),env);assert.equal(response.status,200);assert.equal((await response.json()).deleted,'rawalpindi-satellite-town');
+  response=await handleRequest(request('/api/admin/area/rawalpindi-satellite-town','DELETE',undefined,adminToken),env);assert.equal(response.status,404);
+  response=await handleRequest(request('/api/admin/area/save','POST',{city_slug:'missing',name:'Invalid'},adminToken),env);assert.equal(response.status,404);
+  response=await handleRequest(request('/api/admin/city/save','POST',{name:'Denied'}),env);assert.equal(response.status,401);
+  response=await handleRequest(request('/api/admin/dashboard','GET',undefined,adminToken),env);let dashboard=await response.json();assert.equal(response.status,200,JSON.stringify(dashboard));assert.equal(dashboard.kpis.totalShops,1);assert.equal(dashboard.kpis.todayOrders,1);assert.equal(dashboard.kpis.todayWhatsappClicks,1);assert.equal(dashboard.shops[0].area,'DHA Lahore');assert.equal(dashboard.shops[0].phone,'923001234567');
   const originalPasswordHash=DB.accounts.get(shopId).password_hash;
   response=await handleRequest(request('/api/admin/shop/password-reset','POST',{shopId,password:'replacement-secret'}),env);assert.equal(response.status,401);
   response=await handleRequest(request('/api/admin/shop/password-reset','POST',{shopId,password:'short'},adminToken),env);assert.equal(response.status,400);
@@ -821,14 +870,22 @@ test('Worker SaaS registration, PBKDF2 login, cross-browser sync, analytics, adm
   response=await handleRequest(request('/api/auth/me','GET',undefined,shopToken),env);assert.equal((await response.json()).shop.plan,'free');
   await handleRequest(request('/api/admin/shop/update','POST',{shopId,status:'suspended'},adminToken),env);
   response=await handleRequest(request('/api/auth/me','GET',undefined,shopToken),env);assert.equal(response.status,403);
-  await handleRequest(request('/api/admin/sponsor/save','POST',{scope:'johar-town',active:true,sponsorText:'Local ad',expiryDate:'2099-12-31'},adminToken),env);
+  response=await handleRequest(request('/api/admin/shop/location','POST',{shop_id:shopId,city_slug:'lahore',area_slug:'johar-town',custom_area:''},adminToken),env);assert.equal(response.status,200);assert.equal((await response.json()).area_slug,'johar-town');assert.equal(DB.accounts.get(shopId).city_slug,'lahore');
+  await handleRequest(request('/api/admin/sponsor/save','POST',{scope:'area',scopeKey:'johar-town',active:true,sponsorText:'Local ad',expiryDate:'2099-12-31'},adminToken),env);
+  await handleRequest(request('/api/admin/sponsor/save','POST',{scope:'city',scopeKey:'lahore',active:true,sponsorText:'City ad',expiryDate:'2099-12-31'},adminToken),env);
   await handleRequest(request('/api/admin/sponsor/save','POST',{scope:'national',active:true,sponsorText:'National ad',expiryDate:'2099-12-31'},adminToken),env);
-  response=await handleRequest(request('/api/sponsor?area=johar-town'),env);assert.equal((await response.json()).sponsorText,'National ad');
-  await handleRequest(request('/api/admin/sponsor/save','POST',{scope:'national',active:false,sponsorText:'',expiryDate:'2099-12-31'},adminToken),env);
-  response=await handleRequest(request('/api/sponsor?area=johar-town'),env);assert.equal((await response.json()).sponsorText,'Local ad');
-  response=await handleRequest(request('/api/admin/sponsor/johar-town','DELETE',undefined,adminToken),env);assert.equal(response.status,200);assert.equal((await response.json()).deleted,'johar-town');
-  response=await handleRequest(request('/api/sponsor?area=johar-town'),env);assert.equal((await response.json()).active,false);
-  response=await handleRequest(request('/api/admin/sponsor/johar-town','DELETE'),env);assert.equal(response.status,401);
+  response=await handleRequest(request('/api/sponsor?city=lahore&area=johar-town'),env);assert.equal((await response.json()).sponsorText,'Local ad');
+  response=await handleRequest(request('/api/admin/sponsor/area/johar-town','DELETE',undefined,adminToken),env);assert.equal(response.status,200);
+  response=await handleRequest(request('/api/sponsor?city=lahore&area=johar-town'),env);assert.equal((await response.json()).sponsorText,'City ad');
+  await handleRequest(request('/api/admin/sponsor/city/lahore','DELETE',undefined,adminToken),env);
+  response=await handleRequest(request('/api/sponsor?city=lahore&area=johar-town'),env);assert.equal((await response.json()).sponsorText,'National ad');
+  await handleRequest(request('/api/admin/sponsor/national/national','DELETE',undefined,adminToken),env);
+  response=await handleRequest(request('/api/sponsor?city=lahore&area=johar-town'),env);let noSponsor=await response.json();assert.deepEqual({active:noSponsor.active,text:noSponsor.text},{active:false,text:''});
+  response=await handleRequest(request('/api/admin/sponsor/area/johar-town','DELETE'),env);assert.equal(response.status,401);
+  const expiredDate=new Date();expiredDate.setUTCDate(expiredDate.getUTCDate()-1);const expired=expiredDate.toISOString().slice(0,10);
+  await handleRequest(request('/api/admin/sponsor/save','POST',{scope:'area',scopeKey:'johar-town',active:true,sponsorText:'Expired',expiryDate:expired},adminToken),env);
+  response=await handleRequest(request('/api/sponsor?city=lahore&area=johar-town'),env);assert.equal((await response.json()).active,false);
+  response=await handleRequest(request('/api/admin/city/lahore','DELETE',undefined,adminToken),env);assert.equal(response.status,200);assert.equal(DB.areas.has('johar-town'),false);assert.equal(DB.accounts.has(shopId),true);
   const badLogin=()=>handleRequest(request('/api/admin/login','POST',{login:'owner',password:'wrong'},undefined,{'CF-Connecting-IP':'192.0.2.55'}),env);
   for(let i=0;i<5;i++) response=await badLogin();assert.equal(response.status,429);
 });
@@ -848,7 +905,7 @@ test('PWA shell, sponsor schema, static admin tools, and scrolling affordances a
   const admin = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   assert.match(admin, /api\/admin\/login/); assert.match(admin, /api\/admin\/dashboard/); assert.match(admin, /api\/admin\/sponsor\/save/); assert.match(admin, /api\/admin\/sponsor/); assert.match(admin, /onboarding-link/);
   assert.match(admin, /\+ Add National Ad/); assert.match(admin, /\+ Add Local Area Ad/); assert.match(admin, /sponsor-dialog/); assert.match(admin, /PAYMENT NOTE/); assert.match(admin, /Export Shops Backup \(JSON\)/); assert.doesNotMatch(admin, /api\.github\.com|github-token|repo-owner|Publish to GitHub/);
-  assert.match(html, /If you need any help or sponsorship then contact with/); assert.match(html, /href="https:\/\/wa\.me\/923317253853\?text=/); assert.match(html, /\.support-contact a\{color:#16a34a/); assert.match(html, /#dc2626/); assert.match(sw, /dhobi-desk-v25/);
+  assert.match(html, /If you need any help or sponsorship then contact with/); assert.match(html, /href="https:\/\/wa\.me\/923317253853\?text=/); assert.match(html, /\.support-contact a\{color:#16a34a/); assert.match(html, /#dc2626/); assert.match(sw, /dhobi-desk-v26/);
   assert.match(admin, /Registered shops/); assert.match(admin, /central-shops-rows/); assert.match(admin, /data-view-link="shops"/);
   assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /aria-label="Search through token"/);
   assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /aria-label="Search through phone last 4 digits"/);

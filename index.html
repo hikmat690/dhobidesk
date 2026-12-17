@@ -37,7 +37,7 @@
     <div class="account-card"><div class="language" aria-label="Language"><button id="gate-lang-en" type="button" aria-pressed="true">EN</button><button id="gate-lang-ur" type="button" aria-pressed="false">UR</button></div><div class="brand-icon" aria-hidden="true">🧺</div><p class="section-title" data-en="DHOBI DESK · SHOP ACCOUNT" data-ur="دھوبی ڈیسک · دکان کا اکاؤنٹ">DHOBI DESK · SHOP ACCOUNT</p><h1 id="account-title" data-en="Welcome to Dhobi Desk" data-ur="دھوبی ڈیسک میں خوش آمدید">Welcome to Dhobi Desk</h1>
       <div class="account-tabs" role="tablist"><button id="account-login-tab" type="button" aria-selected="true" data-en="Sign in" data-ur="سائن اِن">Sign in</button><button id="account-register-tab" type="button" aria-selected="false" data-en="Create account" data-ur="اکاؤنٹ بنائیں">Create account</button></div>
       <form id="account-login-form" class="account-form"><div class="account-field"><label for="account-login-phone" data-en="Pakistani mobile number" data-ur="پاکستانی موبائل نمبر">Pakistani mobile number</label><input id="account-login-phone" type="tel" inputmode="tel" autocomplete="username" placeholder="0300 1234567" dir="ltr" required></div><div class="account-field"><label for="account-login-password" data-en="Password" data-ur="پاس ورڈ">Password</label><input id="account-login-password" type="password" autocomplete="current-password" minlength="6" required></div><button class="primary" id="account-login-submit" type="submit" data-en="Sign in" data-ur="سائن اِن">Sign in</button></form>
-      <form id="account-register-form" class="account-form" hidden><div class="account-field"><label for="account-register-name" data-en="Shop name" data-ur="دکان کا نام">Shop name</label><input id="account-register-name" maxlength="60" autocomplete="organization" placeholder="Shop name" required></div><div class="account-field"><label for="account-register-area" data-en="Area" data-ur="علاقہ">Area</label><input id="account-register-area" maxlength="80" placeholder="e.g. johar-town" required></div><div class="account-field"><label for="account-register-phone" data-en="Pakistani mobile number" data-ur="پاکستانی موبائل نمبر">Pakistani mobile number</label><input id="account-register-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0300 1234567" dir="ltr" required></div><div class="account-field"><label for="account-register-password" data-en="Create password (6+ characters)" data-ur="پاس ورڈ بنائیں (کم از کم ۶ حروف)">Create password (6+ characters)</label><input id="account-register-password" type="password" autocomplete="new-password" minlength="6" maxlength="128" required></div><button class="primary" id="account-register-submit" type="submit" data-en="Create shop account" data-ur="دکان کا اکاؤنٹ بنائیں">Create shop account</button></form>
+      <form id="account-register-form" class="account-form" hidden><div class="account-field"><label for="account-register-name" data-en="Shop name" data-ur="دکان کا نام">Shop name</label><input id="account-register-name" maxlength="60" autocomplete="organization" placeholder="Shop name" required></div><div class="account-field"><label for="register-city" data-en="City" data-ur="شہر">City</label><select id="register-city" required><option value="">Choose city</option></select></div><div class="account-field"><label for="register-area" data-en="Area" data-ur="علاقہ">Area</label><select id="register-area" required disabled><option value="">Choose area</option></select></div><div class="account-field" id="register-custom-area-wrap" hidden><label for="register-custom-area" data-en="Your area" data-ur="آپ کا علاقہ">Your area</label><input id="register-custom-area" maxlength="80" placeholder="Enter your area"></div><div class="account-field"><label for="account-register-phone" data-en="Pakistani mobile number" data-ur="پاکستانی موبائل نمبر">Pakistani mobile number</label><input id="account-register-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0300 1234567" dir="ltr" required></div><div class="account-field"><label for="account-register-password" data-en="Create password (6+ characters)" data-ur="پاس ورڈ بنائیں (کم از کم ۶ حروف)">Create password (6+ characters)</label><input id="account-register-password" type="password" autocomplete="new-password" minlength="6" maxlength="128" required></div><button class="primary" id="account-register-submit" type="submit" data-en="Create shop account" data-ur="دکان کا اکاؤنٹ بنائیں">Create shop account</button></form>
       <p id="account-error" class="account-error" role="alert"></p><p data-en="Your shop data syncs securely when online. WhatsApp messages are still sent only when you choose WhatsApp." data-ur="آپ کی دکان کا ڈیٹا انٹرنیٹ پر محفوظ طور پر ہم آہنگ ہوتا ہے۔ واٹس ایپ پیغام صرف آپ کے بٹن دبانے پر کھلتا ہے۔">Your shop data syncs securely when online. WhatsApp messages are still sent only when you choose WhatsApp.</p>
     </div>
   </section>
@@ -75,7 +75,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <dialog id="rates-dialog"><div class="sheet"><div class="sheet-head"><h2 id="rates-title">Settings</h2><button class="sheet-close" id="rates-close" aria-label="Close">×</button></div>
     <div class="shop-profile"><label id="shop-name-label" for="shopNameInput">Shop Name</label><div class="shop-profile-row"><input id="shopNameInput" type="text" maxlength="60" placeholder="e.g., Al-Madina Dry Cleaners"><button id="saveShopName" type="button" class="secondary">Save</button></div></div>
-    <div class="shop-profile"><label id="shop-area-label" for="shopAreaInput">Location / Area</label><div class="shop-profile-row"><input id="shopAreaInput" type="text" list="area-suggestions" maxlength="80" placeholder="e.g., johar-town" autocomplete="off"><datalist id="area-suggestions"><option value="johar-town"></option><option value="dha-lahore"></option><option value="gulberg"></option><option value="f-10-islamabad"></option></datalist><button id="saveShopArea" type="button" class="secondary">Save</button></div></div>
+    <div class="shop-profile"><label id="shop-area-label" for="shop-city-select">Location / Area</label><div class="shop-profile-row location-select-row"><select id="shop-city-select"><option value="">Choose city</option></select><select id="shop-area-select" disabled><option value="">Choose area</option></select></div><div class="shop-profile-row custom-area-row" id="shop-custom-area-wrap" hidden><input id="shop-custom-area" type="text" maxlength="80" placeholder="Enter your area"></div><div class="shop-profile-row location-save-row" id="shop-location-save-row"><button id="saveShopArea" type="button" class="secondary">Save</button></div></div>
     <section class="shop-profile" aria-labelledby="shop-qr-heading"><strong id="shop-qr-heading">Customer status QR</strong><p class="search-helper" id="shop-qr-help">Create a QR code for customers to check order status. Public tracking shows only the last four phone digits.</p><button id="shop-qr-open" type="button" class="secondary">QR Code</button></section>
     <section class="shop-profile"><strong id="account-plan-label">Free plan</strong><p class="search-helper" id="account-plan-note">Your account syncs across browsers and devices.</p><button id="settings-upgrade" class="secondary" type="button" data-en="Upgrade to Pro" data-ur="پرو حاصل کریں">Upgrade to Pro</button><button id="account-logout" class="reset" type="button" data-en="Sign out of shop account" data-ur="دکان کے اکاؤنٹ سے سائن آؤٹ">Sign out of shop account</button></section>
     <div class="settings-tabs" role="tablist"><button class="settings-tab" id="settings-rates" role="tab" aria-selected="true">Rate List</button><button class="settings-tab" id="settings-messages" role="tab" aria-selected="false">WhatsApp Messages</button></div>
@@ -89,7 +89,7 @@
 (() => {
   'use strict';
 
-  const KEYS = { orders: 'dhobi.orders.v1', rates: 'dhobi.rates.v1', language: 'dhobi.language.v1', templates: 'dhobi.templates.v1', shop: 'dhobi.shop.v1', shopArea: 'dhobi_shop_area', shopId: 'dhobi.shop_id.v1', shopKeyPrefix: 'dhobi.shop.write-key.v1:', shopStatus: 'dhobi.shop_status.v1', shopDirectory: 'dhobi.shops.cache.v1', authToken: 'dhobi.auth.session.v1', authProfile: 'dhobi.auth.shop.v1', syncQueue: 'dhobi.auth.sync-queue.v1', lastHeartbeat: 'dhobi.auth.heartbeat.v1' };
+  const KEYS = { orders: 'dhobi.orders.v1', rates: 'dhobi.rates.v1', language: 'dhobi.language.v1', templates: 'dhobi.templates.v1', shop: 'dhobi.shop.v1', shopArea: 'dhobi_shop_area', citySlug: 'dhobi.shop_city_slug.v1', areaSlug: 'dhobi.shop_area_slug.v1', customArea: 'dhobi.shop_custom_area.v1', shopId: 'dhobi.shop_id.v1', shopKeyPrefix: 'dhobi.shop.write-key.v1:', shopStatus: 'dhobi.shop_status.v1', shopDirectory: 'dhobi.shops.cache.v1', authToken: 'dhobi.auth.session.v1', authProfile: 'dhobi.auth.shop.v1', syncQueue: 'dhobi.auth.sync-queue.v1', lastHeartbeat: 'dhobi.auth.heartbeat.v1' };
   const TRACKING_API = 'https://dhobidesk-tracking.hikmatwazir222.workers.dev';
   const SHOP_PROFILE_QUEUE_KEY = 'dhobi.shop.profile.queue.v1';
   const DEFAULT_RATES = {
@@ -123,12 +123,12 @@
   }
   const WORDS = {
     en: {
-      appTitle: 'Dhobi Desk', title: 'NEW ORDER', token: 'Token #', phone: 'Customer mobile', item: 'Item', chooseItem: 'Choose an item', qty: 'Qty', dress: 'Full Dress', piece: 'Single Piece', add: 'Add', addOrder: 'Add Token', addItem: '+ Add Item to Order', pending: 'Pending', done: 'Done', trash: 'Trash 30d', rate: 'Settings', status: '● Offline Ready', total: 'Total', ready: 'Ready → WhatsApp', resend: 'Resend WhatsApp', back: 'Move back to Pending', restore: 'Restore', days: 'days left', remove: 'Remove item', emptyPending: 'No pending orders yet.', emptyDone: 'No completed orders yet.', emptyTrash: 'Trash is empty.', reset: 'Reset to Default Rates', confirmReset: 'Reset all rates to the defaults?', newName: 'New item name', price: 'Price (Rs)', invalidPhone: 'Enter a valid Pakistani mobile number (03XXXXXXXXX).', invalidPhoneField: 'Please enter a valid phone number, e.g. 0300 7258736.', invalidTokenField: 'Enter a whole token number greater than 0.', invalidItemField: 'Please choose an item.', invalidQtyField: 'Enter a whole quantity of 1 or more.', invalidOrder: 'Enter a valid token, item, and quantity.', added: 'Order added.', addedToken: token => `Token #${token} added.`, updatedToken: token => `Token #${token} updated.`, addedTokenUr: token => `ٹوکن نمبر ${token} شامل ہوگیا۔`, updatedTokenUr: token => `ٹوکن نمبر ${token} کی تبدیلی محفوظ ہوگئی۔`, restored: 'Order restored to pending.', deleted: 'Order moved to Trash for 30 days.', rateAdded: 'Rate added.', duplicate: 'That token number is already in use.', duplicateRate: 'An item with that name already exists.', updated: 'Order updated.', save: 'Save Token', edit: 'Edit', cancelEdit: 'Cancel edit', subtitle: 'Johar Town, Lahore • Dhobi Desk', footer: 'Want to sponsor Dhobi Desk? 0331 7253853', tokenDown: 'Decrease token', tokenUp: 'Increase token', qtyDown: 'Decrease quantity', qtyUp: 'Increase quantity', clearPhone: 'Clear phone search', clearToken: 'Clear token search', close: 'Close', moveTrash: 'Move order to Trash', itemName: 'Item name', priceLabel: 'Price in rupees', deleteRate: 'Delete rate', searchPhone: 'Phone number', searchToken: 'Token number', phonePlaceholder: 'Search through phone number', tokenPlaceholder: 'Search through token number', settings: 'Settings', rates: 'Rate List', templates: 'WhatsApp Messages', template: 'Template', active: 'Active', inactive: 'Inactive', preview: 'Live preview', waNote: 'Messages open in the installed WhatsApp or WhatsApp Business app. If both are installed, choose “Always” when prompted.', variableItems: 'Items', variableToken: 'Token number', variableTotal: 'Total amount', variableShop: 'Shop name',
+      appTitle: 'Dhobi Desk', title: 'NEW ORDER', token: 'Token #', phone: 'Customer mobile', item: 'Item', chooseItem: 'Choose an item', qty: 'Qty', dress: 'Full Dress', piece: 'Single Piece', add: 'Add', addOrder: 'Add Token', addItem: '+ Add Item to Order', pending: 'Pending', done: 'Done', trash: 'Trash 30d', rate: 'Settings', status: '● Offline Ready', total: 'Total', ready: 'Ready → WhatsApp', resend: 'Resend WhatsApp', back: 'Move back to Pending', restore: 'Restore', days: 'days left', remove: 'Remove item', emptyPending: 'No pending orders yet.', emptyDone: 'No completed orders yet.', emptyTrash: 'Trash is empty.', reset: 'Reset to Default Rates', confirmReset: 'Reset all rates to the defaults?', newName: 'New item name', price: 'Price (Rs)', invalidPhone: 'Enter a valid Pakistani mobile number (03XXXXXXXXX).', invalidPhoneField: 'Please enter a valid phone number, e.g. 0300 7258736.', invalidTokenField: 'Enter a whole token number greater than 0.', invalidItemField: 'Please choose an item.', invalidQtyField: 'Enter a whole quantity of 1 or more.', invalidOrder: 'Enter a valid token, item, and quantity.', added: 'Order added.', addedToken: token => `Token #${token} added.`, updatedToken: token => `Token #${token} updated.`, addedTokenUr: token => `ٹوکن نمبر ${token} شامل ہوگیا۔`, updatedTokenUr: token => `ٹوکن نمبر ${token} کی تبدیلی محفوظ ہوگئی۔`, restored: 'Order restored to pending.', deleted: 'Order moved to Trash for 30 days.', rateAdded: 'Rate added.', duplicate: 'That token number is already in use.', duplicateRate: 'An item with that name already exists.', updated: 'Order updated.', save: 'Save Token', edit: 'Edit', cancelEdit: 'Cancel edit', subtitle: 'Dhobi Desk', footer: 'Want to sponsor Dhobi Desk? 0331 7253853', tokenDown: 'Decrease token', tokenUp: 'Increase token', qtyDown: 'Decrease quantity', qtyUp: 'Increase quantity', clearPhone: 'Clear phone search', clearToken: 'Clear token search', close: 'Close', moveTrash: 'Move order to Trash', itemName: 'Item name', priceLabel: 'Price in rupees', deleteRate: 'Delete rate', searchPhone: 'Phone number', searchToken: 'Token number', phonePlaceholder: 'Search through phone number', tokenPlaceholder: 'Search through token number', settings: 'Settings', rates: 'Rate List', templates: 'WhatsApp Messages', template: 'Template', active: 'Active', inactive: 'Inactive', preview: 'Live preview', waNote: 'Messages open in the installed WhatsApp or WhatsApp Business app. If both are installed, choose “Always” when prompted.', variableItems: 'Items', variableToken: 'Token number', variableTotal: 'Total amount', variableShop: 'Shop name',
       languageEnglish: 'EN', languageUrdu: 'UR', language: 'Language', orders: 'Orders', addTemplate: 'Add message', deleteTemplate: 'Delete', saveTemplate: 'Save message', cancelTemplate: 'Cancel', cannotDeleteLast: 'Keep at least one message template.', templateLimit: 'You can save up to 30 message templates.', emptyTemplate: 'Enter message text before saving.', shopNameLabel: 'Shop Name', shopNamePlaceholder: 'e.g., Al-Madina Dry Cleaners', saveShopName: 'Save', shopSaved: 'Shop name saved.', shopNameRequired: 'Enter a shop name.', shopAreaLabel: 'Location / Area', shopAreaPlaceholder: 'e.g., johar-town', saveShopArea: 'Save', shopAreaSaved: 'Location / Area saved.', shopAreaRequired: 'Enter a valid area slug.', suspendedNotice: 'This shop is currently inactive. Please contact the shop support/admin for help.', shopQrTitle: 'Customer status QR', shopQrHelp: 'Create a QR code for customers to check order status. Public tracking shows only the last four phone digits.', qrCode: 'QR Code', qrDialogTitle: 'Customer tracking QR', qrPrint: 'Print / Save QR Poster', qrStatus: 'Public tracking shows only the last four phone digits.', qrNeedShop: 'The shop ID is not ready yet. Please reopen the QR in a moment.',
       enOrderItems: items => items.map(item => `${item.qty} ${pluralize(item.name, item.qty)}`).join(', ').replace(/, ([^,]*)$/, ' and $1')
     },
     ur: {
-      appTitle: 'دھوبی ڈیسک', title: 'نیا آرڈر', token: 'ٹوکن نمبر', phone: 'گاہک کا موبائل', item: 'آئٹم', chooseItem: 'آئٹم منتخب کریں', qty: 'تعداد', dress: 'لباس', piece: 'سنگل پیس', add: 'شامل کریں', addOrder: 'ٹوکن شامل کریں', addItem: 'آرڈر میں آئٹم شامل کریں', pending: 'زیرِ تکمیل', done: 'مکمل', trash: 'ردی 30 دن', rate: 'ترتیبات', status: '● آف لائن تیار', total: 'کل', ready: 'تیار، واٹس ایپ', resend: 'پیغام دوبارہ کھولیں', back: 'زیرِ تکمیل میں واپس کریں', restore: 'بحال کریں', days: 'دن باقی', remove: 'آئٹم ہٹائیں', emptyPending: 'ابھی کوئی زیرِ تکمیل آرڈر نہیں۔', emptyDone: 'ابھی کوئی مکمل آرڈر نہیں۔', emptyTrash: 'ردی خالی ہے۔', reset: 'پہلے سے طے شدہ ریٹ بحال کریں', confirmReset: 'تمام ریٹ پہلے سے طے شدہ قیمتوں پر بحال کریں؟', newName: 'نئے آئٹم کا نام', price: 'قیمت (روپے)', invalidPhone: 'پاکستان کا درست موبائل نمبر درج کریں (03XXXXXXXXX)۔', invalidPhoneField: 'درست فون نمبر درج کریں، مثلاً 0300 7258736۔', invalidTokenField: 'ایک سے بڑا مکمل ٹوکن نمبر درج کریں۔', invalidItemField: 'براہِ کرم آئٹم منتخب کریں۔', invalidQtyField: 'ایک یا اس سے زیادہ مکمل تعداد درج کریں۔', invalidOrder: 'درست ٹوکن، آئٹم اور تعداد درج کریں۔', added: 'آرڈر شامل ہوگیا۔', addedToken: token => `ٹوکن نمبر ${token} شامل ہوگیا۔`, updatedToken: token => `ٹوکن نمبر ${token} کی تبدیلی محفوظ ہوگئی۔`, addedTokenUr: token => `ٹوکن نمبر ${token} شامل ہوگیا۔`, updatedTokenUr: token => `ٹوکن نمبر ${token} کی تبدیلی محفوظ ہوگئی۔`, restored: 'آرڈر زیرِ تکمیل میں بحال ہوگیا۔', deleted: 'آرڈر 30 دن کے لیے ردی میں منتقل ہوگیا۔', rateAdded: 'نیا ریٹ شامل ہوگیا۔', duplicate: 'یہ ٹوکن نمبر پہلے سے موجود ہے۔', duplicateRate: 'اس نام کا آئٹم پہلے سے موجود ہے۔', updated: 'آرڈر کی تبدیلی محفوظ ہوگئی۔', save: 'محفوظ کریں', edit: 'ترمیم', cancelEdit: 'ترمیم منسوخ کریں', subtitle: 'جوہر ٹاؤن، لاہور • دھوبی ڈیسک', footer: 'کیا آپ دھوبی ڈیسک کی اسپانسرشپ کرنا چاہتے ہیں؟ 0331 7253853', tokenDown: 'ٹوکن کم کریں', tokenUp: 'ٹوکن بڑھائیں', qtyDown: 'تعداد کم کریں', qtyUp: 'تعداد بڑھائیں', clearPhone: 'فون کی تلاش صاف کریں', clearToken: 'ٹوکن کی تلاش صاف کریں', close: 'بند کریں', moveTrash: 'آرڈر ردی میں منتقل کریں', itemName: 'آئٹم کا نام', priceLabel: 'قیمت روپے میں', deleteRate: 'ریٹ حذف کریں', searchPhone: 'فون نمبر', searchToken: 'ٹوکن نمبر', phonePlaceholder: 'فون نمبر تلاش کریں', tokenPlaceholder: 'ٹوکن نمبر تلاش کریں', settings: 'ترتیبات', rates: 'قیمتوں کی فہرست', templates: 'واٹس ایپ پیغامات', template: 'پیغام', active: 'فعال', inactive: 'غیر فعال', preview: 'پیغام کا نمونہ', waNote: 'پیغام واٹس ایپ یا واٹس ایپ بزنس میں کھلے گا۔ پیغام دیکھ کر خود بھیجیں۔', variableItems: 'اشیا', variableToken: 'ٹوکن نمبر', variableTotal: 'کل رقم', variableShop: 'دکان کا نام', languageEnglish: 'انگریزی', languageUrdu: 'اردو', language: 'زبان', orders: 'آرڈرز', addTemplate: 'نیا پیغام شامل کریں', deleteTemplate: 'حذف کریں', saveTemplate: 'پیغام محفوظ کریں', cancelTemplate: 'منسوخ کریں', cannotDeleteLast: 'کم از کم ایک پیغام محفوظ رہنا چاہیے۔', templateLimit: 'زیادہ سے زیادہ 30 پیغامات محفوظ کر سکتے ہیں۔', emptyTemplate: 'محفوظ کرنے سے پہلے پیغام لکھیں۔', shopNameLabel: 'دکان کا نام', shopNamePlaceholder: 'مثلاً المدینہ ڈرائی کلینرز', saveShopName: 'محفوظ کریں', shopSaved: 'دکان کا نام محفوظ ہوگیا۔', shopNameRequired: 'دکان کا نام درج کریں۔', shopAreaLabel: 'علاقہ / لوکیشن', shopAreaPlaceholder: 'مثلاً johar-town', saveShopArea: 'محفوظ کریں', shopAreaSaved: 'علاقہ محفوظ ہوگیا۔', shopAreaRequired: 'درست علاقے کا نام درج کریں۔', suspendedNotice: 'یہ دکان فی الحال غیر فعال ہے۔ مدد کے لیے انتظامیہ سے رابطہ کریں۔', shopQrTitle: 'گاہک کے آرڈر کا کیو آر', shopQrHelp: 'گاہک آرڈر کی حالت دیکھنے کے لیے کیو آر اسکین کر سکتے ہیں۔ عوامی صفحے پر فون کے صرف آخری چار ہندسے دکھتے ہیں۔', qrCode: 'کیو آر کوڈ', qrDialogTitle: 'آرڈر دیکھنے کا کیو آر', qrPrint: 'کیو آر پوسٹر پرنٹ / محفوظ کریں', qrStatus: 'عوامی صفحے پر فون کے صرف آخری چار ہندسے دکھتے ہیں۔', qrNeedShop: 'دکان کا شناختی نمبر ابھی تیار نہیں۔ براہِ کرم کچھ دیر بعد دوبارہ کوشش کریں۔',
+      appTitle: 'دھوبی ڈیسک', title: 'نیا آرڈر', token: 'ٹوکن نمبر', phone: 'گاہک کا موبائل', item: 'آئٹم', chooseItem: 'آئٹم منتخب کریں', qty: 'تعداد', dress: 'لباس', piece: 'سنگل پیس', add: 'شامل کریں', addOrder: 'ٹوکن شامل کریں', addItem: 'آرڈر میں آئٹم شامل کریں', pending: 'زیرِ تکمیل', done: 'مکمل', trash: 'ردی 30 دن', rate: 'ترتیبات', status: '● آف لائن تیار', total: 'کل', ready: 'تیار، واٹس ایپ', resend: 'پیغام دوبارہ کھولیں', back: 'زیرِ تکمیل میں واپس کریں', restore: 'بحال کریں', days: 'دن باقی', remove: 'آئٹم ہٹائیں', emptyPending: 'ابھی کوئی زیرِ تکمیل آرڈر نہیں۔', emptyDone: 'ابھی کوئی مکمل آرڈر نہیں۔', emptyTrash: 'ردی خالی ہے۔', reset: 'پہلے سے طے شدہ ریٹ بحال کریں', confirmReset: 'تمام ریٹ پہلے سے طے شدہ قیمتوں پر بحال کریں؟', newName: 'نئے آئٹم کا نام', price: 'قیمت (روپے)', invalidPhone: 'پاکستان کا درست موبائل نمبر درج کریں (03XXXXXXXXX)۔', invalidPhoneField: 'درست فون نمبر درج کریں، مثلاً 0300 7258736۔', invalidTokenField: 'ایک سے بڑا مکمل ٹوکن نمبر درج کریں۔', invalidItemField: 'براہِ کرم آئٹم منتخب کریں۔', invalidQtyField: 'ایک یا اس سے زیادہ مکمل تعداد درج کریں۔', invalidOrder: 'درست ٹوکن، آئٹم اور تعداد درج کریں۔', added: 'آرڈر شامل ہوگیا۔', addedToken: token => `ٹوکن نمبر ${token} شامل ہوگیا۔`, updatedToken: token => `ٹوکن نمبر ${token} کی تبدیلی محفوظ ہوگئی۔`, addedTokenUr: token => `ٹوکن نمبر ${token} شامل ہوگیا۔`, updatedTokenUr: token => `ٹوکن نمبر ${token} کی تبدیلی محفوظ ہوگئی۔`, restored: 'آرڈر زیرِ تکمیل میں بحال ہوگیا۔', deleted: 'آرڈر 30 دن کے لیے ردی میں منتقل ہوگیا۔', rateAdded: 'نیا ریٹ شامل ہوگیا۔', duplicate: 'یہ ٹوکن نمبر پہلے سے موجود ہے۔', duplicateRate: 'اس نام کا آئٹم پہلے سے موجود ہے۔', updated: 'آرڈر کی تبدیلی محفوظ ہوگئی۔', save: 'محفوظ کریں', edit: 'ترمیم', cancelEdit: 'ترمیم منسوخ کریں', subtitle: 'دھوبی ڈیسک', footer: 'کیا آپ دھوبی ڈیسک کی اسپانسرشپ کرنا چاہتے ہیں؟ 0331 7253853', tokenDown: 'ٹوکن کم کریں', tokenUp: 'ٹوکن بڑھائیں', qtyDown: 'تعداد کم کریں', qtyUp: 'تعداد بڑھائیں', clearPhone: 'فون کی تلاش صاف کریں', clearToken: 'ٹوکن کی تلاش صاف کریں', close: 'بند کریں', moveTrash: 'آرڈر ردی میں منتقل کریں', itemName: 'آئٹم کا نام', priceLabel: 'قیمت روپے میں', deleteRate: 'ریٹ حذف کریں', searchPhone: 'فون نمبر', searchToken: 'ٹوکن نمبر', phonePlaceholder: 'فون نمبر تلاش کریں', tokenPlaceholder: 'ٹوکن نمبر تلاش کریں', settings: 'ترتیبات', rates: 'قیمتوں کی فہرست', templates: 'واٹس ایپ پیغامات', template: 'پیغام', active: 'فعال', inactive: 'غیر فعال', preview: 'پیغام کا نمونہ', waNote: 'پیغام واٹس ایپ یا واٹس ایپ بزنس میں کھلے گا۔ پیغام دیکھ کر خود بھیجیں۔', variableItems: 'اشیا', variableToken: 'ٹوکن نمبر', variableTotal: 'کل رقم', variableShop: 'دکان کا نام', languageEnglish: 'انگریزی', languageUrdu: 'اردو', language: 'زبان', orders: 'آرڈرز', addTemplate: 'نیا پیغام شامل کریں', deleteTemplate: 'حذف کریں', saveTemplate: 'پیغام محفوظ کریں', cancelTemplate: 'منسوخ کریں', cannotDeleteLast: 'کم از کم ایک پیغام محفوظ رہنا چاہیے۔', templateLimit: 'زیادہ سے زیادہ 30 پیغامات محفوظ کر سکتے ہیں۔', emptyTemplate: 'محفوظ کرنے سے پہلے پیغام لکھیں۔', shopNameLabel: 'دکان کا نام', shopNamePlaceholder: 'مثلاً المدینہ ڈرائی کلینرز', saveShopName: 'محفوظ کریں', shopSaved: 'دکان کا نام محفوظ ہوگیا۔', shopNameRequired: 'دکان کا نام درج کریں۔', shopAreaLabel: 'علاقہ / لوکیشن', shopAreaPlaceholder: 'مثلاً johar-town', saveShopArea: 'محفوظ کریں', shopAreaSaved: 'علاقہ محفوظ ہوگیا۔', shopAreaRequired: 'درست علاقے کا نام درج کریں۔', suspendedNotice: 'یہ دکان فی الحال غیر فعال ہے۔ مدد کے لیے انتظامیہ سے رابطہ کریں۔', shopQrTitle: 'گاہک کے آرڈر کا کیو آر', shopQrHelp: 'گاہک آرڈر کی حالت دیکھنے کے لیے کیو آر اسکین کر سکتے ہیں۔ عوامی صفحے پر فون کے صرف آخری چار ہندسے دکھتے ہیں۔', qrCode: 'کیو آر کوڈ', qrDialogTitle: 'آرڈر دیکھنے کا کیو آر', qrPrint: 'کیو آر پوسٹر پرنٹ / محفوظ کریں', qrStatus: 'عوامی صفحے پر فون کے صرف آخری چار ہندسے دکھتے ہیں۔', qrNeedShop: 'دکان کا شناختی نمبر ابھی تیار نہیں۔ براہِ کرم کچھ دیر بعد دوبارہ کوشش کریں۔',
     }
   };
   const $ = id => document.getElementById(id);
@@ -173,6 +173,39 @@
   const requestedShop = params.get('shop');
   const cleanShopName = value => String(value || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
   const normalizeAreaSlug = value => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+  const locationCityName = citySlug => locations.find(city => city.slug === citySlug)?.name || '';
+  const locationAreaName = areaSlug => locations.flatMap(city => city.areas || []).find(area => area.slug === areaSlug)?.name || '';
+  function fillLocationSelect(select, rows, placeholder, selected = '') {
+    if (!select) return;
+    const options = [new Option(placeholder, ''), ...rows.map(row => new Option(row.name, row.slug))];
+    select.replaceChildren(...options); select.value = rows.some(row => row.slug === selected) ? selected : '';
+  }
+  function populateLocationControls() {
+    const cities = locations.map(({ slug, name }) => ({ slug, name }));
+    fillLocationSelect($('register-city'), cities, 'Choose city', shopCitySlug);
+    fillLocationSelect($('shop-city-select'), cities, 'Choose city', shopCitySlug);
+    fillLocationSelect($('onboarding-city'), cities, 'Choose city', requestedCity);
+    updateLocationAreaSelect('register', $('register-city')?.value || shopCitySlug, requestedArea || shopArea);
+    updateLocationAreaSelect('shop', $('shop-city-select')?.value || shopCitySlug, shopArea);
+  }
+  function updateLocationAreaSelect(kind, citySlug, selected = '') {
+    const select = $(kind === 'register' ? 'register-area' : 'shop-area-select');
+    if (!select) return;
+    const city = locations.find(item => item.slug === citySlug), areas = city?.areas || [];
+    fillLocationSelect(select, areas, citySlug ? 'Choose area' : 'Choose city first', selected);
+    if (citySlug) select.add(new Option('Other / My Area', '__custom__'));
+    select.disabled = !citySlug;
+    if (selected && !areas.some(area => area.slug === selected) && selected !== '__custom__') select.value = '__custom__';
+    if (kind === 'register') $('register-custom-area-wrap').hidden = select.value !== '__custom__';
+    else $('shop-custom-area-wrap').hidden = select.value !== '__custom__';
+  }
+  async function loadLocations() {
+    const response = await fetch(`${TRACKING_API}/api/locations`, { cache: 'no-store' });
+    if (!response.ok) throw Error('Locations are unavailable.');
+    const data = await response.json();
+    locations = Array.isArray(data.cities) ? data.cities.filter(city => city && typeof city.slug === 'string' && typeof city.name === 'string').map(city => ({ slug: normalizeAreaSlug(city.slug), name: String(city.name).trim(), areas: Array.isArray(city.areas) ? city.areas.filter(area => area && typeof area.slug === 'string' && typeof area.name === 'string').map(area => ({ slug: normalizeAreaSlug(area.slug), name: String(area.name).trim() })) : [] })) : [];
+    populateLocationControls();
+  }
   const normalizeShopId = value => { const id = String(value || '').trim(); return /^[a-zA-Z0-9_-]{1,90}$/.test(id) ? id : ''; };
   const requestedShopId = normalizeShopId(params.get('shopId'));
   const storedShopId = normalizeShopId(safeRead(KEYS.shopId, ''));
@@ -186,15 +219,19 @@
   function isSponsorValid(config, expectedArea = null, today = localToday()) {
     if (!config || config.active !== true || typeof config.sponsorText !== 'string' || !config.sponsorText.trim()) return false;
     if (expectedArea && config.area !== expectedArea) return false;
+    if (!config.expiryDate) return true;
     if (typeof config.expiryDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(config.expiryDate)) return false;
     const [year, month, day] = config.expiryDate.split('-').map(Number);
     const date = new Date(Date.UTC(year, month - 1, day));
     return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day && today <= config.expiryDate;
   }
   const requestedArea = normalizeAreaSlug(params.get('area'));
-  const storedArea = normalizeAreaSlug(safeRead(KEYS.shopArea, ''));
-  let shopArea = requestedArea || storedArea || 'johar-town';
-  if (requestedArea) localStorage.setItem(KEYS.shopArea, JSON.stringify(shopArea));
+  const requestedCity = normalizeAreaSlug(params.get('city'));
+  const storedArea = normalizeAreaSlug(safeRead(KEYS.areaSlug, '')) || normalizeAreaSlug(safeRead(KEYS.shopArea, ''));
+  let locations = [], shopCitySlug = requestedCity || normalizeAreaSlug(safeRead(KEYS.citySlug, ''));
+  let shopArea = requestedArea || (requestedCity ? '' : storedArea), shopCustomArea = requestedCity ? '' : String(safeRead(KEYS.customArea, '') || '');
+  if (requestedArea || requestedCity) { localStorage.setItem(KEYS.shopArea, JSON.stringify(shopArea)); localStorage.setItem(KEYS.areaSlug, JSON.stringify(shopArea)); localStorage.setItem(KEYS.customArea, JSON.stringify(shopCustomArea)); }
+  if (requestedCity) localStorage.setItem(KEYS.citySlug, JSON.stringify(shopCitySlug));
   const storedShop = cleanShopName(safeRead(KEYS.shop, ''));
   let shopTitle = cleanShopName(requestedShop) || storedShop || 'Your Shop';
   if (cleanShopName(requestedShop)) localStorage.setItem(KEYS.shop, JSON.stringify(shopTitle));
@@ -269,12 +306,11 @@
   }
   const displayItemName = (name, lang = language) => lang === 'ur' ? (URDU_ITEM_NAMES[name] || name) : name;
   const displayShopName = name => name;
-  const URDU_AREA_NAMES = { 'johar-town': 'جوہر ٹاؤن', 'dha-lahore': 'ڈی ایچ اے لاہور', gulberg: 'گلبرگ', 'f-10-islamabad': 'ایف 10 اسلام آباد' };
   function displayAreaName(slug = shopArea) {
-    if (language === 'ur' && URDU_AREA_NAMES[slug]) return URDU_AREA_NAMES[slug];
-    return slug.split('-').map((part, index) => part === 'f' ? 'F' : part === 'dha' ? 'DHA' : part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+    return shopCustomArea || locationAreaName(slug) || slug.split('-').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
   }
-  function shopSubtitle() { return `${displayAreaName()} • ${language === 'ur' ? 'دھوبی ڈیسک' : 'Dhobi Desk'}`; }
+  function currentAreaLabel() { return shopCustomArea || locationAreaName(shopArea) || (shopArea ? displayAreaName(shopArea) : ''); }
+  function shopSubtitle() { const place = currentAreaLabel() || locationCityName(shopCitySlug); return `${[place].filter(Boolean).join('')} • ${language === 'ur' ? 'دھوبی ڈیسک' : 'Dhobi Desk'}`; }
   const displayItems = (items, lang = language) => {
     if (lang !== 'ur') return formatOrderItems(items);
     const lines = (Array.isArray(items) ? items : []).filter(item => item && Number(item.qty) > 0 && item.name).map(item => `${Math.floor(Number(item.qty))} ${displayItemName(item.name, lang)}`);
@@ -309,7 +345,7 @@
       total: Math.max(0, Number(getOrderTotal(order)) || 0)
     });
     return {
-      shopId, shopName: cleanShopName(shopTitle), area: normalizeAreaSlug(shopArea), pro: !!pro,
+      shopId, shopName: cleanShopName(shopTitle), area: normalizeAreaSlug(shopArea || shopCustomArea || locationCityName(shopCitySlug)), pro: !!pro,
       updatedAt: new Date().toISOString(),
       pending: orders.filter(order => order?.status === 'pending').map(publicOrder),
       done: orders.filter(order => order?.status === 'done').map(publicOrder)
@@ -322,7 +358,7 @@
       items: Array.isArray(item.items) ? item.items.slice(0, 50).map(entry => ({ name: String(entry?.name || '').replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 60), qty: Math.max(1, Math.floor(Number(entry?.qty) || 1)) })) : [],
       total: Math.max(0, Number(item.total) || 0)
     }));
-    return { shopId: String(payload.shopId), shopName: cleanShopName(payload.shopName), area: normalizeAreaSlug(payload.area), pro: payload.pro === true, updatedAt: typeof payload.updatedAt === 'string' ? payload.updatedAt.slice(0, 40) : new Date().toISOString(), pending: list(payload.pending), done: list(payload.done) };
+    return { shopId: String(payload.shopId), shopName: cleanShopName(payload.shopName), area: normalizeAreaSlug(payload.area || shopCustomArea || locationCityName(shopCitySlug)), pro: payload.pro === true, updatedAt: typeof payload.updatedAt === 'string' ? payload.updatedAt.slice(0, 40) : new Date().toISOString(), pending: list(payload.pending), done: list(payload.done) };
   }
   const STATUS_QUEUE_KEY = 'dhobi.public.status.queue.v1';
   let statusSyncTimer = null;
@@ -362,7 +398,7 @@
   }
   function enqueueShopProfile() {
     if (!shopId || !validShopIdentity(shopId)) return;
-    const profile = { shopId, shopName: cleanShopName(shopTitle), area: normalizeAreaSlug(shopArea) };
+    const profile = { shopId, shopName: cleanShopName(shopTitle), area: normalizeAreaSlug(shopArea || shopCustomArea) };
     if (!profile.shopName || !profile.area) return;
     try { localStorage.setItem(SHOP_PROFILE_QUEUE_KEY, JSON.stringify(profile)); } catch {}
     if (navigator.onLine) flushShopProfileQueue();
@@ -410,9 +446,9 @@
   function applyAccount(result) {
     const profile = result?.shop;
     if (!profile || !validShopIdentity(profile.shopId || profile.id)) throw Error('The account response is incomplete.');
-    accountShop = profile; shopId = profile.shopId || profile.id; shopTitle = cleanShopName(profile.shopName) || 'Your Shop'; shopArea = normalizeAreaSlug(profile.area) || 'johar-town';
+    accountShop = profile; shopId = profile.shopId || profile.id; shopTitle = cleanShopName(profile.shopName) || 'Your Shop'; shopCitySlug = normalizeAreaSlug(profile.citySlug || ''); shopArea = normalizeAreaSlug(profile.areaSlug || ''); shopCustomArea = String(profile.customArea || (!profile.areaSlug ? profile.area || '' : '')).trim();
     pro = profile.plan === 'pro' && (!profile.subscriptionExpiry || profile.subscriptionExpiry >= localToday()); shopStatus = profile.status === 'suspended' ? 'suspended' : 'active';
-    localStorage.setItem(KEYS.authProfile, JSON.stringify(profile)); localStorage.setItem(KEYS.shopId, JSON.stringify(shopId)); localStorage.setItem(KEYS.shop, JSON.stringify(shopTitle)); localStorage.setItem(KEYS.shopArea, JSON.stringify(shopArea)); localStorage.setItem(KEYS.shopStatus, JSON.stringify(shopStatus));
+    localStorage.setItem(KEYS.authProfile, JSON.stringify(profile)); localStorage.setItem(KEYS.shopId, JSON.stringify(shopId)); localStorage.setItem(KEYS.shop, JSON.stringify(shopTitle)); localStorage.setItem(KEYS.shopArea, JSON.stringify(shopArea || shopCustomArea)); localStorage.setItem(KEYS.citySlug, JSON.stringify(shopCitySlug)); localStorage.setItem(KEYS.areaSlug, JSON.stringify(shopArea)); localStorage.setItem(KEYS.customArea, JSON.stringify(shopCustomArea)); localStorage.setItem(KEYS.shopStatus, JSON.stringify(shopStatus));
     if (result.state) {
       const state = result.state;
       orders = purgeExpired(Array.isArray(state.orders) ? state.orders : []); rates = cleanRates(state.rates || DEFAULT_RATES);
@@ -421,7 +457,7 @@
       language = state.language === 'ur' ? 'ur' : 'en';
       localStorage.setItem(KEYS.orders, JSON.stringify(orders)); localStorage.setItem(KEYS.rates, JSON.stringify(rates)); localStorage.setItem(KEYS.templates, JSON.stringify(templates)); localStorage.setItem(KEYS.language, JSON.stringify(language));
     }
-    $('shopNameInput').value = shopTitle; $('shopAreaInput').value = shopArea; $('account-plan-label').textContent = pro ? 'Dhobi Desk Pro' : (language === 'ur' ? 'مفت اکاؤنٹ' : 'Free plan');
+    $('shopNameInput').value = shopTitle; populateLocationControls(); $('shop-city-select').value = shopCitySlug; updateLocationAreaSelect('shop', shopCitySlug, shopArea || '__custom__'); $('shop-custom-area').value = shopCustomArea; $('account-plan-label').textContent = pro ? 'Dhobi Desk Pro' : (language === 'ur' ? 'مفت اکاؤنٹ' : 'Free plan');
     const expiryDate = profile.subscriptionExpiry || '', daysRemaining = validDay(expiryDate) ? Math.ceil((Date.parse(`${expiryDate}T23:59:59Z`) - Date.now()) / 86400000) : Infinity;
     const reminderKey = `dhobi.pro-reminder.dismissed.v1:${shopId}:${expiryDate}`;
     $('pro-renew-banner').hidden = !(profile.plan === 'pro' && daysRemaining >= 0 && daysRemaining <= 3 && localStorage.getItem(reminderKey) !== '1');
@@ -432,7 +468,7 @@
   function setAccountMode(mode) {
     accountMode = mode; const login = mode === 'login'; $('account-login-form').hidden = !login; $('account-register-form').hidden = login;
     $('account-login-tab').setAttribute('aria-selected', String(login)); $('account-register-tab').setAttribute('aria-selected', String(!login)); $('account-error').textContent = '';
-    if (!login) { if (requestedShop) $('account-register-name').value = cleanShopName(requestedShop); $('account-register-area').value = shopArea; }
+    if (!login) { if (requestedShop) $('account-register-name').value = cleanShopName(requestedShop); populateLocationControls(); $('register-city').value = requestedCity || shopCitySlug; updateLocationAreaSelect('register', $('register-city').value, requestedArea || shopArea || '__custom__'); $('register-custom-area').value = shopCustomArea; }
   }
   function translateAccountGate() {
     document.querySelectorAll('#account-gate [data-en]').forEach(node => { node.textContent = language === 'ur' ? node.dataset.ur : node.dataset.en; });
@@ -458,8 +494,9 @@
     button.disabled = true; $('account-error').textContent = '';
     try {
       const login = mode === 'login';
+      const registerArea = $('register-area').value, registerCustomArea = registerArea === '__custom__' ? $('register-custom-area').value.trim() : '';
       const body = login ? { phone: $('account-login-phone').value, password: $('account-login-password').value } : {
-        shopName: cleanShopName($('account-register-name').value), area: normalizeAreaSlug($('account-register-area').value), phone: $('account-register-phone').value, password: $('account-register-password').value,
+        shopName: cleanShopName($('account-register-name').value), citySlug: $('register-city').value, areaSlug: registerArea === '__custom__' ? '' : registerArea, customArea: registerCustomArea, area: locationAreaName(registerArea) || registerCustomArea, phone: $('account-register-phone').value, password: $('account-register-password').value,
         state: { orders, rates, templates, language }
       };
       const result = await accountRequest(login ? '/api/auth/login' : '/api/auth/register', { method: 'POST', body: JSON.stringify(body), headers: {} });
@@ -470,7 +507,7 @@
   }
   function scheduleCloudSync() {
     if (!accountToken || !accountShop || shopStatus === 'suspended') return;
-    const payload = { orders, rates, templates, language, shopName: cleanShopName(shopTitle), area: normalizeAreaSlug(shopArea) };
+    const payload = { orders, rates, templates, language, shopName: cleanShopName(shopTitle), area: currentAreaLabel(), citySlug: shopCitySlug, areaSlug: shopArea, customArea: shopCustomArea };
     try { localStorage.setItem(KEYS.syncQueue, JSON.stringify(payload)); } catch {}
     if (!navigator.onLine) { setSyncState('Offline'); return; }
     setSyncState('Syncing'); clearTimeout(cloudSyncTimer); cloudSyncTimer = setTimeout(flushCloudSync, 650);
@@ -763,7 +800,7 @@
     $('search-token-label').textContent = t('searchToken'); $('search-token').placeholder = t('tokenPlaceholder'); $('search-token').setAttribute('aria-label', t('searchToken')); $('clear-token').setAttribute('aria-label', t('clearToken'));
     $('rates-title').textContent = t('settings'); $('settings-rates').textContent = t('rates'); $('settings-messages').textContent = t('templates'); $('wa-note').textContent = t('waNote'); $('preview-label').textContent = t('preview');
     $('shop-name-label').textContent = t('shopNameLabel'); $('shopNameInput').placeholder = t('shopNamePlaceholder'); $('shopNameInput').setAttribute('aria-label', t('shopNameLabel')); $('saveShopName').textContent = t('saveShopName');
-    $('shop-area-label').textContent = t('shopAreaLabel'); $('shopAreaInput').placeholder = t('shopAreaPlaceholder'); $('shopAreaInput').setAttribute('aria-label', t('shopAreaLabel')); $('saveShopArea').textContent = t('saveShopArea');
+    $('shop-area-label').textContent = t('shopAreaLabel'); $('shop-city-select').setAttribute('aria-label', t('shopAreaLabel')); $('shop-area-select').setAttribute('aria-label', t('shopAreaLabel')); $('shop-custom-area').placeholder = t('shopAreaPlaceholder'); $('saveShopArea').textContent = t('saveShopArea');
     $('shop-qr-heading').textContent = t('shopQrTitle'); $('shop-qr-help').textContent = t('shopQrHelp'); $('shop-qr-open').textContent = t('qrCode'); $('qr-dialog-title').textContent = t('qrDialogTitle'); $('qr-print').textContent = t('qrPrint');
     $('add-template').textContent = t('addTemplate');
     $('rates-dress').textContent = t('dress'); $('rates-piece').textContent = t('piece'); $('reset-rates').textContent = t('reset'); $('new-name').placeholder = t('newName'); $('new-name').setAttribute('aria-label', t('newName')); $('new-price').placeholder = t('price'); $('new-price').setAttribute('aria-label', t('priceLabel')); $('add-rate').textContent = t('add');
@@ -788,10 +825,10 @@
     showToast(t('shopSaved'));
   }
   function saveShopArea() {
-    const value = normalizeAreaSlug($('shopAreaInput').value);
-    if (!value) { showToast(t('shopAreaRequired')); $('shopAreaInput').focus(); return; }
-    shopArea = value;
-    localStorage.setItem(KEYS.shopArea, JSON.stringify(shopArea));
+    const city = $('shop-city-select').value, selected = $('shop-area-select').value, custom = selected === '__custom__' ? $('shop-custom-area').value.trim().replace(/\s+/g, ' ') : '';
+    if (!city || !selected || (selected === '__custom__' && !custom)) { showToast(t('shopAreaRequired')); (selected === '__custom__' ? $('shop-custom-area') : !city ? $('shop-city-select') : $('shop-area-select')).focus(); return; }
+    shopCitySlug = city; shopArea = selected === '__custom__' ? '' : selected; shopCustomArea = custom;
+    localStorage.setItem(KEYS.shopArea, JSON.stringify(shopArea || shopCustomArea)); localStorage.setItem(KEYS.citySlug, JSON.stringify(shopCitySlug)); localStorage.setItem(KEYS.areaSlug, JSON.stringify(shopArea)); localStorage.setItem(KEYS.customArea, JSON.stringify(shopCustomArea));
     $('shop-subtitle').textContent = shopSubtitle();
     if (!accountToken) { enqueueShopProfile(); enqueuePublicStatus(buildPublicStatusPayload()); }
     scheduleCloudSync();
@@ -869,12 +906,16 @@
   $('search-phone').addEventListener('input', renderSearch); $('search-token').addEventListener('input', renderSearch);
   $('clear-phone').addEventListener('click', () => { $('search-phone').value = ''; renderSearch(); $('search-phone').focus(); });
   $('clear-token').addEventListener('click', () => { $('search-token').value = ''; renderSearch(); $('search-token').focus(); });
-  $('rate-open').addEventListener('click', () => { $('shopNameInput').value = shopTitle; $('shopAreaInput').value = shopArea; setSettingsTab(settingsTab); renderRates(); $('rates-dialog').showModal(); });
+  $('rate-open').addEventListener('click', () => { $('shopNameInput').value = shopTitle; populateLocationControls(); $('shop-city-select').value = shopCitySlug; updateLocationAreaSelect('shop', shopCitySlug, shopArea || '__custom__'); $('shop-custom-area').value = shopCustomArea; setSettingsTab(settingsTab); renderRates(); $('rates-dialog').showModal(); });
   $('shop-qr-open').addEventListener('click', openShopQr);
   $('qr-close').addEventListener('click', () => $('qr-dialog').close()); $('qr-dialog').addEventListener('click', event => { if (event.target === $('qr-dialog')) $('qr-dialog').close(); });
   $('qr-print').addEventListener('click', () => { document.body.classList.add('qr-printing'); window.print(); setTimeout(() => document.body.classList.remove('qr-printing'), 500); });
   $('saveShopName').addEventListener('click', saveShopName);
   $('saveShopArea').addEventListener('click', saveShopArea);
+  $('shop-city-select').addEventListener('change', () => { shopArea = ''; updateLocationAreaSelect('shop', $('shop-city-select').value); });
+  $('shop-area-select').addEventListener('change', () => { $('shop-custom-area-wrap').hidden = $('shop-area-select').value !== '__custom__'; });
+  $('register-city').addEventListener('change', () => updateLocationAreaSelect('register', $('register-city').value));
+  $('register-area').addEventListener('change', () => { $('register-custom-area-wrap').hidden = $('register-area').value !== '__custom__'; });
   $('rates-close').addEventListener('click', () => $('rates-dialog').close()); $('rates-dialog').addEventListener('click', event => { if (event.target === $('rates-dialog')) $('rates-dialog').close(); });
   $('settings-rates').addEventListener('click', () => setSettingsTab('rates')); $('settings-messages').addEventListener('click', () => setSettingsTab('messages'));
   $('rates-dress').addEventListener('click', () => { rateCategory = 'dress'; renderRates(); }); $('rates-piece').addEventListener('click', () => { rateCategory = 'piece'; renderRates(); });
@@ -930,25 +971,28 @@
   }
   async function resolveSponsor() {
     if (pro) return;
+    const cacheKey = (scope, key) => scope === 'national' ? 'dhobi.sponsor.national.v1' : `dhobi.sponsor.${scope}.${key}.v1`;
     try {
-      const response = await fetch(`${TRACKING_API}/api/sponsor?area=${encodeURIComponent(shopArea)}`, { cache: 'no-store' });
+      const params = new URLSearchParams(); if (shopCitySlug) params.set('city', shopCitySlug); if (shopArea) params.set('area', shopArea);
+      const response = await fetch(`${TRACKING_API}/api/sponsor?${params}`, { cache: 'no-store' });
       if (response.ok) {
         const config = await response.json();
         if (config.active === true && isSponsorValid(config, config.area)) {
-          const key = config.area === 'national' ? 'dhobi.sponsor.national.v1' : `dhobi.sponsor.area.${config.area}.v1`;
+          const key = cacheKey(config.scope || 'area', config.scopeKey || config.area || '');
           try { localStorage.setItem(key, JSON.stringify(config)); } catch {}
           setSponsorConfig(config); return;
         }
-        try { localStorage.removeItem('dhobi.sponsor.national.v1'); localStorage.removeItem(`dhobi.sponsor.area.${shopArea}.v1`); } catch {}
+        try { ['national', 'city', 'area'].forEach(scope => localStorage.removeItem(cacheKey(scope, scope === 'national' ? 'national' : scope === 'city' ? shopCitySlug : shopArea))); } catch {}
         setSponsorConfig(null); return;
       }
     } catch {}
-    const national = await fetchSponsorConfig('./sponsors/national.json', 'dhobi.sponsor.national.v1', 'national');
-    if (national) { setSponsorConfig(national); return; }
-    const local = await fetchSponsorConfig(`./sponsors/${shopArea}.json`, `dhobi.sponsor.area.${shopArea}.v1`, shopArea);
-    if (local) { setSponsorConfig(local); return; }
-    const cachedNational = safeRead('dhobi.sponsor.national.v1', null), cachedArea = safeRead(`dhobi.sponsor.area.${shopArea}.v1`, null);
-    setSponsorConfig(isSponsorValid(cachedNational, 'national') ? cachedNational : isSponsorValid(cachedArea, shopArea) ? cachedArea : null);
+    const cached = [
+      shopArea && safeRead(cacheKey('area', shopArea), null),
+      shopCitySlug && safeRead(cacheKey('city', shopCitySlug), null),
+      safeRead(cacheKey('national', 'national'), null)
+    ];
+    const valid = cached.find(config => isSponsorValid(config) && (!config.scope || config.scope === 'area' || config.scope === 'city' || config.scope === 'national') && (!config.scopeKey || (config.scope === 'area' ? config.scopeKey === shopArea : config.scope === 'city' ? config.scopeKey === shopCitySlug : config.scopeKey === 'national')));
+    setSponsorConfig(valid || null);
   }
   async function initializeRegisteredShop() {
     enqueuePublicStatus(buildPublicStatusPayload());
@@ -976,8 +1020,7 @@
   const cachedShop = shopId && cachedShopDirectory?.shops.find(shop => shop.id === shopId);
   if (cachedShop) applyRegisteredShop(cachedShop);
   $('item').value = rates[category][0]?.name || ''; setNextToken(); renderItems(); renderLanguage();
-  setAccountMode('login'); initializeAccount().catch(() => { $('account-gate').hidden = false; });
-  resolveSponsor().catch(() => setSponsorConfig(null));
+  loadLocations().catch(() => { locations = []; populateLocationControls(); }).finally(() => { setAccountMode('login'); initializeAccount().catch(() => { $('account-gate').hidden = false; }); resolveSponsor().catch(() => setSponsorConfig(null)); });
   requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(revealFirstOrderRow, 220)));
 
     window.LaundryApp = { normalizePhone, displayPhone, pluralize, formatOrderItems, computeTotal, purgeExpired, renderTemplate, makeMessage, messageFor: makeMessage, isSponsorValid, buildPublicStatusPayload, DEFAULT_RATES, DEFAULT_TEMPLATES, WORDS, params: { pro, shopTitle, shopArea, shopId, shopStatus } };

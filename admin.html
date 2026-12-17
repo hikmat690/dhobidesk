@@ -17,6 +17,8 @@
 .password-reset-button{display:block;margin-top:6px;padding:4px 8px;border:1px solid #dce8e1;border-radius:7px;background:#fff;color:#0f6848;font-size:10px;font-weight:700;cursor:pointer}.password-reset-button:hover{background:#e8f5ee}.password-reset-button:focus-visible{outline:3px solid #70c49d;outline-offset:2px}.password-reset-entry{display:flex;gap:8px}.password-reset-entry input{min-width:0;flex:1}.password-reset-entry button{padding:0 14px;border:1px solid #dce8e1;border-radius:10px;background:#f7faf8;color:#0f6848;font-weight:700}.admin-dialog .actions button:disabled{opacity:.5;cursor:not-allowed}
 #central-sponsor-list table{width:max-content;min-width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;text-align:left}#central-sponsor-list th,#central-sponsor-list td{padding:14px 18px;border-bottom:1px solid #e5e7eb;vertical-align:middle}#central-sponsor-list th:not(:last-child),#central-sponsor-list td:not(:last-child){border-right:1px solid #e7eee9}#central-sponsor-list th{background:#f8fafc;color:#75847b;font-size:11px;letter-spacing:.05em;white-space:nowrap}#central-sponsor-list tbody tr{transition:background-color .15s ease}#central-sponsor-list tbody tr:hover{background:#f8fbf9}#central-sponsor-list td:nth-child(1),#central-sponsor-list td:nth-child(3),#central-sponsor-list td:nth-child(5){white-space:nowrap}#central-sponsor-list td:nth-child(2){white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.45;color:#111827}#central-sponsor-list td:nth-child(3){font-variant-numeric:tabular-nums}#central-sponsor-list td:nth-child(4){white-space:normal;overflow-wrap:anywhere;color:#4b5563}#central-sponsor-list .sponsor-actions{display:flex;align-items:center;gap:8px;white-space:nowrap}#central-sponsor-list .sponsor-actions button{flex:none}#central-sponsor-list .plan-badge{white-space:nowrap}#central-sponsor-list .plan-badge.pro{background:#e7f7ed;color:#147345}#central-sponsor-list .plan-badge.suspended{background:#fff0f0;color:#c23b3b}#central-sponsor-list .plan-badge:not(.pro):not(.suspended){background:#eef2ef;color:#63736a}
 .central-sponsor-list th,.central-sponsor-list td{padding:14px 16px}.central-sponsor-list td:nth-child(2){min-width:240px;white-space:normal;overflow-wrap:anywhere}.central-sponsor-list .shop-actions{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.location-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}.location-form{display:grid;gap:8px;align-content:start;padding:16px;border:1px solid #e3ebe6;border-radius:14px;background:#f9fbfa}.location-form>label,.sponsor-scope-action>label{font-size:12px;font-weight:750;color:#43574d}.location-form input,.location-form select,.sponsor-scope-action select{min-width:0;border:1px solid #dce6e0;border-radius:9px;background:#fff;padding:10px 11px;color:#263b31}.location-input-row{display:flex;gap:8px}.location-input-row input{flex:1}.location-input-row button{flex:none}.locations-list{display:grid;gap:12px;margin-top:20px}.location-card{padding:16px;border:1px solid #e3ebe6;border-radius:13px;background:#fff}.location-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.location-card-heading strong{font-size:15px}.location-slug{color:#819188;font:600 11px ui-monospace,Consolas,monospace}.location-delete,.area-pill button{border:1px solid #f0d9d6;background:#fff8f7;color:#a84038}.location-areas{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.area-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 8px 6px 11px;border:1px solid #dce8e1;border-radius:999px;background:#f5faf7;color:#405449;font-size:12px}.area-pill button{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;font-weight:800}.location-empty{margin-top:12px;color:#85938b;font-size:12px}.sponsor-create-actions{align-items:flex-end;flex-wrap:wrap;gap:12px}.sponsor-scope-action{display:grid;gap:6px}.sponsor-scope-action>div{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.sponsor-scope-action select{max-width:170px}.sponsor-scope-action button{width:auto;padding:9px 12px;border-radius:9px;font-size:11px}.sponsor-scope-action button:disabled{opacity:.5;cursor:not-allowed}.central-sponsor-list td:nth-child(1),.central-sponsor-list td:nth-child(3),.central-sponsor-list td:nth-child(5){white-space:nowrap}
+@media(max-width:680px){.location-form-grid{grid-template-columns:1fr}.location-card{padding:13px}.sponsor-create-actions{display:grid;grid-template-columns:1fr}.sponsor-scope-action>div{align-items:stretch}.sponsor-scope-action select,.sponsor-scope-action button{flex:1;max-width:none}}
 </style>
 </head>
 <body>
@@ -39,6 +41,7 @@
       <p class="nav-caption">WORKSPACE</p>
       <nav class="admin-nav">
         <button type="button" class="nav-link active" data-view-link="shops" aria-current="page"><span>▤</span> Registered shops</button>
+        <button type="button" class="nav-link" data-view-link="locations"><span>⌖</span> Cities &amp; Areas</button>
         <button type="button" class="nav-link" data-view-link="ads"><span>◈</span> Sponsor ads</button>
         <button type="button" class="nav-link" data-view-link="onboarding"><span>↗</span> Shop onboarding</button>
         <button type="button" class="nav-link" data-view-link="settings"><span>⚙</span> Settings</button>
@@ -60,19 +63,26 @@
         <section class="dashboard-card" id="shops-directory" aria-labelledby="shops-title">
           <div class="card-heading"><div><h2 id="shops-title">Registered shops</h2><p>Accounts, subscription status, and usage metrics synced from Dhobi Desk.</p></div><button id="refresh-dashboard" type="button" class="primary compact">Refresh</button></div>
           <div class="directory-tools"><label class="search-box" for="shops-search"><span>⌕</span><input id="shops-search" type="search" placeholder="Search shop, area or phone" aria-label="Search shop, area or phone"></label></div>
-          <div class="shops-table-wrap"><table id="shops-table"><thead><tr><th>SHOP NAME</th><th>AREA</th><th>OWNER WHATSAPP</th><th>PASSWORD</th><th>PLAN</th><th>SUBSCRIPTION</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="central-shops-rows"><tr><td class="shop-empty" colspan="8">Sign in to load accounts.</td></tr></tbody></table></div>
+          <div class="shops-table-wrap"><table id="shops-table"><thead><tr><th>SHOP NAME</th><th>CITY / AREA</th><th>OWNER WHATSAPP</th><th>PASSWORD</th><th>PLAN</th><th>SUBSCRIPTION</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="central-shops-rows"><tr><td class="shop-empty" colspan="8">Sign in to load accounts.</td></tr></tbody></table></div>
           <p id="central-shops-status" class="status" role="status"></p>
+        </section>
+      </section>
+      <section class="admin-view" id="admin-view-locations" data-admin-view="locations" hidden>
+        <section class="dashboard-card form-card location-manager"><div class="card-heading"><div><h2>Cities &amp; Areas</h2><p>Manage the locations shops and sponsor ads can select.</p></div></div>
+          <div class="location-form-grid"><form id="city-form" class="location-form"><label for="city-name">City name</label><div class="location-input-row"><input id="city-name" maxlength="80" placeholder="e.g. Lahore" required><button class="primary compact" type="submit">+ Add City</button></div></form>
+            <form id="area-form" class="location-form"><label for="area-city">City</label><select id="area-city" required><option value="">Choose a city</option></select><label for="area-name">Area name</label><div class="location-input-row"><input id="area-name" maxlength="80" placeholder="e.g. Johar Town" required><button class="primary compact" type="submit">+ Add Area</button></div></form></div>
+          <p id="locations-status" class="status" role="status"></p><div id="locations-list" class="locations-list"><p class="empty-state">Loading locations…</p></div>
         </section>
       </section>
       <section class="admin-view" id="admin-view-ads" data-admin-view="ads" hidden>
         <section class="dashboard-card form-card"><div class="card-heading"><div><h2>Sponsor ads</h2><p>Manage paid national and local placements.</p></div></div>
-          <div class="actions sponsor-create-actions"><button id="add-national-ad" class="primary" type="button">+ Add National Ad</button><button id="add-local-ad" type="button">+ Add Local Area Ad</button></div>
+          <div class="actions sponsor-create-actions"><button id="add-national-ad" class="primary" type="button">+ Add National Ad</button><div class="sponsor-scope-action"><label for="city-ad-city">City ad</label><div><select id="city-ad-city"><option value="">Choose city</option></select><button id="add-city-ad" type="button">+ Add City Ad</button></div></div><div class="sponsor-scope-action"><label for="area-ad-city">Local area ad</label><div><select id="area-ad-city" aria-label="Choose city"><option value="">Choose city</option></select><select id="area-ad-area" aria-label="Choose area" disabled><option value="">Choose area</option></select><button id="add-local-ad" type="button">+ Add Local Area Ad</button></div></div></div>
           <p id="ad-status" class="status" role="status"></p><div id="central-sponsor-list" class="shops-table-wrap central-sponsor-list"></div>
         </section>
       </section>
       <section class="admin-view" id="admin-view-onboarding" data-admin-view="onboarding" hidden>
         <section class="dashboard-card form-card"><div class="card-heading"><div><h2>Shop onboarding link</h2><p>Create a ready-to-share setup link for a shop.</p></div></div>
-          <div class="form-grid"><div class="field"><label for="shop-name">Shop name</label><input id="shop-name" placeholder="Shop name"></div><div class="field"><label for="shop-area">Area slug</label><input id="shop-area" value="johar-town" placeholder="johar-town"></div><div class="field full"><label for="base-url">App base URL</label><input id="base-url" inputmode="url"></div><div class="field full"><label for="onboarding-link">Ready-to-share link</label><input id="onboarding-link" class="code" readonly></div></div>
+          <div class="form-grid"><div class="field"><label for="shop-name">Shop name</label><input id="shop-name" placeholder="Shop name"></div><div class="field"><label for="onboarding-city">City</label><select id="onboarding-city"><option value="">Choose city</option></select></div><div class="field"><label for="onboarding-area">Area</label><select id="onboarding-area" disabled><option value="">Choose area</option></select></div><div class="field full"><label for="base-url">App base URL</label><input id="base-url" inputmode="url"></div><div class="field full"><label for="onboarding-link">Ready-to-share link</label><input id="onboarding-link" class="code" readonly></div></div>
           <div class="actions"><button id="copy-link" class="primary" type="button" disabled>Copy onboarding link</button><button id="send-link-whatsapp" type="button" disabled>Send on WhatsApp</button></div><p id="link-status" class="status" role="status"></p>
         </section>
       </section>
@@ -85,27 +95,28 @@
     </main>
   </div>
 <dialog id="sponsor-dialog" class="admin-dialog" aria-labelledby="sponsor-dialog-title"><form id="sponsor-form" class="dialog-content" novalidate><header class="dialog-heading"><div><p class="eyebrow">SPONSOR AD</p><h2 id="sponsor-dialog-title">Add sponsor ad</h2></div><button id="sponsor-dialog-close" type="button" class="icon-button" aria-label="Close">×</button></header>
-  <fieldset class="field scope-field"><legend>Target scope</legend><div class="radios"><label><input type="radio" name="scope" value="local" checked> Local area ad</label><label><input type="radio" name="scope" value="national"> National ad (all shops)</label></div></fieldset>
-  <div class="form-grid"><div class="field" id="area-field"><label for="area">Area slug</label><input id="area" value="johar-town" maxlength="80" placeholder="johar-town" autocomplete="off"><small class="hint">Lowercase words separated by hyphens.</small></div><div class="field"><label for="expiry">Expiry date</label><input id="expiry" type="date"></div><div class="field full"><div class="quick"><button type="button" data-days="30">+30 days</button><button type="button" data-days="90">+90 days</button><button type="button" data-year="1">+1 year</button></div></div>
+  <fieldset class="field scope-field"><legend>Target scope</legend><div class="radios"><label><input type="radio" name="scope" value="area" checked> Local area ad</label><label><input type="radio" name="scope" value="city"> City ad</label><label><input type="radio" name="scope" value="national"> National ad (all shops)</label></div></fieldset>
+  <div class="form-grid"><div class="field" id="sponsor-city-field"><label for="sponsor-city">City</label><select id="sponsor-city" required><option value="">Choose city</option></select></div><div class="field" id="sponsor-area-field"><label for="sponsor-area">Area</label><select id="sponsor-area" required disabled><option value="">Choose area</option></select></div><div class="field"><label for="expiry">Expiry date</label><input id="expiry" type="date"><small class="hint">Leave blank for no expiry.</small></div><div class="field full"><div class="quick"><button type="button" data-days="30">+30 days</button><button type="button" data-days="90">+90 days</button><button type="button" data-year="1">+1 year</button></div></div>
     <div class="field full"><label for="sponsor-text">Sponsor ad line (English)</label><input id="sponsor-text" maxlength="70" placeholder="Your business offer in one short line"><div class="counter"><span>Keep it to one short line</span><span id="counter">0 / 70 characters · 0 words</span></div></div><div class="field full"><label for="payment-ref">Payment verification note</label><input id="payment-ref" maxlength="160" placeholder="Payment reference · internal note"></div><div class="field full"><label class="check-label"><input id="active" type="checkbox" checked> Active (paid)</label><small class="hint">Turn off to pause this sponsor config.</small></div></div>
   <h3>Customer message preview</h3><div id="preview" class="preview">Order ready. The sponsor line will appear here.</div><div class="actions"><button class="primary" id="save-sponsor" type="submit">Save sponsor</button><button id="cancel-sponsor" type="button">Cancel</button></div><p id="sponsor-form-status" class="status" role="status"></p></form></dialog>
 <dialog id="shop-form-dialog" class="admin-dialog" aria-labelledby="shop-form-title"><form id="shop-form" class="dialog-content" novalidate><header class="dialog-heading"><div><p class="eyebrow">SHOP PROFILE</p><h2 id="shop-form-title">Add shop</h2></div><button id="shop-form-close" type="button" class="icon-button" aria-label="Close">×</button></header><input id="shop-id" type="hidden"><div class="form-grid"><div class="field"><label for="directory-shop-name">Shop name</label><input id="directory-shop-name" maxlength="60" required placeholder="Shop name"></div><div class="field"><label for="directory-area">Area slug</label><input id="directory-area" maxlength="80" required placeholder="johar-town"></div><div class="field"><label for="directory-whatsapp">Shopkeeper WhatsApp number</label><input id="directory-whatsapp" type="tel" inputmode="tel" required placeholder="03001234567"></div><div class="field"><label for="directory-plan">Plan</label><select id="directory-plan"><option value="free">Free · With ads</option><option value="pro">Pro · Ad-free</option></select></div><div class="field"><label for="directory-status">Account status</label><select id="directory-status"><option value="active">Active</option><option value="suspended">Suspended</option></select></div><div class="field full"><label for="directory-notes">Internal note</label><input id="directory-notes" maxlength="240" placeholder="Optional note"></div></div><p class="form-hint">Pro term length and payment reference are managed through Upgrade or Renew after saving.</p><div class="actions"><button class="primary" id="save-shop" type="submit">Add shop</button><button id="cancel-shop-edit" type="button" class="hidden">Cancel edit</button></div><p id="shop-form-status" class="status" role="status"></p></form></dialog>
 <dialog id="subscription-dialog" class="subscription-dialog" aria-labelledby="subscription-title"><form id="subscription-form" class="subscription-sheet" novalidate><header class="sheet-head"><div><p class="eyebrow">SHOP SUBSCRIPTION</p><h2 id="subscription-title">Set Pro subscription</h2></div><button id="subscription-close" type="button" aria-label="Close">×</button></header><p id="subscription-shop" class="subscription-shop"></p><div class="field"><label for="subscription-start">Starts on</label><input id="subscription-start" type="date" required></div><fieldset class="field duration-field"><legend>Duration</legend><div class="duration-options"><button type="button" data-subscription-days="30" aria-pressed="true">30 days</button><button type="button" data-subscription-days="90" aria-pressed="false">90 days</button><button type="button" data-subscription-days="180" aria-pressed="false">180 days</button><button type="button" data-subscription-year="1" aria-pressed="false">1 year</button><button type="button" data-subscription-custom aria-pressed="false">Custom date</button></div></fieldset><div class="field"><label for="subscription-expiry">Expires on</label><input id="subscription-expiry" type="date" required></div><p class="subscription-note">Renewing early adds the selected duration after the current expiry. After expiry, Pro ends and Free with ads applies automatically.</p><div class="field"><label for="subscription-payment">Payment reference / note <span class="hint">(optional)</span></label><input id="subscription-payment" maxlength="160" placeholder="e.g., Rs 800 received via JazzCash"></div><p id="subscription-error" class="status" role="alert"></p><div class="actions"><button id="subscription-cancel" type="button">Cancel</button><button class="primary" id="subscription-save" type="submit">Save subscription</button></div></form></dialog>
 <dialog id="admin-qr-dialog" class="admin-qr-dialog"><div class="admin-qr-sheet"><header class="sheet-head"><h2 id="admin-qr-title">Shop QR Code</h2><button id="admin-qr-close" type="button" aria-label="Close">×</button></header><div id="admin-qr-image" class="admin-qr-image"></div><p id="admin-qr-url" class="admin-qr-url"></p><div class="actions"><button id="admin-qr-print" type="button" class="primary">Print / Save QR Poster</button></div></div></dialog>
+<dialog id="location-dialog" class="admin-dialog" aria-labelledby="location-dialog-title"><form id="location-form" class="dialog-content" novalidate><header class="dialog-heading"><div><p class="eyebrow">SHOP LOCATION</p><h2 id="location-dialog-title">Edit shop location</h2></div><button id="location-dialog-close" type="button" class="icon-button" aria-label="Close">×</button></header><input id="location-shop-id" type="hidden"><div class="form-grid"><div class="field"><label for="location-city">City</label><select id="location-city" required><option value="">Choose city</option></select></div><div class="field"><label for="location-area">Area</label><select id="location-area" required disabled><option value="">Choose area</option></select></div><div class="field full" id="location-custom-field" hidden><label for="location-custom">Custom area name</label><input id="location-custom" maxlength="80" placeholder="Enter area name"></div></div><p id="location-form-status" class="status" role="status"></p><div class="actions"><button id="location-cancel" type="button">Cancel</button><button id="location-save" type="submit" class="primary">Save location</button></div></form></dialog>
 <dialog id="password-reset-dialog" class="admin-dialog" aria-labelledby="password-reset-title"><form id="password-reset-form" class="dialog-content" novalidate><header class="dialog-heading"><div><p class="eyebrow">ACCOUNT ACCESS</p><h2 id="password-reset-title">Set a new password</h2></div><button id="password-reset-close" type="button" class="icon-button" aria-label="Close">×</button></header><p id="password-reset-shop" class="form-hint"></p><input id="password-reset-shop-id" type="hidden"><div class="field"><label for="password-reset-value">New temporary password</label><div class="password-reset-entry"><input id="password-reset-value" type="text" minlength="8" maxlength="128" autocomplete="new-password" required aria-describedby="password-reset-help"><button id="password-reset-generate" type="button">Generate</button></div><small id="password-reset-help" class="hint">At least 8 characters. This value is shown only in this open window.</small></div><p class="form-hint">The previous password cannot be recovered. Saving replaces it; only a secure hash is stored.</p><p id="password-reset-status" class="status" role="status" aria-live="polite"></p><div class="actions"><button id="password-reset-cancel" type="button">Cancel</button><button id="password-reset-copy" type="button" disabled>Copy new password</button><button id="password-reset-save" class="primary" type="submit">Save new password</button></div></form></dialog>
 <script src="./qr.js"></script>
 <script>
 (() => {
   'use strict';
   const $ = id => document.getElementById(id), SHOP_KEY = 'dhobi.admin.shops.v1', SESSION = 'dhobi.admin.unlocked.v1', SESSION_EXPIRY = 'dhobi.admin.session.expiry.v1', PROFILE_API = 'https://dhobidesk-tracking.hikmatwazir222.workers.dev';
-  let shops = [], autoShops = [], editingShopId = '', centralShops = [], centralSponsors = [], sponsorEditingScope = '';
+  let shops = [], autoShops = [], editingShopId = '', centralShops = [], centralSponsors = [], sponsorEditingScope = null, locations = [], editingLocationShopId = '';
   const slug = value => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
   const scope = () => document.querySelector('input[name="scope"]:checked').value;
   const setStatus = (id, message, error = false) => { $(id).textContent = message; $(id).style.color = error ? 'var(--red)' : 'var(--green)'; };
-  function buildConfig() { const area = scope() === 'national' ? 'national' : slug($('area').value); return { area, active: $('active').checked, sponsorText: $('sponsor-text').value.trim().replace(/[\r\n]+/g, ' '), expiryDate: $('expiry').value, paymentRef: $('payment-ref').value.trim().slice(0, 160) }; }
-  function update() { const text = $('sponsor-text').value.trim().replace(/[\r\n]+/g, ' '), words = text ? text.split(/\s+/).length : 0; $('counter').textContent = `${text.length} / 70 characters · ${words} words`; $('area-field').classList.toggle('hidden', scope() === 'national'); $('preview').textContent = `Assalam-o-Alaikum! Your order is ready.\n{items}\nToken #{token} · Total: Rs {total}\n${text || '[Sponsor line]'}`; }
+  function buildConfig() { const kind = scope(), scopeKey = kind === 'national' ? 'national' : kind === 'city' ? $('sponsor-city').value : $('sponsor-area').value; return { scope: kind, scopeKey, active: $('active').checked, sponsorText: $('sponsor-text').value.trim().replace(/[\r\n]+/g, ' '), expiryDate: $('expiry').value, paymentRef: $('payment-ref').value.trim().slice(0, 160) }; }
+  function update() { const text = $('sponsor-text').value.trim().replace(/[\r\n]+/g, ' '), words = text ? text.split(/\s+/).length : 0, kind = scope(); $('counter').textContent = `${text.length} / 70 characters · ${words} words`; $('sponsor-city-field').classList.toggle('hidden', kind === 'national'); $('sponsor-area-field').classList.toggle('hidden', kind !== 'area'); $('sponsor-city').required = kind !== 'national'; $('sponsor-area').required = kind === 'area'; $('preview').textContent = `Assalam-o-Alaikum! Your order is ready.\n{items}\nToken #{token} · Total: Rs {total}\n${text || '[Sponsor line]'}`; }
   async function copy(text, target) { try { await navigator.clipboard.writeText(text); setStatus(target, 'Copied to clipboard.'); } catch { setStatus(target, 'Clipboard access is unavailable in this browser.', true); } }
-  function makeOnboardingLink() { try { const base = new URL($('base-url').value.trim()), shopName = cleanShopName($('shop-name').value), area = slug($('shop-area').value); base.search = ''; base.hash = ''; if (shopName) base.searchParams.set('shop', shopName); if (area) base.searchParams.set('area', area); $('onboarding-link').value = base.href; } catch { $('onboarding-link').value = ''; } const canShare = !!cleanShopName($('shop-name').value) && !!$('onboarding-link').value; $('copy-link').disabled = !canShare; $('send-link-whatsapp').disabled = !canShare; }
+  function makeOnboardingLink() { try { const base = new URL($('base-url').value.trim()), shopName = cleanShopName($('shop-name').value), city = $('onboarding-city').value, area = $('onboarding-area').value; base.search = ''; base.hash = ''; if (shopName) base.searchParams.set('shop', shopName); if (city) base.searchParams.set('city', city); if (area) base.searchParams.set('area', area); $('onboarding-link').value = base.href; } catch { $('onboarding-link').value = ''; } const canShare = !!cleanShopName($('shop-name').value) && !!$('onboarding-link').value; $('copy-link').disabled = !canShare; $('send-link-whatsapp').disabled = !canShare; }
   const cleanShopName = value => String(value || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
   const normalizePhone = value => { const digits = String(value || '').replace(/\D/g, ''); if (/^03\d{9}$/.test(digits)) return `92${digits.slice(1)}`; if (/^923\d{9}$/.test(digits)) return digits; return null; };
   const formatPhone = value => { const digits = String(value || '').replace(/\D/g, '').replace(/^92/, '0'); return digits.length === 11 ? `${digits.slice(0,4)} ${digits.slice(4)}` : value; };
@@ -159,13 +170,13 @@
   }
   function appUrlForShop(shop) {
     const url = new URL('./index.html', location.href); url.search = ''; url.hash = '';
-    url.searchParams.set('shopId', shop.id); url.searchParams.set('shop', shop.shopName); url.searchParams.set('area', shop.area); url.searchParams.set('pro', isProActive(shop) ? '1' : '0');
+    url.searchParams.set('shopId', shop.id); if (shop.shopName) url.searchParams.set('shop', shop.shopName); if (shop.citySlug) url.searchParams.set('city', shop.citySlug); if (shop.areaSlug) url.searchParams.set('area', shop.areaSlug);
     return url.href;
   }
   function onboardingUrlForShop(shop) {
     let base; try { base = new URL($('base-url').value.trim()); } catch { base = new URL('./', location.href); }
     const url = new URL('./index.html', base); url.search = ''; url.hash = '';
-    url.searchParams.set('shopId', shop.id); url.searchParams.set('shop', shop.shopName); url.searchParams.set('area', shop.area); url.searchParams.set('pro', isProActive(shop) ? '1' : '0');
+    url.searchParams.set('shopId', shop.id); if (shop.shopName) url.searchParams.set('shop', shop.shopName); if (shop.citySlug) url.searchParams.set('city', shop.citySlug); if (shop.areaSlug) url.searchParams.set('area', shop.areaSlug);
     return url.href;
   }
   function openDirectoryQr(shop) {
@@ -327,6 +338,7 @@
   }
   const adminViewLabels = {
     shops: ['Registered shops', 'Manage shops, plans, and renewals from one place.'],
+    locations: ['Cities & Areas', 'Manage the locations shops and sponsor ads can select.'],
     ads: ['Sponsor ads', 'Configure local and national sponsor placements.'],
     onboarding: ['Shop onboarding', 'Create a ready-to-share setup link for a shop.'],
     settings: ['Settings', 'Support, payment information, and data export.']
@@ -342,6 +354,7 @@
     $('admin-page-title').textContent = adminViewLabels[name][0];
     $('admin-page-subtitle').textContent = adminViewLabels[name][1];
     if (name === 'shops') loadCentralDashboard();
+    if (['locations','ads','onboarding'].includes(name)) loadLocations().catch(error => { if (name === 'locations') setStatus('locations-status', error.message, true); });
   }
   async function centralApi(path, options = {}) {
     const response = await fetch(`${PROFILE_API}${path}`, { ...options, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sessionStorage.getItem(SESSION) || ''}`, ...(options.headers || {}) } });
@@ -349,6 +362,63 @@
     if (response.status === 401) { logout(); throw Error(body.error || 'Admin session expired. Sign in again.'); }
     if (!response.ok) throw Error(body.error || `Request failed (${response.status}).`);
     return body;
+  }
+  const findCity = citySlug => locations.find(city => city.slug === citySlug);
+  const findArea = areaSlug => locations.flatMap(city => city.areas || []).find(area => area.slug === areaSlug);
+  function setOptions(select, rows, placeholder, selected = '') {
+    if (!select) return;
+    select.replaceChildren(new Option(placeholder, ''), ...rows.map(row => new Option(row.name, row.slug)));
+    select.value = rows.some(row => row.slug === selected) ? selected : '';
+  }
+  function updateAreaOptions(citySelect, areaSelect, selected = '') {
+    const city = findCity(citySelect?.value), areas = city?.areas || [];
+    setOptions(areaSelect, areas, city ? 'Choose area' : 'Choose city first', selected);
+    if (areaSelect?.id === 'location-area' && city) areaSelect.add(new Option('Other / My Area', '__custom__'));
+    if (areaSelect) areaSelect.disabled = !city;
+  }
+  function renderLocationOptions() {
+    const cities = locations.map(({ slug, name }) => ({ slug, name }));
+    ['area-city','city-ad-city','area-ad-city','onboarding-city','sponsor-city','location-city'].forEach(id => setOptions($(id), cities, 'Choose city'));
+    updateAreaOptions($('area-ad-city'), $('area-ad-area'));
+    updateAreaOptions($('sponsor-city'), $('sponsor-area'));
+    updateAreaOptions($('onboarding-city'), $('onboarding-area'));
+    updateAreaOptions($('location-city'), $('location-area'));
+  }
+  function renderLocations() {
+    const host = $('locations-list'); if (!host) return; host.replaceChildren();
+    if (!locations.length) { const empty = document.createElement('p'); empty.className = 'empty-state'; empty.textContent = 'No cities yet. Add a city to start managing shop locations.'; host.append(empty); return; }
+    locations.forEach(city => {
+      const card = document.createElement('article'); card.className = 'location-card';
+      const heading = document.createElement('div'); heading.className = 'location-card-heading';
+      const identity = document.createElement('div'), name = document.createElement('strong'), key = document.createElement('span'); name.textContent = city.name; key.className = 'location-slug'; key.textContent = city.slug; identity.append(name, key);
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'location-delete'; remove.dataset.locationAction = 'delete-city'; remove.dataset.slug = city.slug; remove.textContent = 'Delete City'; heading.append(identity, remove); card.append(heading);
+      const list = document.createElement('div'); list.className = 'location-areas';
+      (city.areas || []).forEach(area => { const pill = document.createElement('span'); pill.className = 'area-pill'; const label = document.createElement('span'); label.textContent = area.name; const areaKey = document.createElement('small'); areaKey.className = 'location-slug'; areaKey.textContent = area.slug; const del = document.createElement('button'); del.type = 'button'; del.dataset.locationAction = 'delete-area'; del.dataset.slug = area.slug; del.setAttribute('aria-label', `Delete ${area.name}`); del.textContent = '×'; pill.append(label, areaKey, del); list.append(pill); });
+      card.append(list); if (!(city.areas || []).length) { const empty = document.createElement('p'); empty.className = 'location-empty'; empty.textContent = 'No areas added yet.'; card.append(empty); } host.append(card);
+    });
+  }
+  async function loadLocations() {
+    const response = await fetch(`${PROFILE_API}/api/locations`, { cache: 'no-store' }), data = await response.json().catch(() => ({}));
+    if (!response.ok) throw Error(data.error || 'Could not load cities and areas.');
+    locations = Array.isArray(data.cities) ? data.cities.filter(city => city && typeof city.slug === 'string' && typeof city.name === 'string').map(city => ({ slug: slug(city.slug), name: String(city.name).trim(), areas: Array.isArray(city.areas) ? city.areas.filter(area => area && typeof area.slug === 'string' && typeof area.name === 'string').map(area => ({ slug: slug(area.slug), city_slug: slug(city.slug), name: String(area.name).trim() })) : [] })) : [];
+    renderLocationOptions(); renderLocations(); if (centralShops.length) renderCentralShops(); if (centralSponsors.length) renderCentralSponsors(); return locations;
+  }
+  async function saveCity(event) {
+    event.preventDefault(); const name = $('city-name').value.trim(); if (!name) return;
+    try { await centralApi('/api/admin/city/save', { method: 'POST', body: JSON.stringify({ name }) }); $('city-name').value = ''; await loadLocations(); setStatus('locations-status', 'City saved.'); }
+    catch (error) { setStatus('locations-status', error.message, true); }
+  }
+  async function saveArea(event) {
+    event.preventDefault(); const city_slug = $('area-city').value, name = $('area-name').value.trim(); if (!city_slug || !name) return;
+    try { await centralApi('/api/admin/area/save', { method: 'POST', body: JSON.stringify({ city_slug, name }) }); $('area-name').value = ''; await loadLocations(); $('area-city').value = city_slug; setStatus('locations-status', 'Area saved.'); }
+    catch (error) { setStatus('locations-status', error.message, true); }
+  }
+  async function deleteLocation(event) {
+    const button = event.target.closest('[data-location-action]'); if (!button) return;
+    const isCity = button.dataset.locationAction === 'delete-city', label = isCity ? 'this city and all its areas' : 'this area';
+    if (!confirm(`Delete ${label}? Shops will keep their current location text.`)) return;
+    try { await centralApi(`/api/admin/${isCity ? 'city' : 'area'}/${encodeURIComponent(button.dataset.slug)}`, { method: 'DELETE' }); await loadLocations(); setStatus('locations-status', `${isCity ? 'City' : 'Area'} deleted.`); }
+    catch (error) { setStatus('locations-status', error.message, true); }
   }
   const relativeTime = value => { const elapsed = Math.max(0, Date.now() - Date.parse(value || '')); if (!Number.isFinite(elapsed)) return '—'; const minutes = Math.floor(elapsed / 60000); if (minutes < 1) return 'Just now'; if (minutes < 60) return `${minutes}m ago`; const hours = Math.floor(minutes / 60); if (hours < 24) return `${hours}h ago`; const days = Math.floor(hours / 24); return days === 1 ? 'Yesterday' : `${days}d ago`; };
   function renderCentralShops() {
@@ -358,7 +428,7 @@
     if (!rows.length) { const cell = document.createElement('td'); cell.colSpan = 8; cell.className = 'shop-empty'; cell.textContent = centralShops.length ? 'No shops match this search.' : 'No shop accounts registered yet.'; const row = document.createElement('tr'); row.append(cell); host.append(row); return; }
     rows.forEach(shop => {
       const row = document.createElement('tr'); const shopCell = document.createElement('td'); const name = document.createElement('strong'); name.textContent = shop.shopName; const meta = document.createElement('small'); meta.textContent = `Last active ${relativeTime(shop.lastActiveAt)}`; const usage = document.createElement('small'); usage.textContent = `Orders ${shop.todayOrders || 0} today / ${shop.totalOrders || 0} total · WhatsApp ${shop.todayWhatsappClicks || 0} today / ${shop.totalWhatsappClicks || 0} total`; shopCell.append(name, meta, usage);
-      const areaCell = document.createElement('td'); areaCell.textContent = shop.area;
+      const areaCell = document.createElement('td'); areaCell.textContent = [findCity(shop.citySlug)?.name, findArea(shop.areaSlug)?.name || shop.area].filter(Boolean).join(' / '); if (shop.customArea) { const custom = document.createElement('small'); custom.className = 'custom-area-badge'; custom.textContent = `Custom: ${shop.customArea}`; areaCell.append(document.createElement('br'), custom); }
       const phoneCell = document.createElement('td'); const wa = document.createElement('a'); wa.href = `https://wa.me/${encodeURIComponent(shop.phone)}`; wa.target = '_blank'; wa.rel = 'noopener noreferrer'; wa.textContent = formatPhone(shop.phone); wa.className = 'owner-wa'; phoneCell.append(wa);
       const passwordCell = document.createElement('td'); passwordCell.className = 'password-cell'; const passwordMask = document.createElement('span'); passwordMask.textContent = '••••••••'; passwordMask.setAttribute('aria-label', 'Password is stored securely and cannot be viewed'); const passwordHelp = document.createElement('small'); passwordHelp.textContent = 'Securely hashed'; const resetPassword = document.createElement('button'); resetPassword.type = 'button'; resetPassword.dataset.centralAction = 'password'; resetPassword.dataset.shopId = shop.id; resetPassword.className = 'password-reset-button'; resetPassword.textContent = 'Reset'; resetPassword.setAttribute('aria-label', `Set a new password for ${shop.shopName}`); passwordCell.append(passwordMask, passwordHelp, resetPassword);
       const planCell = document.createElement('td'); const badge = document.createElement('span'); badge.className = `plan-badge${shop.plan === 'pro' ? ' pro' : ''}`; badge.textContent = shop.plan === 'pro' ? 'PRO' : 'FREE'; planCell.append(badge);
@@ -370,19 +440,34 @@
       const year = document.createElement('button'); year.type = 'button'; year.dataset.centralAction = 'renewYear'; year.dataset.shopId = shop.id; year.textContent = '+1y'; actions.append(year);
       const free = document.createElement('button'); free.type = 'button'; free.dataset.centralAction = 'free'; free.dataset.shopId = shop.id; free.textContent = 'Free'; actions.append(free);
       const status = document.createElement('button'); status.type = 'button'; status.dataset.centralAction = shop.status === 'suspended' ? 'activate' : 'suspend'; status.dataset.shopId = shop.id; status.className = shop.status === 'suspended' ? 'activate' : 'suspend'; status.textContent = shop.status === 'suspended' ? 'Activate' : 'Suspend'; actions.append(status);
-      const statusCell = document.createElement('td'); const stateBadge = document.createElement('span'); stateBadge.className = `plan-badge${shop.status === 'suspended' ? ' suspended' : ''}`; stateBadge.textContent = shop.status === 'suspended' ? 'Suspended' : 'Active'; statusCell.append(stateBadge, actions);
+      const locationEdit = document.createElement('button'); locationEdit.type = 'button'; locationEdit.dataset.centralAction = 'location'; locationEdit.dataset.shopId = shop.id; locationEdit.textContent = 'Edit Location'; actions.append(locationEdit);
+      const statusCell = document.createElement('td'); const stateBadge = document.createElement('span'); stateBadge.className = `plan-badge${shop.status === 'suspended' ? ' suspended' : ''}`; stateBadge.textContent = shop.status === 'suspended' ? 'Suspended' : 'Active'; statusCell.append(stateBadge);
       row.append(shopCell, areaCell, phoneCell, passwordCell, planCell, expiryCell, statusCell, actions); host.append(row);
     });
+  }
+  function openShopLocation(shopId) {
+    const shop = centralShops.find(item => item.id === shopId); if (!shop) return;
+    editingLocationShopId = shopId; $('location-shop-id').value = shopId; $('location-city').value = shop.citySlug || ''; updateAreaOptions($('location-city'), $('location-area'), shop.areaSlug || '');
+    $('location-area').value = shop.areaSlug || (shop.customArea ? '__custom__' : '');
+    if (shop.customArea && !$('location-area').querySelector('option[value="__custom__"]')) $('location-area').add(new Option('Other / My Area', '__custom__'));
+    $('location-custom-field').hidden = $('location-area').value !== '__custom__'; $('location-custom').value = shop.customArea || ''; $('location-form-status').textContent = ''; $('location-dialog').showModal();
+  }
+  async function saveShopLocation(event) {
+    event.preventDefault(); const citySlug = $('location-city').value, areaSlug = $('location-area').value, customArea = areaSlug === '__custom__' ? $('location-custom').value.trim() : '';
+    try {
+      await centralApi('/api/admin/shop/location', { method: 'POST', body: JSON.stringify({ shop_id: editingLocationShopId, city_slug: citySlug, area_slug: areaSlug === '__custom__' ? '' : areaSlug, custom_area: customArea }) });
+      $('location-dialog').close(); setStatus('central-shops-status', 'Shop location updated.'); await loadCentralDashboard();
+    } catch (error) { setStatus('location-form-status', error.message, true); }
   }
   function renderCentralSponsors() {
     const host = $('central-sponsor-list'); if (!host) return; host.replaceChildren(); const table = document.createElement('table'); table.innerHTML = '<colgroup><col style="width:145px"><col style="width:300px"><col style="width:130px"><col style="width:205px"><col style="width:110px"><col style="width:250px"></colgroup><thead><tr><th scope="col">SCOPE</th><th scope="col">SPONSOR MESSAGE</th><th scope="col">EXPIRY</th><th scope="col">PAYMENT NOTE</th><th scope="col">STATUS</th><th scope="col">ACTIONS</th></tr></thead>'; const body = document.createElement('tbody');
     centralSponsors.forEach(item => {
-      const row = document.createElement('tr'), scopeCell = document.createElement('td'), scopeBadge = document.createElement('span'); scopeBadge.className = 'plan-badge'; scopeBadge.textContent = item.scope === 'national' ? 'NATIONAL' : `AREA: ${item.scope}`; scopeCell.append(scopeBadge);
+      const kind = item.scope || 'area', key = item.scopeKey || (kind === 'national' ? 'national' : item.scope), row = document.createElement('tr'), scopeCell = document.createElement('td'), scopeBadge = document.createElement('span'); scopeBadge.className = 'plan-badge'; scopeBadge.textContent = kind === 'national' ? 'NATIONAL' : kind === 'city' ? `CITY: ${key}` : `AREA: ${key}`; scopeCell.append(scopeBadge);
       const message = document.createElement('td'); message.textContent = item.sponsorText || '—'; const expiry = document.createElement('td'); expiry.textContent = item.expiryDate || '—'; const payment = document.createElement('td'); payment.textContent = item.paymentNote || '—';
       const status = document.createElement('td'), badge = document.createElement('span'), expired = item.expiryDate && item.expiryDate < localDay(); badge.className = `plan-badge ${expired ? 'suspended' : item.active ? 'pro' : ''}`; badge.textContent = expired ? 'EXPIRED' : item.active ? 'ACTIVE' : 'OFF'; status.append(badge);
-      const actions = document.createElement('td'), actionButtons = document.createElement('div'); actionButtons.className = 'shop-actions sponsor-actions'; const toggle = document.createElement('button'); toggle.type = 'button'; toggle.dataset.sponsorAction = 'toggle'; toggle.dataset.scope = item.scope; toggle.textContent = item.active ? 'ON' : 'OFF'; toggle.setAttribute('aria-pressed', String(item.active)); actionButtons.append(toggle);
-      const edit = document.createElement('button'); edit.type = 'button'; edit.dataset.sponsorAction = 'edit'; edit.dataset.scope = item.scope; edit.textContent = 'Edit'; actionButtons.append(edit);
-      const del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.dataset.sponsorAction = 'delete'; del.dataset.scope = item.scope; del.textContent = 'Delete'; actionButtons.append(del); actions.append(actionButtons);
+      const actions = document.createElement('td'), actionButtons = document.createElement('div'); actionButtons.className = 'shop-actions sponsor-actions'; const toggle = document.createElement('button'); toggle.type = 'button'; toggle.dataset.sponsorAction = 'toggle'; toggle.dataset.scope = kind; toggle.dataset.scopeKey = key; toggle.textContent = item.active ? 'ON' : 'OFF'; toggle.setAttribute('aria-pressed', String(item.active)); actionButtons.append(toggle);
+      const edit = document.createElement('button'); edit.type = 'button'; edit.dataset.sponsorAction = 'edit'; edit.dataset.scope = kind; edit.dataset.scopeKey = key; edit.textContent = 'Edit'; actionButtons.append(edit);
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.dataset.sponsorAction = 'delete'; del.dataset.scope = kind; del.dataset.scopeKey = key; del.textContent = 'Delete'; actionButtons.append(del); actions.append(actionButtons);
       row.append(scopeCell, message, expiry, payment, status, actions); body.append(row);
     });
     if (!centralSponsors.length) { const row = document.createElement('tr'), cell = document.createElement('td'); cell.colSpan = 6; cell.className = 'shop-empty'; cell.textContent = 'No sponsors configured yet.'; row.append(cell); body.append(row); }
@@ -447,29 +532,32 @@
   }
   async function saveCentralSponsor() {
     try {
-      const config = buildConfig(), scopeKey = scope() === 'national' ? 'national' : slug($('area').value);
-      if (!scopeKey) throw Error('Enter a valid area slug.');
-      if (!validDay(config.expiryDate) || (config.active && !config.sponsorText)) throw Error('Enter an expiry date and sponsor line before saving an active ad.');
-      await centralApi('/api/admin/sponsor/save', { method: 'POST', body: JSON.stringify({ scope: scopeKey, active: config.active, sponsorText: config.sponsorText, expiryDate: config.expiryDate, paymentNote: config.paymentRef }) });
-      if (sponsorEditingScope && sponsorEditingScope !== scopeKey) await centralApi(`/api/admin/sponsor/${encodeURIComponent(sponsorEditingScope)}`, { method: 'DELETE' });
-      $('sponsor-dialog').close(); sponsorEditingScope = ''; setStatus('ad-status', 'Sponsor saved. Changes apply to free shops immediately.'); await loadCentralDashboard();
+      const config = buildConfig();
+      if (!config.scopeKey) throw Error('Choose a target city or area.');
+      if ((config.expiryDate && !validDay(config.expiryDate)) || (config.active && !config.sponsorText)) throw Error('Enter a valid expiry date and sponsor line before saving an active ad.');
+      await centralApi('/api/admin/sponsor/save', { method: 'POST', body: JSON.stringify({ scope: config.scope, scopeKey: config.scopeKey, active: config.active, sponsorText: config.sponsorText, expiryDate: config.expiryDate, paymentNote: config.paymentRef }) });
+      if (sponsorEditingScope && (sponsorEditingScope.scope !== config.scope || sponsorEditingScope.key !== config.scopeKey)) await centralApi(`/api/admin/sponsor/${encodeURIComponent(sponsorEditingScope.scope)}/${encodeURIComponent(sponsorEditingScope.key)}`, { method: 'DELETE' });
+      $('sponsor-dialog').close(); sponsorEditingScope = null; setStatus('ad-status', 'Sponsor saved. Changes apply to free shops immediately.'); await loadCentralDashboard();
     } catch (error) { setStatus('sponsor-form-status', error.message, true); }
   }
-  function openSponsorForm(targetScope, item = null) {
-    sponsorEditingScope = item?.scope || ''; $('sponsor-dialog-title').textContent = item ? 'Edit sponsor ad' : targetScope === 'national' ? 'Add national ad' : 'Add local area ad';
-    document.querySelector(`input[name="scope"][value="${targetScope === 'national' ? 'national' : 'local'}"]`).checked = true;
-    $('area').value = item && item.scope !== 'national' ? item.scope : 'johar-town'; $('sponsor-text').value = item?.sponsorText || ''; $('expiry').value = item?.expiryDate || shiftDay(localDay(), 30); $('payment-ref').value = item?.paymentNote || ''; $('active').checked = item ? item.active : true; $('sponsor-form-status').textContent = ''; update(); $('sponsor-dialog').showModal();
+  function openSponsorForm(targetScope, item = null, selectedKey = '') {
+    const kind = item?.scope || targetScope; sponsorEditingScope = item ? { scope: item.scope || 'area', key: item.scopeKey || item.scope } : null; $('sponsor-dialog-title').textContent = item ? 'Edit sponsor ad' : kind === 'national' ? 'Add national ad' : kind === 'city' ? 'Add city ad' : 'Add local area ad';
+    document.querySelector(`input[name="scope"][value="${kind}"]`).checked = true;
+    const key = item?.scopeKey || selectedKey;
+    if (kind === 'city') $('sponsor-city').value = key;
+    if (kind === 'area') { const area = findArea(key), citySlug = area?.city_slug || locations.find(city => city.areas.some(row => row.slug === key))?.slug || ''; $('sponsor-city').value = citySlug; updateAreaOptions($('sponsor-city'), $('sponsor-area'), key); if (key && !area) { $('sponsor-area').add(new Option(key, key)); $('sponsor-area').value = key; } }
+    $('sponsor-text').value = item?.sponsorText || ''; $('expiry').value = item?.expiryDate || ''; $('payment-ref').value = item?.paymentNote || ''; $('active').checked = item ? item.active : true; $('sponsor-form-status').textContent = ''; update(); $('sponsor-dialog').showModal();
   }
-  async function changeSponsor(scopeKey, action) {
-    const item = centralSponsors.find(sponsor => sponsor.scope === scopeKey); if (!item) return;
-    if (action === 'edit') { openSponsorForm(scopeKey === 'national' ? 'national' : 'local', item); return; }
+  async function changeSponsor(scopeType, scopeKey, action) {
+    const item = centralSponsors.find(sponsor => (sponsor.scope || 'area') === scopeType && (sponsor.scopeKey || sponsor.scope) === scopeKey); if (!item) return;
+    if (action === 'edit') { openSponsorForm(scopeType, item); return; }
     if (action === 'delete') {
       if (!confirm('Are you sure you want to delete this sponsor ad? It will be removed immediately from Free shops and WhatsApp messages.')) return;
-      try { await centralApi(`/api/admin/sponsor/${encodeURIComponent(scopeKey)}`, { method: 'DELETE' }); setStatus('ad-status', 'Sponsor deleted.'); await loadCentralDashboard(); }
+      try { await centralApi(`/api/admin/sponsor/${encodeURIComponent(scopeType)}/${encodeURIComponent(scopeKey)}`, { method: 'DELETE' }); setStatus('ad-status', 'Sponsor deleted.'); await loadCentralDashboard(); }
       catch (error) { setStatus('ad-status', error.message, true); }
       return;
     }
-    try { await centralApi('/api/admin/sponsor/save', { method: 'POST', body: JSON.stringify({ scope: scopeKey, active: !item.active, sponsorText: item.sponsorText || '', expiryDate: item.expiryDate, paymentNote: item.paymentNote || '' }) }); await loadCentralDashboard(); setStatus('ad-status', `Sponsor turned ${item.active ? 'off' : 'on'}.`); }
+    try { await centralApi('/api/admin/sponsor/save', { method: 'POST', body: JSON.stringify({ scope: scopeType, scopeKey, active: !item.active, sponsorText: item.sponsorText || '', expiryDate: item.expiryDate || '', paymentNote: item.paymentNote || '' }) }); await loadCentralDashboard(); setStatus('ad-status', `Sponsor turned ${item.active ? 'off' : 'on'}.`); }
     catch (error) { setStatus('ad-status', error.message, true); }
   }
   function revealAdmin() {
@@ -511,7 +599,7 @@
   else { sessionStorage.removeItem(SESSION); sessionStorage.removeItem(SESSION_EXPIRY); keepAdminLocked(); }
   document.querySelectorAll('[data-view-link]').forEach(link => link.addEventListener('click', () => setAdminView(link.dataset.viewLink)));
   $('shops-search').addEventListener('input', renderCentralShops); $('refresh-dashboard').addEventListener('click', loadCentralDashboard);
-  $('central-shops-rows').addEventListener('click', event => { const button = event.target.closest('[data-central-action]'); if (!button) return; if (button.dataset.centralAction === 'password') openPasswordReset(button.dataset.shopId); else updateCentralShop(button.dataset.shopId, button.dataset.centralAction); });
+  $('central-shops-rows').addEventListener('click', event => { const button = event.target.closest('[data-central-action]'); if (!button) return; if (button.dataset.centralAction === 'password') openPasswordReset(button.dataset.shopId); else if (button.dataset.centralAction === 'location') openShopLocation(button.dataset.shopId); else updateCentralShop(button.dataset.shopId, button.dataset.centralAction); });
   $('password-reset-form').addEventListener('submit', savePasswordReset); $('password-reset-generate').addEventListener('click', generateTemporaryPassword); $('password-reset-copy').addEventListener('click', copyResetPassword);
   $('password-reset-close').addEventListener('click', () => { $('password-reset-dialog').close(); clearPasswordReset(); }); $('password-reset-cancel').addEventListener('click', () => { $('password-reset-dialog').close(); clearPasswordReset(); });
   $('password-reset-dialog').addEventListener('click', event => { if (event.target === $('password-reset-dialog')) { $('password-reset-dialog').close(); clearPasswordReset(); } });
@@ -519,18 +607,19 @@
   $('shop-form-close').addEventListener('click', () => $('shop-form-dialog').close());
   $('shop-form-dialog').addEventListener('click', event => { if (event.target === $('shop-form-dialog')) $('shop-form-dialog').close(); });
   document.querySelectorAll('input[name="scope"]').forEach(input => input.addEventListener('change', update));
-  ['area','sponsor-text','expiry','payment-ref','active'].forEach(id => $(id).addEventListener('input', update));
-  $('area').addEventListener('change', () => { $('area').value = slug($('area').value); update(); });
+  ['sponsor-text','expiry','payment-ref','active'].forEach(id => $(id).addEventListener('input', update));
+  $('sponsor-area').addEventListener('change', update);
   document.querySelectorAll('[data-days],[data-year]').forEach(button => button.addEventListener('click', () => { const d = new Date(); if (button.dataset.year) d.setFullYear(d.getFullYear() + Number(button.dataset.year)); else d.setDate(d.getDate() + Number(button.dataset.days)); $('expiry').value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; update(); }));
   $('add-national-ad').addEventListener('click', () => openSponsorForm('national'));
-  $('add-local-ad').addEventListener('click', () => openSponsorForm('local'));
+  $('add-city-ad').addEventListener('click', () => $('city-ad-city').value ? openSponsorForm('city', null, $('city-ad-city').value) : setStatus('ad-status', 'Choose a city first.', true));
+  $('add-local-ad').addEventListener('click', () => $('area-ad-area').value ? openSponsorForm('area', null, $('area-ad-area').value) : setStatus('ad-status', 'Choose a city and area first.', true));
   $('sponsor-form').addEventListener('submit', event => { event.preventDefault(); saveCentralSponsor(); });
   $('sponsor-dialog-close').addEventListener('click', () => $('sponsor-dialog').close()); $('cancel-sponsor').addEventListener('click', () => $('sponsor-dialog').close());
   $('sponsor-dialog').addEventListener('click', event => { if (event.target === $('sponsor-dialog')) $('sponsor-dialog').close(); });
-  $('central-sponsor-list').addEventListener('click', event => { const button = event.target.closest('[data-sponsor-action]'); if (button) changeSponsor(button.dataset.scope, button.dataset.sponsorAction); });
+  $('central-sponsor-list').addEventListener('click', event => { const button = event.target.closest('[data-sponsor-action]'); if (button) changeSponsor(button.dataset.scope, button.dataset.scopeKey, button.dataset.sponsorAction); });
   localStorage.removeItem('dhobi.admin.github.v1');
   $('export-shops-backup').addEventListener('click', async () => { try { const data = await centralApi('/api/admin/dashboard'); const file = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), shops: data.shops || [] }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(file), link = document.createElement('a'); link.href = url; link.download = 'dhobi-desk-shops-backup.json'; link.click(); URL.revokeObjectURL(url); setStatus('settings-status', 'Shop backup downloaded.'); } catch (error) { setStatus('settings-status', error.message, true); } });
-  $('base-url').value = new URL('./', location.href).href; ['shop-name','shop-area','base-url'].forEach(id => $(id).addEventListener('input', makeOnboardingLink)); makeOnboardingLink(); $('copy-link').addEventListener('click', () => $('onboarding-link').value && cleanShopName($('shop-name').value) ? copy($('onboarding-link').value, 'link-status') : setStatus('link-status', 'Enter a shop name and a valid app URL.', true));
+  $('base-url').value = new URL('./', location.href).href; makeOnboardingLink(); $('copy-link').addEventListener('click', () => $('onboarding-link').value && cleanShopName($('shop-name').value) ? copy($('onboarding-link').value, 'link-status') : setStatus('link-status', 'Enter a shop name and a valid app URL.', true));
   $('send-link-whatsapp').addEventListener('click', () => { const link = $('onboarding-link').value; if (!link || !cleanShopName($('shop-name').value)) return; const message = `Assalam-o-Alaikum! Dhobi Desk par apni shop setup karne ke liye yeh link open karein: ${link}`; window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer'); });
   $('shop-form').addEventListener('submit', saveShop); $('cancel-shop-edit').addEventListener('click', clearShopForm);
   document.querySelectorAll('[data-subscription-days],[data-subscription-year],[data-subscription-custom]').forEach(button => button.addEventListener('click', () => {
@@ -544,6 +633,14 @@
   $('subscription-start').addEventListener('change', () => { if (durationMode.days || durationMode.year) $('subscription-expiry').value = expiryForStart($('subscription-start').value); });
   $('subscription-expiry').addEventListener('input', () => { durationMode = {}; setDurationSelection(document.querySelector('[data-subscription-custom]')); });
   $('subscription-form').addEventListener('submit', saveSubscription);
+  $('city-form').addEventListener('submit', saveCity); $('area-form').addEventListener('submit', saveArea); $('locations-list').addEventListener('click', deleteLocation);
+  $('area-city').addEventListener('change', () => $('area-name').focus());
+  $('area-ad-city').addEventListener('change', () => updateAreaOptions($('area-ad-city'), $('area-ad-area')));
+  $('sponsor-city').addEventListener('change', update); $('sponsor-city').addEventListener('change', () => updateAreaOptions($('sponsor-city'), $('sponsor-area')));
+  $('onboarding-city').addEventListener('change', () => { updateAreaOptions($('onboarding-city'), $('onboarding-area')); makeOnboardingLink(); }); $('onboarding-area').addEventListener('change', makeOnboardingLink);
+  $('shop-name').addEventListener('input', makeOnboardingLink); $('base-url').addEventListener('input', makeOnboardingLink);
+  $('location-city').addEventListener('change', () => { updateAreaOptions($('location-city'), $('location-area')); $('location-custom-field').hidden = true; }); $('location-area').addEventListener('change', () => { $('location-custom-field').hidden = $('location-area').value !== '__custom__'; });
+  $('location-form').addEventListener('submit', saveShopLocation); $('location-dialog-close').addEventListener('click', () => $('location-dialog').close()); $('location-cancel').addEventListener('click', () => $('location-dialog').close()); $('location-dialog').addEventListener('click', event => { if (event.target === $('location-dialog')) $('location-dialog').close(); });
   $('subscription-close').addEventListener('click', () => $('subscription-dialog').close());
   $('subscription-cancel').addEventListener('click', () => $('subscription-dialog').close());
   $('subscription-dialog').addEventListener('click', event => { if (event.target === $('subscription-dialog')) $('subscription-dialog').close(); });

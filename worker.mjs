@@ -6,7 +6,7 @@ const DEFAULT_RATES = { dress: [], piece: [] };
 const DEFAULT_TEMPLATES = [{ text: 'Assalam o Alaikum! Aapka order tayyar hai. {items} Token #{token}. Kul raqam Rs {total}. Shukriya, {shop}', textUr: 'السلام علیکم! آپ کا آرڈر تیار ہے۔ {اشیا}، ٹوکن نمبر {ٹوکن}۔ کل رقم {رقم} روپے۔ شکریہ، {دکان}', active: true }];
 
 const json = (value, status = 200, origin = '') => {
-  const headers = new Headers({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Shop-Key', 'Access-Control-Max-Age': '86400', Vary: 'Origin' });
+  const headers = new Headers({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Shop-Key', 'Access-Control-Max-Age': '86400', Vary: 'Origin' });
   if (origin) headers.set('Access-Control-Allow-Origin', origin);
   return new Response(JSON.stringify(value), { status, headers });
 };
@@ -84,7 +84,23 @@ async function bodyJson(request) {
   if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) throw Object.assign(Error('Request body is too large'), { status: 413 });
   try { return JSON.parse(raw); } catch { throw Object.assign(Error('Invalid JSON'), { status: 400 }); }
 }
-const safeShop = row => ({ id: row.shop_id, shopId: row.shop_id, phone: row.phone, shopName: row.shop_name, area: row.area, plan: row.plan, status: row.status, subscriptionExpiry: row.subscription_expiry, paymentNote: row.payment_note || '', createdAt: row.created_at, lastActiveAt: row.last_active_at });
+const safeShop = row => ({ id: row.shop_id, shopId: row.shop_id, phone: row.phone, shopName: row.shop_name, area: row.area, citySlug: row.city_slug || '', areaSlug: row.area_slug || '', customArea: row.custom_area || '', plan: row.plan, status: row.status, subscriptionExpiry: row.subscription_expiry, paymentNote: row.payment_note || '', createdAt: row.created_at, lastActiveAt: row.last_active_at });
+const safeLocation = row => ({ slug: row.slug, name: row.name });
+async function resolveLocation(env, body, fallback = {}) {
+  const hasDynamicFields = ['citySlug', 'areaSlug', 'customArea'].some(key => Object.hasOwn(body || {}, key));
+  if (!hasDynamicFields) return { citySlug: fallback.city_slug || '', areaSlug: fallback.area_slug || '', customArea: fallback.custom_area || '', area: slug(body?.area) || fallback.area || '' };
+  const citySlug = slug(body.citySlug), areaSlug = slug(body.areaSlug), customArea = text(body.customArea, 80).replace(/\s+/g, ' ');
+  // Keep older signed-in accounts usable until their shopkeeper chooses a D1-managed location.
+  if (!citySlug && !(fallback.city_slug || '') && !areaSlug && !customArea) return { citySlug: '', areaSlug: '', customArea: '', area: slug(body?.area) || fallback.area || '' };
+  let city = null, area = null;
+  if (citySlug) city = await env.DB.prepare('SELECT slug, name FROM cities WHERE slug=?1').bind(citySlug).first();
+  if (!city) throw Object.assign(Error('Choose a valid city.'), { status: 400 });
+  if (areaSlug) {
+    area = await env.DB.prepare('SELECT slug, city_slug, name FROM areas WHERE slug=?1 AND city_slug=?2').bind(areaSlug, citySlug).first();
+    if (!area) throw Object.assign(Error('Choose a valid area for this city.'), { status: 400 });
+  } else if (!customArea) throw Object.assign(Error('Choose an area or enter your custom area.'), { status: 400 });
+  return { citySlug, areaSlug, customArea, area: customArea || area?.name || '' };
+}
 async function getShop(request, env) {
   const token = await readToken(request, env.ADMIN_SESSION_SECRET || '');
   if (!token || token.scope !== 'shop' || !token.sub) return null;
@@ -131,14 +147,54 @@ export async function handleRequest(request, env) {
   const url = new URL(request.url), path = url.pathname;
   try {
     if (path === '/api/health' && request.method === 'GET') return json({ ok: true, service: 'Dhobi Desk' }, 200, origin);
+    if (path === '/api/locations' && request.method === 'GET') {
+      const cityRows = await env.DB.prepare('SELECT slug,name FROM cities ORDER BY name COLLATE NOCASE').all();
+      const areaRows = await env.DB.prepare('SELECT slug,city_slug,name FROM areas ORDER BY name COLLATE NOCASE').all();
+      const areasByCity = new Map();
+      for (const area of areaRows.results || []) { const list = areasByCity.get(area.city_slug) || []; list.push({ slug: area.slug, name: area.name }); areasByCity.set(area.city_slug, list); }
+      return json({ cities: (cityRows.results || []).map(city => ({ slug: city.slug, name: city.name, areas: areasByCity.get(city.slug) || [] })) }, 200, origin);
+    }
+    if (path === '/api/admin/city/save' && request.method === 'POST') {
+      if (!await getAdmin(request, env)) return json({ error: 'Admin access required.' }, 401, origin);
+      const body = await bodyJson(request), name = text(body.name, 80).replace(/\s+/g, ' '), citySlug = slug(body.slug || name);
+      if (!name || !citySlug) return json({ error: 'Enter a valid city name.' }, 400, origin);
+      await env.DB.prepare('INSERT INTO cities (slug,name) VALUES (?1,?2) ON CONFLICT(slug) DO UPDATE SET name=excluded.name').bind(citySlug, name).run();
+      return json({ ok: true, city: { slug: citySlug, name } }, 200, origin);
+    }
+    const cityMatch = path.match(/^\/api\/admin\/city\/([A-Za-z0-9_-]{1,80})\/?$/);
+    if (cityMatch && request.method === 'DELETE') {
+      if (!await getAdmin(request, env)) return json({ error: 'Admin access required.' }, 401, origin);
+      const citySlug = slug(decodeURIComponent(cityMatch[1])), city = await env.DB.prepare('SELECT slug FROM cities WHERE slug=?1').bind(citySlug).first();
+      if (!city) return json({ error: 'City not found.' }, 404, origin);
+      await env.DB.batch([env.DB.prepare('DELETE FROM areas WHERE city_slug=?1').bind(citySlug), env.DB.prepare('DELETE FROM cities WHERE slug=?1').bind(citySlug)]);
+      return json({ ok: true, deleted: citySlug }, 200, origin);
+    }
+    if (path === '/api/admin/area/save' && request.method === 'POST') {
+      if (!await getAdmin(request, env)) return json({ error: 'Admin access required.' }, 401, origin);
+      const body = await bodyJson(request), citySlug = slug(body.city_slug || body.citySlug), name = text(body.name, 80).replace(/\s+/g, ' '), areaSlug = slug(body.slug || `${citySlug}-${slug(name)}`);
+      if (!citySlug || !name || !areaSlug) return json({ error: 'Enter a valid area and city.' }, 400, origin);
+      if (!await env.DB.prepare('SELECT slug FROM cities WHERE slug=?1').bind(citySlug).first()) return json({ error: 'City not found.' }, 404, origin);
+      await env.DB.prepare('INSERT INTO areas (slug,city_slug,name) VALUES (?1,?2,?3) ON CONFLICT(slug) DO UPDATE SET city_slug=excluded.city_slug,name=excluded.name').bind(areaSlug, citySlug, name).run();
+      return json({ ok: true, area: { slug: areaSlug, city_slug: citySlug, name } }, 200, origin);
+    }
+    const areaMatch = path.match(/^\/api\/admin\/area\/([A-Za-z0-9_-]{1,80})\/?$/);
+    if (areaMatch && request.method === 'DELETE') {
+      if (!await getAdmin(request, env)) return json({ error: 'Admin access required.' }, 401, origin);
+      const areaSlug = slug(decodeURIComponent(areaMatch[1])), area = await env.DB.prepare('SELECT slug FROM areas WHERE slug=?1').bind(areaSlug).first();
+      if (!area) return json({ error: 'Area not found.' }, 404, origin);
+      await env.DB.prepare('DELETE FROM areas WHERE slug=?1').bind(areaSlug).run();
+      return json({ ok: true, deleted: areaSlug }, 200, origin);
+    }
     if (path === '/api/auth/register' && request.method === 'POST') {
-      const body = await bodyJson(request), shopName = text(body.shopName, 60).replace(/\s+/g, ' '), area = slug(body.area), phone = normalizePhone(body.phone), password = body.password;
-      if (!shopName || !area || !phone || typeof password !== 'string' || password.length < 6 || password.length > 128) return json({ error: 'Enter a shop name, valid area, Pakistani mobile number, and password of at least 6 characters.' }, 400, origin);
+      const body = await bodyJson(request), shopName = text(body.shopName, 60).replace(/\s+/g, ' '), phone = normalizePhone(body.phone), password = body.password;
+      let location; try { location = await resolveLocation(env, body); } catch (error) { return json({ error: error.message }, error.status || 400, origin); }
+      const area = location.area || slug(body.area);
+      if (!shopName || !location.citySlug || !area || !phone || typeof password !== 'string' || password.length < 6 || password.length > 128) return json({ error: 'Enter a shop name, valid city and area, Pakistani mobile number, and password of at least 6 characters.' }, 400, origin);
       if (!env.ADMIN_SESSION_SECRET) return json({ error: 'Account service is not configured.' }, 503, origin);
       const shopId = newId(), now = new Date().toISOString(), saltBytes = crypto.getRandomValues(new Uint8Array(16)), salt = base64url(saltBytes), passwordHash = await hashPassword(password, salt);
       const state = cleanState(body.state || {}) || { orders: [], rates: DEFAULT_RATES, templates: DEFAULT_TEMPLATES, language: 'en' };
       try {
-        await env.DB.prepare('INSERT INTO shop_accounts (shop_id, phone, password_hash, password_salt, shop_name, area, plan, status, created_at, last_active_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, \'free\', \'active\', ?7, ?7)').bind(shopId, phone, passwordHash, salt, shopName, area, now).run();
+        await env.DB.prepare('INSERT INTO shop_accounts (shop_id, phone, password_hash, password_salt, shop_name, area, city_slug, area_slug, custom_area, plan, status, created_at, last_active_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, \'free\', \'active\', ?10, ?10)').bind(shopId, phone, passwordHash, salt, shopName, area, location.citySlug || null, location.areaSlug || null, location.customArea || null, now).run();
         await env.DB.prepare('INSERT INTO shop_state (shop_id, orders_json, rates_json, templates_json, language, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(shopId, JSON.stringify(state.orders), JSON.stringify(state.rates), JSON.stringify(state.templates), state.language, now).run();
         const row = await env.DB.prepare('SELECT * FROM shop_accounts WHERE shop_id = ?1').bind(shopId).first();
         await env.DB.prepare('INSERT INTO shop_registry (shop_id, shop_name, area, created_at, last_seen_at) VALUES (?1, ?2, ?3, ?4, ?4) ON CONFLICT(shop_id) DO UPDATE SET shop_name=excluded.shop_name, area=excluded.area, last_seen_at=excluded.last_seen_at').bind(shopId, shopName, area, now).run();
@@ -172,11 +228,13 @@ export async function handleRequest(request, env) {
       if (row.status === 'suspended') return json({ error: 'This account is suspended.' }, 403, origin);
       const body = await bodyJson(request), state = cleanState(body);
       if (!state) return json({ error: 'Invalid shop state.' }, 400, origin);
-      const shopName = text(body.shopName, 60).replace(/\s+/g, ' ') || row.shop_name, area = slug(body.area) || row.area, now = new Date().toISOString();
+      const shopName = text(body.shopName, 60).replace(/\s+/g, ' ') || row.shop_name; let location;
+      try { location = await resolveLocation(env, body, row); } catch (error) { return json({ error: error.message }, error.status || 400, origin); }
+      const area = location.area || row.area, now = new Date().toISOString();
       if (jsonBytes(state) > MAX_BODY_BYTES) return json({ error: 'Shop state is too large.' }, 413, origin);
-      await env.DB.prepare('UPDATE shop_accounts SET shop_name=?2, area=?3, last_active_at=?4 WHERE shop_id=?1').bind(row.shop_id, shopName, area, now).run();
+      await env.DB.prepare('UPDATE shop_accounts SET shop_name=?2, area=?3, city_slug=?4, area_slug=?5, custom_area=?6, last_active_at=?7 WHERE shop_id=?1').bind(row.shop_id, shopName, area, location.citySlug || null, location.areaSlug || null, location.customArea || null, now).run();
       await env.DB.prepare('INSERT INTO shop_state (shop_id, orders_json, rates_json, templates_json, language, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT(shop_id) DO UPDATE SET orders_json=excluded.orders_json, rates_json=excluded.rates_json, templates_json=excluded.templates_json, language=excluded.language, updated_at=excluded.updated_at').bind(row.shop_id, JSON.stringify(state.orders), JSON.stringify(state.rates), JSON.stringify(state.templates), state.language, now).run();
-      const updated = { ...row, shop_name: shopName, area, last_active_at: now };
+      const updated = { ...row, shop_name: shopName, area, city_slug: location.citySlug, area_slug: location.areaSlug, custom_area: location.customArea, last_active_at: now };
       await env.DB.prepare('INSERT INTO shop_registry (shop_id, shop_name, area, created_at, last_seen_at) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(shop_id) DO UPDATE SET shop_name=excluded.shop_name, area=excluded.area, last_seen_at=excluded.last_seen_at').bind(row.shop_id, shopName, area, row.created_at, now).run();
       const publicData = publicPayload(updated, state, now);
       await env.DB.prepare('INSERT INTO public_status (shop_id, write_key_hash, payload_json, updated_at) VALUES (?1, \'account-managed\', ?2, ?3) ON CONFLICT(shop_id) DO UPDATE SET payload_json=excluded.payload_json, updated_at=excluded.updated_at').bind(row.shop_id, JSON.stringify(publicData), now).run();
@@ -195,29 +253,30 @@ export async function handleRequest(request, env) {
       return json({ ok: true }, 200, origin);
     }
     if (path === '/api/sponsor' && request.method === 'GET') {
-      const area = slug(url.searchParams.get('area'));
-      const candidates = ['national', area].filter(Boolean);
-      for (const scope of candidates) {
-        const row = await env.DB.prepare('SELECT scope_key, active, sponsor_text, expiry_date, payment_note, updated_at FROM sponsors WHERE scope_key=?1').bind(scope).first();
-        if (row && row.active === 1 && row.sponsor_text && validDay(row.expiry_date) && row.expiry_date >= today()) return json({ area: row.scope_key, active: true, sponsorText: row.sponsor_text, expiryDate: row.expiry_date, paymentRef: row.payment_note, updatedAt: row.updated_at }, 200, origin);
+      const area = slug(url.searchParams.get('area')), city = slug(url.searchParams.get('city'));
+      const candidates = [{ scope: 'area', key: area }, { scope: 'city', key: city }, { scope: 'national', key: 'national' }].filter(item => item.key);
+      for (const candidate of candidates) {
+        const row = await env.DB.prepare('SELECT scope, scope_key, active, sponsor_text, expiry_date, payment_note, updated_at FROM sponsors WHERE scope=?1 AND scope_key=?2').bind(candidate.scope, candidate.key).first();
+        const expiryValid = row && (!row.expiry_date || (validDay(row.expiry_date) && row.expiry_date >= today()));
+        if (row && row.active === 1 && row.sponsor_text && expiryValid) return json({ scope: row.scope, scopeKey: row.scope_key, area: row.scope === 'area' ? row.scope_key : '', active: true, text: row.sponsor_text, sponsorText: row.sponsor_text, expiryDate: row.expiry_date || '', paymentRef: row.payment_note, updatedAt: row.updated_at }, 200, origin);
       }
-      return json({ area: area || '', active: false, sponsorText: '', expiryDate: '', updatedAt: new Date().toISOString() }, 200, origin);
+      return json({ city, area, active: false, text: '', sponsorText: '', expiryDate: '', updatedAt: new Date().toISOString() }, 200, origin);
     }
     if (path === '/api/admin/login' && request.method === 'POST') return await adminLogin(request, env, origin);
     if (path === '/api/admin/dashboard' && request.method === 'GET') {
       if (!await getAdmin(request, env)) return json({ error: 'Admin access required.' }, 401, origin);
       const date = today();
       await env.DB.prepare("UPDATE shop_accounts SET plan = 'free' WHERE plan = 'pro' AND subscription_expiry IS NOT NULL AND subscription_expiry < ?1").bind(date).run();
-      const rows = await env.DB.prepare(`SELECT s.shop_id,s.phone,s.shop_name,s.area,s.plan,s.status,s.subscription_expiry,s.payment_note,s.created_at,s.last_active_at,
+      const rows = await env.DB.prepare(`SELECT s.shop_id,s.phone,s.shop_name,s.area,s.city_slug,s.area_slug,s.custom_area,s.plan,s.status,s.subscription_expiry,s.payment_note,s.created_at,s.last_active_at,
         COALESCE(m.orders_created,0) today_orders, COALESCE(m.whatsapp_clicks,0) today_whatsapp_clicks,
         COALESCE((SELECT SUM(x.orders_created) FROM shop_daily_metrics x WHERE x.shop_id=s.shop_id),0) total_orders,
         COALESCE((SELECT SUM(x.whatsapp_clicks) FROM shop_daily_metrics x WHERE x.shop_id=s.shop_id),0) total_whatsapp_clicks
         FROM shop_accounts s LEFT JOIN shop_daily_metrics m ON m.shop_id=s.shop_id AND m.date_key=?1 ORDER BY s.last_active_at DESC LIMIT 5000`).bind(date).all();
-      const sponsors = await env.DB.prepare('SELECT scope_key, active, sponsor_text, expiry_date, payment_note, updated_at FROM sponsors ORDER BY scope_key').all();
+      const sponsors = await env.DB.prepare('SELECT scope, scope_key, active, sponsor_text, expiry_date, payment_note, updated_at FROM sponsors ORDER BY scope, scope_key').all();
       const shops = rows.results || [], values = await env.DB.prepare(`SELECT COALESCE(SUM(orders_created),0) today_orders,COALESCE(SUM(whatsapp_clicks),0) today_whatsapp_clicks FROM shop_daily_metrics WHERE date_key=?1`).bind(date).first();
       const total = await env.DB.prepare('SELECT COALESCE(SUM(orders_created),0) total_orders,COALESCE(SUM(whatsapp_clicks),0) total_whatsapp_clicks FROM shop_daily_metrics').first();
       const cutoff = new Date(Date.now() - 86400000).toISOString();
-      return json({ kpis: { totalShops: shops.length, activeToday: shops.filter(shop => shop.last_active_at >= cutoff).length, todayOrders: values.today_orders, totalOrders: total.total_orders, todayWhatsappClicks: values.today_whatsapp_clicks, totalWhatsappClicks: total.total_whatsapp_clicks }, shops: shops.map(shop => ({ ...safeShop(shop), todayOrders: shop.today_orders, totalOrders: shop.total_orders, todayWhatsappClicks: shop.today_whatsapp_clicks, totalWhatsappClicks: shop.total_whatsapp_clicks })), sponsors: (sponsors.results || []).map(item => ({ scope: item.scope_key, active: item.active === 1, sponsorText: item.sponsor_text, expiryDate: item.expiry_date, paymentNote: item.payment_note, updatedAt: item.updated_at })) }, 200, origin);
+      return json({ kpis: { totalShops: shops.length, activeToday: shops.filter(shop => shop.last_active_at >= cutoff).length, todayOrders: values.today_orders, totalOrders: total.total_orders, todayWhatsappClicks: values.today_whatsapp_clicks, totalWhatsappClicks: values.total_whatsapp_clicks }, shops: shops.map(shop => ({ ...safeShop(shop), todayOrders: shop.today_orders, totalOrders: shop.total_orders, todayWhatsappClicks: shop.today_whatsapp_clicks, totalWhatsappClicks: shop.total_whatsapp_clicks })), sponsors: (sponsors.results || []).map(item => ({ scope: item.scope, scopeKey: item.scope_key, active: item.active === 1, sponsorText: item.sponsor_text, expiryDate: item.expiry_date, paymentNote: item.payment_note, updatedAt: item.updated_at })) }, 200, origin);
     }
     if (path === '/api/admin/shop/update' && request.method === 'POST') {
       if (!await getAdmin(request, env)) return json({ error: 'Admin access required.' }, 401, origin);
@@ -233,6 +292,16 @@ export async function handleRequest(request, env) {
       await env.DB.prepare('UPDATE shop_registry SET shop_name=?2,area=?3 WHERE shop_id=?1').bind(id, shopName, area).run();
       return json({ ok: true }, 200, origin);
     }
+    if (path === '/api/admin/shop/location' && request.method === 'POST') {
+      if (!await getAdmin(request, env)) return json({ error: 'Admin access required.' }, 401, origin);
+      const body = await bodyJson(request), shopId = text(body.shop_id || body.shopId, 90), current = await env.DB.prepare('SELECT * FROM shop_accounts WHERE shop_id=?1').bind(shopId).first();
+      if (!current) return json({ error: 'Shop not found.' }, 404, origin);
+      let location; try { location = await resolveLocation(env, { citySlug: body.city_slug || body.citySlug, areaSlug: body.area_slug || body.areaSlug, customArea: body.custom_area || body.customArea }); } catch (error) { return json({ error: error.message }, error.status || 400, origin); }
+      const now = new Date().toISOString();
+      await env.DB.prepare('UPDATE shop_accounts SET area=?2,city_slug=?3,area_slug=?4,custom_area=?5 WHERE shop_id=?1').bind(shopId, location.area, location.citySlug, location.areaSlug || null, location.customArea || null).run();
+      await env.DB.prepare('UPDATE shop_registry SET area=?2 WHERE shop_id=?1').bind(shopId, `${location.citySlug} ${location.area}`.trim()).run();
+      return json({ ok: true, shop_id: shopId, city_slug: location.citySlug, area_slug: location.areaSlug, custom_area: location.customArea, updated_at: now }, 200, origin);
+    }
     if (path === '/api/admin/shop/password-reset' && request.method === 'POST') {
       if (!await getAdmin(request, env)) return json({ error: 'Admin access required.' }, 401, origin);
       const body = await bodyJson(request), shopId = text(body.shopId, 90), password = typeof body.password === 'string' ? body.password : '';
@@ -245,11 +314,21 @@ export async function handleRequest(request, env) {
     }
     if (path === '/api/admin/sponsor/save' && request.method === 'POST') {
       if (!await getAdmin(request, env)) return json({ error: 'Admin access required.' }, 401, origin);
-      const body = await bodyJson(request), scope = body.scope === 'national' ? 'national' : slug(body.scope || body.area), sponsorText = text(body.sponsorText, 70), expiryDate = text(body.expiryDate, 10), paymentNote = text(body.paymentNote, 300), active = body.active === true;
-      if (!scope || !validDay(expiryDate) || (active && !sponsorText)) return json({ error: 'Enter a valid scope, expiry date, and sponsor message.' }, 400, origin);
+      const body = await bodyJson(request), legacyScope = typeof body.scope === 'string' && !['national', 'city', 'area'].includes(body.scope), scope = legacyScope ? 'area' : ['national', 'city', 'area'].includes(body.scope) ? body.scope : '', scopeKey = scope === 'national' ? 'national' : slug(body.scopeKey || (legacyScope ? body.scope : body.area)), sponsorText = text(body.sponsorText, 70), expiryDate = text(body.expiryDate, 10), paymentNote = text(body.paymentNote, 300), active = body.active === true;
+      if (!scope || !scopeKey || (expiryDate && !validDay(expiryDate)) || (active && !sponsorText)) return json({ error: 'Enter a valid scope, optional valid expiry date, and sponsor message.' }, 400, origin);
+      if (scope === 'city' && !await env.DB.prepare('SELECT slug FROM cities WHERE slug=?1').bind(scopeKey).first()) return json({ error: 'City not found.' }, 404, origin);
       const now = new Date().toISOString();
-      await env.DB.prepare('INSERT INTO sponsors (scope_key,active,sponsor_text,expiry_date,payment_note,updated_at) VALUES (?1,?2,?3,?4,?5,?6) ON CONFLICT(scope_key) DO UPDATE SET active=excluded.active,sponsor_text=excluded.sponsor_text,expiry_date=excluded.expiry_date,payment_note=excluded.payment_note,updated_at=excluded.updated_at').bind(scope, active ? 1 : 0, sponsorText, expiryDate, paymentNote, now).run();
-      return json({ ok: true, sponsor: { scope, active, sponsorText, expiryDate, paymentNote, updatedAt: now } }, 200, origin);
+      await env.DB.prepare('INSERT INTO sponsors (scope,scope_key,active,sponsor_text,expiry_date,payment_note,updated_at) VALUES (?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(scope,scope_key) DO UPDATE SET active=excluded.active,sponsor_text=excluded.sponsor_text,expiry_date=excluded.expiry_date,payment_note=excluded.payment_note,updated_at=excluded.updated_at').bind(scope, scopeKey, active ? 1 : 0, sponsorText, expiryDate, paymentNote, now).run();
+      return json({ ok: true, sponsor: { scope, scopeKey, active, sponsorText, expiryDate, paymentNote, updatedAt: now } }, 200, origin);
+    }
+    const scopedSponsorMatch = path.match(/^\/api\/admin\/sponsor\/(area|city|national)\/([A-Za-z0-9_-]{1,80})\/?$/);
+    if (scopedSponsorMatch && request.method === 'DELETE') {
+      if (!await getAdmin(request, env)) return json({ error: 'Admin access required.' }, 401, origin);
+      const [, scope, rawKey] = scopedSponsorMatch, scopeKey = scope === 'national' ? 'national' : slug(decodeURIComponent(rawKey));
+      const existing = await env.DB.prepare('SELECT scope,scope_key FROM sponsors WHERE scope=?1 AND scope_key=?2').bind(scope, scopeKey).first();
+      if (!existing) return json({ error: 'Sponsor not found.' }, 404, origin);
+      await env.DB.prepare('DELETE FROM sponsors WHERE scope=?1 AND scope_key=?2').bind(scope, scopeKey).run();
+      return json({ ok: true, deleted: scopeKey }, 200, origin);
     }
     const sponsorMatch = path.match(/^\/api\/admin\/sponsor\/([A-Za-z0-9_-]{1,80})\/?$/);
     if (sponsorMatch && request.method === 'DELETE') {
@@ -257,9 +336,9 @@ export async function handleRequest(request, env) {
       const rawScope = decodeURIComponent(sponsorMatch[1]);
       const scope = rawScope === 'national' ? 'national' : slug(rawScope);
       if (!scope || scope !== rawScope) return json({ error: 'Invalid sponsor scope.' }, 400, origin);
-      const existing = await env.DB.prepare('SELECT scope_key FROM sponsors WHERE scope_key=?1').bind(scope).first();
+      const existing = await env.DB.prepare('SELECT scope,scope_key FROM sponsors WHERE scope=?1 AND scope_key=?2').bind(scope === 'national' ? 'national' : 'area', scope).first();
       if (!existing) return json({ error: 'Sponsor not found.' }, 404, origin);
-      await env.DB.prepare('DELETE FROM sponsors WHERE scope_key=?1').bind(scope).run();
+      await env.DB.prepare('DELETE FROM sponsors WHERE scope=?1 AND scope_key=?2').bind(existing.scope, scope).run();
       return json({ ok: true, deleted: scope }, 200, origin);
     }
     const statusMatch = path.match(/^\/api\/status\/([A-Za-z0-9_-]{1,90})\/?$/);
