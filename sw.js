@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dhobi-desk-v27-profile-edit-validation';
+const CACHE_NAME = 'dhobi-desk-v28-profile-custom-area';
 const SHELL = ['./', './index.html', './admin.html', './admin', './track.html', './track', './qr.js', './manifest.json', './shops.json'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));

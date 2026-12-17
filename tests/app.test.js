@@ -410,6 +410,10 @@ test('Shop Name settings save to localStorage, persist on reload, and fill Whats
   click(document, '#rate-open');
   assert.equal(document.querySelector('#shop-name-label').textContent, 'Shop Name');
   assert.equal(document.querySelector('#shopNameInput').value, 'Al-Madina Dry Cleaners');
+  assert.equal(document.querySelector('#saveShopProfile').textContent, 'Save');
+  assert.equal(document.querySelector('#shop-custom-area-wrap').hidden, true);
+  assert.equal(window.getComputedStyle(document.querySelector('#shop-custom-area-wrap')).display, 'none');
+  assert.equal(document.querySelector('#shopNameInput').readOnly, true);
   click(document, '#editShopProfile'); setValue(document, '#shopNameInput', 'Fresh Press Laundry'); click(document, '#saveShopProfile');
   assert.equal(document.querySelector('#shop-title').textContent, 'Fresh Press Laundry');
   assert.match(document.title, /Fresh Press Laundry/);
@@ -456,6 +460,7 @@ test('Location / Area is normalized, persisted, overrides stored value from URL,
 test('custom shop area is saved without an area slug and sponsor lookup stays scoped to its city', async t => {
   const instance = app({ query: '?city=lahore' }); t.after(() => instance.dom.window.close()); await new Promise(resolve => setTimeout(resolve, 0));
   click(instance.document, '#rate-open'); click(instance.document, '#editShopProfile'); setValue(instance.document, '#shop-area-select', '__custom__', 'change');
+  assert.equal(instance.document.querySelector('#shop-custom-area-wrap').hidden, false);
   setValue(instance.document, '#shop-custom-area', 'Model Town Extension'); click(instance.document, '#saveShopProfile'); await new Promise(resolve => setTimeout(resolve, 0));
   assert.equal(instance.document.querySelector('#shop-subtitle').textContent, 'Model Town Extension • Dhobi Desk');
   assert.equal(JSON.parse(instance.window.localStorage.getItem('dhobi.shop_area_slug.v1')), '');
@@ -925,7 +930,7 @@ test('PWA shell, sponsor schema, static admin tools, and scrolling affordances a
   const admin = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   assert.match(admin, /api\/admin\/login/); assert.match(admin, /api\/admin\/dashboard/); assert.match(admin, /api\/admin\/sponsor\/save/); assert.match(admin, /api\/admin\/sponsor/); assert.match(admin, /onboarding-link/);
   assert.match(admin, /\+ Add National Ad/); assert.match(admin, /\+ Add Local Area Ad/); assert.match(admin, /sponsor-dialog/); assert.match(admin, /PAYMENT NOTE/); assert.match(admin, /Export Shops Backup \(JSON\)/); assert.doesNotMatch(admin, /api\.github\.com|github-token|repo-owner|Publish to GitHub/);
-  assert.match(html, /If you need any help or sponsorship then contact with/); assert.match(html, /href="https:\/\/wa\.me\/923317253853\?text=/); assert.match(html, /\.support-contact a\{color:#16a34a/); assert.match(html, /#dc2626/); assert.match(sw, /dhobi-desk-v27-profile-edit-validation/);
+  assert.match(html, /If you need any help or sponsorship then contact with/); assert.match(html, /href="https:\/\/wa\.me\/923317253853\?text=/); assert.match(html, /\.support-contact a\{color:#16a34a/); assert.match(html, /#dc2626/); assert.match(sw, /dhobi-desk-v28-profile-custom-area/);
   assert.match(admin, /Registered shops/); assert.match(admin, /central-shops-rows/); assert.match(admin, /data-view-link="shops"/);
   assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /aria-label="Search through token"/);
   assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /aria-label="Search through phone last 4 digits"/);
