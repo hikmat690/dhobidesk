@@ -377,10 +377,11 @@ test('legacy stock WhatsApp templates are removed while shop-created templates a
   assert.match(document.querySelectorAll('.template-copy')[1].textContent, /My own message/);
 });
 
-test('Pro accounts hide all sponsor content and exclude sponsor text from outgoing messages', t => {
-  const instance = app({ query: '?shop=Fresh+Press&pro=1' }); t.after(() => instance.dom.window.close());
+test('Pro status cannot be granted through a URL flag or static directory entry', async t => {
+  const instance = app({ query: '?shop=Fresh+Press&shopId=shop-public&pro=1', shopDirectory: { version: 1, shops: [{ id: 'shop-public', shopName: 'Fresh Press', area: 'johar-town', plan: 'pro', pro: true, status: 'active', subscriptionExpiresAt: '2099-12-31' }] } }); t.after(() => instance.dom.window.close());
   const { document, window } = instance;
-  assert.equal(document.querySelector('#shop-title').textContent, 'Fresh Press'); assert.equal(document.querySelector('#sponsor').hidden, true); assert.equal(document.querySelector('#sponsor-line').textContent, '');
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(document.querySelector('#shop-title').textContent, 'Fresh Press'); assert.equal(document.querySelector('#sponsor').hidden, false); assert.match(document.querySelector('#sponsor-line').textContent, /Test Sponsor/);
   assert.equal(window.localStorage.getItem('dhobi.shop.v1'), '"Fresh Press"');
   const order = { token: 43, total: 450, items: [{ name: 'Coat', qty: 1, price: 450 }] };
   assert.doesNotMatch(window.LaundryApp.makeMessage(order, 'Sponsor line', 'en', true), /Sponsor line/);

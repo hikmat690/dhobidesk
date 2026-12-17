@@ -169,7 +169,7 @@
   const purgeExpired = (values, now = Date.now()) => values.filter(order => order && typeof order === 'object' && ['pending', 'done', 'trash'].includes(order.status) && (order.status !== 'trash' || (Number(order.deletedAt) > 0 && now - Number(order.deletedAt) < 30 * 86400000)));
 
   const params = new URLSearchParams(location.search);
-  let pro = params.get('pro') === '1';
+  let pro = false;
   const requestedShop = params.get('shop');
   const cleanShopName = value => String(value || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
   const normalizeAreaSlug = value => String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
@@ -208,13 +208,7 @@
       seen.add(id);
       const legacySuspended = entry.plan === 'suspended';
       const status = entry.status === 'suspended' || legacySuspended ? 'suspended' : 'active';
-      const requestedPro = entry.pro === true || entry.plan === 'pro';
-      const subscriptionStartDate = typeof entry.subscriptionStartDate === 'string' ? entry.subscriptionStartDate.slice(0, 10) : '';
-      const subscriptionExpiresAt = typeof entry.subscriptionExpiresAt === 'string' ? entry.subscriptionExpiresAt.slice(0, 10) : '';
-      const datesValid = (!subscriptionStartDate || isDateOnly(subscriptionStartDate)) && (!subscriptionExpiresAt || isDateOnly(subscriptionExpiresAt));
-      const subscriptionCurrent = datesValid && (!subscriptionStartDate || localToday() >= subscriptionStartDate) && (!subscriptionExpiresAt || localToday() <= subscriptionExpiresAt);
-      const pro = status === 'active' && requestedPro && subscriptionCurrent;
-      shops.push({ id, shopName, area, pro, plan: requestedPro && !(subscriptionExpiresAt && isDateOnly(subscriptionExpiresAt) && localToday() > subscriptionExpiresAt) ? 'pro' : 'free', status, subscriptionStartDate, subscriptionExpiresAt });
+      shops.push({ id, shopName, area, pro: false, plan: 'free', status });
     }
     if (data.shops.length && !shops.length) return null;
     return { version: 1, shops };

@@ -21,11 +21,11 @@ Open `http://127.0.0.1:8000/`. Service workers and installation require HTTPS or
 
 ## Owner administration
 
-`admin.html` is not linked from the shop app. It requires Worker secrets `ADMIN_ID`, `ADMIN_PASSWORD`, and `ADMIN_SESSION_SECRET`, and provides an owner dashboard for shop accounts, activity counts, Pro dates, suspension, and sponsor configuration. Rotate the admin password with `npx wrangler secret put ADMIN_PASSWORD` and the session secret with `npx wrangler secret put ADMIN_SESSION_SECRET`.
+`admin.html` is not linked from the shop app. It requires Worker secrets `ADMIN_ID`, `ADMIN_PASSWORD`, and `ADMIN_SESSION_SECRET`, and provides an owner dashboard for shop accounts, activity counts, Pro dates, suspension, and sponsor configuration. Pro access is synced from the D1 subscription; URL flags cannot grant ad-free status. Rotate the admin password with `npx wrangler secret put ADMIN_PASSWORD` and the session secret with `npx wrangler secret put ADMIN_SESSION_SECRET`.
 
 Shop state and credentials are stored in the Cloudflare D1 database configured by `wrangler.toml`. Passwords are PBKDF2 hashes and cannot be viewed from the admin panel. An owner can reset a shop password; the new value is shown only in the open reset window and is never stored as plaintext. The browser keeps a short-lived bearer session. Public tracking status is a separate sanitized record and never contains full phone numbers or private order notes. Central shop and sponsor changes use the authenticated Worker API. The admin Settings tab exports a JSON backup of the live shops list and provides support/payment details.
 
-Sponsor ads are managed in the admin Sponsor ads tab. National and area ads can be added, edited, toggled, and deleted; deletion requires confirmation and is enforced by the authenticated Worker route. With no active, unexpired sponsor the app shows no ad placement. The shopkeeper app footer provides a WhatsApp support/sponsorship link to `03317253853`.
+Sponsor ads are managed in the admin Sponsor ads tab. National and area ads can be added, edited, toggled, and deleted; deletion requires confirmation and is enforced by the authenticated Worker route. With no active, unexpired sponsor the sponsor slot stays empty. The shopkeeper app footer places the sponsor line on the left for eligible Free shops and always shows an English LTR WhatsApp help/sponsorship link to `03317253853` on the right; the slots stack on narrow screens.
 
 Sponsors resolve from the Worker database in National, then area order. Only active sponsors with a valid, current expiry date are returned. Without a valid sponsor the placement is hidden. Pro shops do not see sponsor placements or WhatsApp attribution.
 
