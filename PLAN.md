@@ -4,7 +4,7 @@
 - Keep the mobile-first English/Urdu order book, multi-item tokens, editable rates and WhatsApp templates, token/phone search, ready/done flow, and recoverable 30-day trash.
 - Register each shop with a name, area, Pakistani phone number, and password. Store password hashes and shop account/order state in Cloudflare D1. Use signed, expiring sessions and sync state across browsers. No customer data is included in owner analytics or sponsor records.
 - Show owner-only shop totals, daily active shops, order counts, WhatsApp click counts, area, plan, and last activity in the protected admin dashboard. Support Free, Pro with an expiry date, and suspended status.
-- Keep the owner directory focused on shop contact, plan, renewal, status, and actions. Passwords remain one-way PBKDF2 hashes and are never exposed in the table.
+- Keep the owner directory focused on shop contact, plan, renewal, status, and actions. Passwords remain one-way PBKDF2 hashes and are never exposed in the table; the owner can reset one and copy the new temporary value from the active reset dialog.
 - Record only aggregated event counts for order creation, WhatsApp opens, and daily activity. WhatsApp remains a user-initiated `wa.me` flow; the app does not send messages in the background.
 - Keep customer tracking separate from the private order book. Public QR data contains only shop name/area, token, item names and quantities, total, and the phone's last four digits.
 - Resolve paid sponsor ads as National, then area. Enforce active and expiry checks; admin can add/edit/toggle/delete ads through the authenticated API. Pro shops see no sponsor placements or message attribution, and no ad is shown when no valid sponsor is configured.

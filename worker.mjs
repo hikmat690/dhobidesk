@@ -233,6 +233,16 @@ export async function handleRequest(request, env) {
       await env.DB.prepare('UPDATE shop_registry SET shop_name=?2,area=?3 WHERE shop_id=?1').bind(id, shopName, area).run();
       return json({ ok: true }, 200, origin);
     }
+    if (path === '/api/admin/shop/password-reset' && request.method === 'POST') {
+      if (!await getAdmin(request, env)) return json({ error: 'Admin access required.' }, 401, origin);
+      const body = await bodyJson(request), shopId = text(body.shopId, 90), password = typeof body.password === 'string' ? body.password : '';
+      if (!shopId || password.length < 8 || password.length > 128) return json({ error: 'Choose a new password between 8 and 128 characters.' }, 400, origin);
+      const current = await env.DB.prepare('SELECT shop_id FROM shop_accounts WHERE shop_id=?1').bind(shopId).first();
+      if (!current) return json({ error: 'Shop not found.' }, 404, origin);
+      const salt = base64url(crypto.getRandomValues(new Uint8Array(16))), passwordHash = await hashPassword(password, salt);
+      await env.DB.prepare('UPDATE shop_accounts SET password_hash=?2,password_salt=?3 WHERE shop_id=?1').bind(shopId, passwordHash, salt).run();
+      return json({ ok: true }, 200, origin);
+    }
     if (path === '/api/admin/sponsor/save' && request.method === 'POST') {
       if (!await getAdmin(request, env)) return json({ error: 'Admin access required.' }, 401, origin);
       const body = await bodyJson(request), scope = body.scope === 'national' ? 'national' : slug(body.scope || body.area), sponsorText = text(body.sponsorText, 70), expiryDate = text(body.expiryDate, 10), paymentNote = text(body.paymentNote, 300), active = body.active === true;

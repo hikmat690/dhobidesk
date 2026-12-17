@@ -35,6 +35,7 @@ function adminApp({ directory = { version: 1, shops: [] }, autoShops = [], autoS
         return body.password === 'test-admin-password' ? { ok: true, status: 200, json: async () => ({ sessionToken: 'test.admin-session', expiresAt: Math.floor(Date.now() / 1000) + 3600 }) } : { ok: false, status: 401, json: async () => ({ error: 'Admin credentials are incorrect' }) };
       }
       if (String(url).endsWith('/api/admin/dashboard')) return { ok: true, status: 200, json: async () => ({ kpis: { totalShops: autoShops.length, activeToday: autoShops.length, todayOrders: 0, totalOrders: 0, todayWhatsappClicks: 0, totalWhatsappClicks: 0 }, shops: autoShops.map(shop => ({ ...shop, phone: shop.phone || '923001234567', plan: shop.plan || 'free', status: shop.status || 'active' })), sponsors: sponsorRows.map(item => ({ ...item })) }) };
+      if (String(url).endsWith('/api/admin/shop/password-reset')) return { ok: true, status: 200, json: async () => ({ ok: true }) };
       if (String(url).endsWith('/api/admin/shop/update')) return { ok: true, status: 200, json: async () => ({ ok: true }) };
       if (String(url).endsWith('/api/admin/sponsor/save')) { const body = JSON.parse(options.body); sponsorRows = sponsorRows.filter(item => item.scope !== body.scope); sponsorRows.push({ scope: body.scope, active: body.active, sponsorText: body.sponsorText, expiryDate: body.expiryDate, paymentNote: body.paymentNote }); return { ok: true, status: 200, json: async () => ({ ok: true }) }; }
       if (String(url).includes('/api/admin/sponsor/') && options?.method === 'DELETE') { const scope = decodeURIComponent(String(url).split('/').pop()); sponsorRows = sponsorRows.filter(item => item.scope !== scope); return { ok: true, status: 200, json: async () => ({ ok: true, deleted: scope }) }; }
@@ -564,6 +565,12 @@ test('admin password login opens one central shop table with protected Pro and s
   assert.equal(document.querySelector('#admin-view-shops').hidden, false); assert.equal(document.querySelector('#admin-view-onboarding').hidden, true);
   assert.equal(document.querySelector('#shops-rows'), null); assert.match(document.querySelector('#central-shops-rows a.owner-wa').href, /wa\.me\/923001234567/);
   assert.match(document.querySelector('#central-shops-rows').textContent, /••••••••/); assert.match(document.querySelector('#central-shops-rows').textContent, /Securely hashed/);
+  click(document, '#central-shops-rows [data-central-action="password"]'); assert.equal(document.querySelector('#password-reset-dialog').open, true); assert.match(document.querySelector('#password-reset-shop').textContent, /Fresh Press/);
+  setValue(document, '#password-reset-value', 'FreshPress!2026'); document.querySelector('#password-reset-form').dispatchEvent(new document.defaultView.Event('submit', { bubbles: true, cancelable: true })); await new Promise(resolve => setTimeout(resolve, 0));
+  const resetCall = instance.adminApiCalls.find(call => call.url.endsWith('/api/admin/shop/password-reset')); assert.ok(resetCall); assert.equal(JSON.parse(resetCall.options.body).password, 'FreshPress!2026');
+  assert.match(document.querySelector('#password-reset-status').textContent, /Password updated/); assert.equal(document.querySelector('#password-reset-copy').disabled, false);
+  assert.equal(Object.keys(instance.window.localStorage).some(key => /password/i.test(key)), false); click(document, '#password-reset-copy'); await new Promise(resolve => setTimeout(resolve, 0)); assert.equal(instance.copied.at(-1), 'FreshPress!2026');
+  click(document, '#password-reset-close'); assert.equal(document.querySelector('#password-reset-dialog').open, false); assert.equal(document.querySelector('#password-reset-value').value, '');
   click(document, '#central-shops-rows [data-central-action="renew30"]'); await new Promise(resolve => setTimeout(resolve, 0));
   assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/shop/update') && JSON.parse(call.options.body).plan === 'pro'));
   setValue(document, '#shops-search', 'not found'); assert.match(document.querySelector('#central-shops-rows').textContent, /No shops match/);
@@ -728,6 +735,7 @@ function makeTestD1() {
   return { accounts, states, metrics, sponsors, publicStatus, attempts, prepare(sql) { return { async first() { if(sql.includes('SUM(orders_created)')) { const rows=[...metrics.values()]; return {total_orders:rows.reduce((n,x)=>n+x.orders_created,0),total_whatsapp_clicks:rows.reduce((n,x)=>n+x.whatsapp_clicks,0)}; } return null; }, async all() { if(sql.includes('FROM sponsors')) return {results:[...sponsors.values()]}; return {results:[]}; }, bind(...v) { const maxBinding = Math.max(0, ...Array.from(sql.matchAll(/\?(\d+)/g), match => Number(match[1]))); if (v.length !== maxBinding) throw new Error(`SQL expects ${maxBinding} bindings; received ${v.length}`); return {
     async first() {
       if(sql.includes('SELECT * FROM shop_accounts WHERE phone')) return [...accounts.values()].find(row=>row.phone===v[0])||null;
+      if(sql.includes('SELECT shop_id FROM shop_accounts WHERE shop_id')) { const row=accounts.get(v[0]); return row ? { shop_id: row.shop_id } : null; }
       if(sql.includes('SELECT * FROM shop_accounts WHERE shop_id')) return accounts.get(v[0])||null;
       if(sql.includes('SELECT orders_json')) { const row=states.get(v[0]); return row||null; }
       if(sql.includes('SELECT payload_json')) return publicStatus.get(v[0])||null;
@@ -744,6 +752,7 @@ function makeTestD1() {
       else if(sql.includes('UPDATE shop_accounts SET shop_name=?2')) { const a=accounts.get(v[0]);if(a){a.shop_name=v[1];a.area=v[2];a.last_active_at=v[3];} }
       else if(sql.includes('UPDATE shop_accounts SET plan = \'free\' WHERE shop_id')) { const a=accounts.get(v[0]);if(a)a.plan='free'; }
       else if(sql.includes('UPDATE shop_accounts SET plan=?2')) { const a=accounts.get(v[0]);if(a){a.plan=v[1];a.status=v[2];a.subscription_expiry=v[3];a.payment_note=v[4];a.shop_name=v[5];a.area=v[6];} }
+      else if(sql.includes('UPDATE shop_accounts SET password_hash=?2,password_salt=?3')) { const a=accounts.get(v[0]);if(a){a.password_hash=v[1];a.password_salt=v[2];} }
       else if(sql.includes('UPDATE shop_accounts SET plan = \'free\' WHERE plan')) {}
       else if(sql.includes('INSERT INTO shop_registry')) {}
       else if(sql.includes('INSERT INTO public_status')) { if(sql.includes('ON CONFLICT')) publicStatus.set(v[0],{write_key_hash:'account-managed',payload_json:v[1],updated_at:v[2]}); else if(!publicStatus.has(v[0])) publicStatus.set(v[0],{write_key_hash:v[1],payload_json:v[2],updated_at:v[3]}); }
@@ -784,6 +793,12 @@ test('Worker SaaS registration, PBKDF2 login, cross-browser sync, analytics, adm
   for(const event of ['order_created','whatsapp_click','heartbeat']) assert.equal((await handleRequest(request('/api/analytics/event','POST',{event},shopToken),env)).status,200);
   let admin=await handleRequest(request('/api/admin/login','POST',{login:'owner',password:'strong-admin-password'}),env);assert.equal(admin.status,200);const adminToken=(await admin.json()).sessionToken;
   response=await handleRequest(request('/api/admin/dashboard','GET',undefined,adminToken),env);let dashboard=await response.json();assert.equal(response.status,200,JSON.stringify(dashboard));assert.equal(dashboard.kpis.totalShops,1);assert.equal(dashboard.kpis.todayOrders,1);assert.equal(dashboard.kpis.todayWhatsappClicks,1);assert.equal(dashboard.shops[0].area,'dha-lahore');assert.equal(dashboard.shops[0].phone,'923001234567');
+  const originalPasswordHash=DB.accounts.get(shopId).password_hash;
+  response=await handleRequest(request('/api/admin/shop/password-reset','POST',{shopId,password:'replacement-secret'}),env);assert.equal(response.status,401);
+  response=await handleRequest(request('/api/admin/shop/password-reset','POST',{shopId,password:'short'},adminToken),env);assert.equal(response.status,400);
+  response=await handleRequest(request('/api/admin/shop/password-reset','POST',{shopId,password:'replacement-secret'},adminToken),env);assert.equal(response.status,200);assert.equal((await response.json()).ok,true);assert.notEqual(DB.accounts.get(shopId).password_hash,originalPasswordHash);assert.doesNotMatch(JSON.stringify(DB.accounts.get(shopId)),/replacement-secret/);
+  response=await handleRequest(request('/api/auth/login','POST',{phone:'03001234567',password:'replacement-secret'}),env);assert.equal(response.status,200);
+  response=await handleRequest(request('/api/auth/login','POST',{phone:'03001234567',password:'shop-secret'}),env);assert.equal(response.status,401);
   assert.equal((await handleRequest(request('/api/admin/shop/update','POST',{shopId,plan:'pro',status:'active',subscriptionExpiry:'2027-01-01',paymentNote:'Rs 500 paid'},adminToken),env)).status,200);
   response=await handleRequest(request('/api/auth/me','GET',undefined,shopToken),env);assert.equal((await response.json()).shop.plan,'pro');
   const yesterday=new Date();yesterday.setUTCDate(yesterday.getUTCDate()-1);const past=yesterday.toISOString().slice(0,10);
