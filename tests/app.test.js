@@ -294,7 +294,7 @@ test('language toggle switches UI direction, accessibility labels, and persisten
   assert.doesNotMatch(visible.textContent, /اردو|آرڈر/);
   click(document, '#lang-ur'); await new Promise(resolve => setTimeout(resolve, 0));
   assert.equal(document.documentElement.lang, 'ur'); assert.equal(document.documentElement.dir, 'rtl');
-  assert.equal(document.querySelector('#support-footer-copy').textContent, 'مدد یا اشتہار کے لیے رابطہ کریں');
+  assert.equal(document.querySelector('#support-footer-copy').textContent, 'If you need any help or sponsorship then contact with');
   assert.equal(document.querySelector('#shop-subtitle').textContent, 'جوہر ٹاؤن • دھوبی ڈیسک');
   assert.equal(document.querySelector('#cat-dress').textContent, 'لباس');
   assert.equal(document.querySelector('#qty-plus').getAttribute('aria-label'), 'تعداد بڑھائیں');
@@ -310,7 +310,7 @@ test('Urdu mode localizes item names, order amounts, settings guidance, and What
   assert.equal(document.title, 'Al-Madina Dry Cleaners | دھوبی ڈیسک');
   const urduPage = document.body.cloneNode(true); urduPage.querySelectorAll('script, [hidden], dialog:not([open])').forEach(node => node.remove());
   urduPage.querySelector('#shop-title')?.remove(); urduPage.querySelectorAll('.language').forEach(node => node.remove());
-  assert.doesNotMatch(urduPage.textContent.replace(/\{(?:اشیا|ٹوکن|رقم|دکان)\}/g, ''), /[A-Za-z]{2,}/);
+  urduPage.querySelector('#bottom-footer')?.remove(); assert.doesNotMatch(urduPage.textContent.replace(/\{(?:اشیا|ٹوکن|رقم|دکان)\}/g, ''), /[A-Za-z]{2,}/);
   click(document, '#cat-piece');
   assert.deepEqual([...document.querySelectorAll('#item option')].map(option => option.textContent), ['کوٹ', 'کمبل', 'پتلون', 'قمیض', 'واسکٹ']);
   setValue(document, '#item', 'Coat', 'change'); setValue(document, '#phone', '03001234567'); click(document, '#add-order');
@@ -581,6 +581,7 @@ test('admin sponsor ads open scoped forms, save to D1, edit, toggle, and confirm
   const instance = adminApp({ autoSponsors: [existing] }); t.after(() => instance.dom.window.close()); await loginAdmin(instance); const { document } = instance;
   click(document, '[data-view-link="ads"]'); await new Promise(resolve => setTimeout(resolve, 0));
   assert.match(document.querySelector('#central-sponsor-list').textContent, /Local offer/); assert.match(document.querySelector('#central-sponsor-list').textContent, /Paid by JazzCash/);
+  assert.ok(document.querySelector('#central-sponsor-list table')); assert.match(fs.readFileSync(path.join(root, 'admin.html'), 'utf8'), /\.central-sponsor-list th,\.central-sponsor-list td\{padding:14px 16px/); assert.match(fs.readFileSync(path.join(root, 'admin.html'), 'utf8'), /\.central-sponsor-list td:nth-child\(2\)\{[^}]*min-width:240px[^}]*white-space:normal/s); assert.match(fs.readFileSync(path.join(root, 'admin.html'), 'utf8'), /\.central-sponsor-list \.shop-actions\{[^}]*gap:8px/s); assert.equal(document.querySelector('#central-sponsor-list').classList.contains('shops-table-wrap'), true);
   click(document, '#add-national-ad'); assert.equal(document.querySelector('#sponsor-dialog').open, true); assert.equal(document.querySelector('input[name="scope"][value="national"]').checked, true);
   setValue(document, '#sponsor-text', 'Nationwide offer'); setValue(document, '#expiry', '2099-12-31'); setValue(document, '#payment-ref', 'Rs 3000 Paid'); click(document, '#save-sponsor'); await new Promise(resolve => setTimeout(resolve, 0));
   assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/sponsor/save') && JSON.parse(call.options.body).scope === 'national'));
@@ -590,6 +591,16 @@ test('admin sponsor ads open scoped forms, save to D1, edit, toggle, and confirm
   instance.window.confirm = () => true;
   click(document, '#central-sponsor-list [data-sponsor-action="toggle"][data-scope="johar-town"]'); await new Promise(resolve => setTimeout(resolve, 0)); assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/sponsor/save') && JSON.parse(call.options.body).active === false));
   click(document, '#central-sponsor-list [data-sponsor-action="delete"][data-scope="johar-town"]'); await new Promise(resolve => setTimeout(resolve, 0)); assert.ok(instance.adminApiCalls.some(call => call.url.endsWith('/api/admin/sponsor/johar-town') && call.options.method === 'DELETE'));
+});
+
+test('shop onboarding omits empty parameters, cannot grant Pro, and opens a WhatsApp welcome link', async t => {
+  const instance = adminApp(); t.after(() => instance.dom.window.close()); await loginAdmin(instance); const { document, window } = instance;
+  click(document, '[data-view-link="onboarding"]');
+  assert.equal(document.querySelector('#shop-pro'), null); assert.equal(document.querySelector('#copy-link').disabled, true); assert.equal(document.querySelector('#send-link-whatsapp').disabled, true);
+  assert.equal(document.querySelector('#onboarding-link').value, 'https://laundry.test/?area=johar-town'); assert.doesNotMatch(document.querySelector('#onboarding-link').value, /shop=|pro=/);
+  setValue(document, '#shop-name', 'Fresh Press'); assert.equal(document.querySelector('#copy-link').disabled, false); assert.equal(document.querySelector('#send-link-whatsapp').disabled, false);
+  const onboarding = new URL(document.querySelector('#onboarding-link').value); assert.equal(onboarding.searchParams.get('shop'), 'Fresh Press'); assert.equal(onboarding.searchParams.get('area'), 'johar-town'); assert.equal(onboarding.searchParams.has('pro'), false);
+  const opened = []; window.open = (...args) => opened.push(args); click(document, '#send-link-whatsapp'); assert.equal(opened.length, 1); assert.equal(opened[0][1], '_blank'); assert.match(opened[0][0], /^https:\/\/wa\.me\/\?text=/); assert.match(decodeURIComponent(opened[0][0]), /Fresh%20Press|Fresh\+Press|Fresh Press/);
 });
 
 test('admin logout clears the bearer session and locks the dashboard', async t => {
@@ -645,8 +656,11 @@ test('sponsor footer shows an active one-line ad and stays hidden without a paid
   assert.equal(document.querySelector('#sponsor-sub'), null);
   assert.match(document.querySelector('#sponsor-line').textContent, /Sponsored: Test Sponsor/);
   assert.equal(document.querySelector('#sponsor').hidden, false);
+  assert.equal(document.querySelector('#support-footer-copy').textContent, 'If you need any help or sponsorship then contact with');
+  const contact = document.querySelector('.support-contact a'); assert.equal(contact.textContent, '03317253853'); assert.equal(contact.href, 'https://wa.me/923317253853?text=Assalam-o-Alaikum!%20I%20need%20help%20or%20sponsorship%20details%20for%20Dhobi%20Desk.'); assert.equal(contact.target, '_blank'); assert.equal(contact.rel, 'noopener noreferrer');
+  const footerCss = fs.readFileSync(path.join(root, 'index.html'), 'utf8'); assert.match(footerCss, /\.bottom-footer\{[^}]*display:flex;justify-content:space-between/s); assert.match(footerCss, /\.support-contact\{[^}]*color:#dc2626/s); assert.match(footerCss, /\.support-contact a\{[^}]*color:#16a34a/s); assert.match(footerCss, /@media\(max-width:639px\)[\s\S]*?flex-direction:column/);
   const noAd = app({ sponsorConfigs: { 'national.json': { area: 'national', active: false, sponsorText: '', expiryDate: '' }, 'johar-town.json': { area: 'johar-town', active: false, sponsorText: '', expiryDate: '' } } }); t.after(() => noAd.dom.window.close());
-  await new Promise(resolve => setTimeout(resolve, 0)); assert.equal(noAd.document.querySelector('#sponsor').hidden, true);
+  await new Promise(resolve => setTimeout(resolve, 0)); assert.equal(noAd.document.querySelector('#sponsor').hidden, true); assert.ok(noAd.document.querySelector('.support-contact a'));
 });
 test('customer tracking has separate exact token and last-four phone searches across status tabs', async t => {
   const payload = { shopId: 'al-madina', shopName: 'Al-Madina Dry Cleaners', area: 'johar-town', pro: true, updatedAt: '2026-12-16T10:00:00.000Z',
@@ -833,7 +847,7 @@ test('PWA shell, sponsor schema, static admin tools, and scrolling affordances a
   const admin = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   assert.match(admin, /api\/admin\/login/); assert.match(admin, /api\/admin\/dashboard/); assert.match(admin, /api\/admin\/sponsor\/save/); assert.match(admin, /api\/admin\/sponsor/); assert.match(admin, /onboarding-link/);
   assert.match(admin, /\+ Add National Ad/); assert.match(admin, /\+ Add Local Area Ad/); assert.match(admin, /sponsor-dialog/); assert.match(admin, /PAYMENT NOTE/); assert.match(admin, /Export Shops Backup \(JSON\)/); assert.doesNotMatch(admin, /api\.github\.com|github-token|repo-owner|Publish to GitHub/);
-  assert.match(html, /For any help or sponsorship please contact with/); assert.match(html, /href="https:\/\/wa\.me\/923317253853\?text=/); assert.match(html, /\.support-footer a\{color:#16a34a/); assert.match(html, /#dc2626/);
+  assert.match(html, /If you need any help or sponsorship then contact with/); assert.match(html, /href="https:\/\/wa\.me\/923317253853\?text=/); assert.match(html, /\.support-contact a\{color:#16a34a/); assert.match(html, /#dc2626/); assert.match(sw, /dhobi-desk-v25/);
   assert.match(admin, /Registered shops/); assert.match(admin, /central-shops-rows/); assert.match(admin, /data-view-link="shops"/);
   assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /aria-label="Search through token"/);
   assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /aria-label="Search through phone last 4 digits"/);

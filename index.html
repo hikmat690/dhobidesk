@@ -18,11 +18,17 @@
     .suspended-banner{max-width:960px;margin:14px auto 0;padding:12px 16px;border:1px solid #edc7bf;border-radius:12px;background:#fff2ef;color:#8c2d28;font-size:13px;font-weight:750;line-height:1.6;box-shadow:0 4px 14px #7d302012}.suspended-banner[hidden]{display:none}.qr-sheet{text-align:center}.qr-shop-name{font-weight:800;color:var(--green);margin:8px}.qr-code{display:grid;place-items:center;margin:12px auto;width:min(300px,80vw);padding:14px;background:#fff;border:1px solid var(--line);border-radius:12px}.qr-code svg{width:100%;height:auto}.qr-link{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.qr-sheet .primary{width:auto}.qr-poster{display:none}@media print{body.qr-printing>*:not(#qr-dialog){display:none!important}body.qr-printing #qr-dialog{display:block!important;position:static!important;width:100%!important;max-height:none!important;overflow:visible!important;box-shadow:none!important}body.qr-printing #qr-dialog::backdrop{display:none}.qr-sheet{max-height:none!important;text-align:center;padding:30px}.qr-sheet .sheet-head button,.qr-sheet .template-actions,.qr-status{display:none!important}.qr-code{width:320px;border:0}.qr-link{font-size:14px;color:#222}}
   </style>
 <style>
-  .support-footer{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px;padding:12px 14px max(14px,env(safe-area-inset-bottom));background:#fffefa;color:#dc2626;text-align:center;font-size:12px;font-weight:750;border-top:1px solid var(--line)}
-  .support-footer a{color:#16a34a;font-weight:850;text-decoration:none;white-space:nowrap}
-  .support-footer a:hover{text-decoration:underline;text-underline-offset:3px}
-  .urdu .support-footer{direction:rtl;font-size:15px;line-height:2}
-  @media(max-width:560px){.support-footer{font-size:11px;padding-inline:8px}.urdu .support-footer{font-size:14px}}
+  body{padding-bottom:var(--bottom-bar-space,64px)}
+  .bottom-footer{position:fixed;z-index:2;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 20px max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fffefaeb;backdrop-filter:blur(9px)}
+  .bottom-footer .sponsor{position:static;inset:auto;display:block;min-width:0;flex:1;padding:0;border:0;background:transparent;text-align:left;backdrop-filter:none}
+  .bottom-footer .sponsor[hidden]{display:none}
+  .bottom-footer .sponsor-line{overflow:visible;white-space:normal;overflow-wrap:anywhere;text-align:left;font-size:12px;line-height:1.4}
+  .support-contact{margin-left:auto;color:#dc2626;text-align:right;font-size:12px;font-weight:700;line-height:1.4}
+  .support-contact a{color:#16a34a;font-weight:850;text-decoration:none;white-space:nowrap}
+  .support-contact a:hover{text-decoration:underline;text-underline-offset:3px}
+  .support-contact a:focus-visible{outline:2px solid #16a34a;outline-offset:2px;border-radius:2px}
+  .urdu .bottom-footer .support-contact{direction:ltr;unicode-bidi:isolate;text-align:right}
+  @media(max-width:639px){body{--bottom-bar-space:88px}.bottom-footer{flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 12px max(8px,env(safe-area-inset-bottom))}.bottom-footer .sponsor{flex:none;width:100%}.bottom-footer .sponsor-line{text-align:center}.support-contact{margin-left:0;text-align:center;font-size:11px}.urdu .bottom-footer .support-contact{text-align:center}}
 </style>
 </head>
 <body>
@@ -65,8 +71,7 @@
       <div class="order-list" id="order-list" aria-live="polite"></div>
     </section>
   </main>
-  <footer class="sponsor sponsor-promo" id="sponsor" hidden><div class="sponsor-line" id="sponsor-line"></div></footer>
-  <footer class="support-footer"><span id="support-footer-copy">For any help or sponsorship please contact with</span> <a href="https://wa.me/923317253853?text=Assalam-o-Alaikum!%20I%20need%20help%20or%20sponsorship%20details%20for%20Dhobi%20Desk." target="_blank" rel="noopener noreferrer" dir="ltr">03317253853</a></footer>
+  <footer class="bottom-footer" id="bottom-footer"><div class="sponsor sponsor-promo" id="sponsor" hidden><div class="sponsor-line" id="sponsor-line"></div></div><div class="support-contact" dir="ltr"><span id="support-footer-copy">If you need any help or sponsorship then contact with</span> <a href="https://wa.me/923317253853?text=Assalam-o-Alaikum!%20I%20need%20help%20or%20sponsorship%20details%20for%20Dhobi%20Desk." target="_blank" rel="noopener noreferrer" dir="ltr">03317253853</a></div></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <dialog id="rates-dialog"><div class="sheet"><div class="sheet-head"><h2 id="rates-title">Settings</h2><button class="sheet-close" id="rates-close" aria-label="Close">×</button></div>
     <div class="shop-profile"><label id="shop-name-label" for="shopNameInput">Shop Name</label><div class="shop-profile-row"><input id="shopNameInput" type="text" maxlength="60" placeholder="e.g., Al-Madina Dry Cleaners"><button id="saveShopName" type="button" class="secondary">Save</button></div></div>
@@ -747,7 +752,7 @@
   }
   function renderLanguage() {
     document.documentElement.lang = language === 'ur' ? 'ur' : 'en'; document.documentElement.dir = language === 'ur' ? 'rtl' : 'ltr'; document.body.classList.toggle('urdu', language === 'ur');
-    $('support-footer-copy').textContent = language === 'ur' ? 'مدد یا اشتہار کے لیے رابطہ کریں' : 'For any help or sponsorship please contact with';
+    $('support-footer-copy').textContent = 'If you need any help or sponsorship then contact with';
     translateAccountGate();
     setSyncState(accountToken && navigator.onLine ? 'Synced' : 'Offline');
     document.title = `${displayShopName(shopTitle)} | ${t('appTitle')}`;
