@@ -551,7 +551,12 @@ test('shop account registration creates a session and keeps the password out of 
   const created = { sessionToken: 'shop.session.signature', shop: { id: 'shop-new-1', shopId: 'shop-new-1', phone: '923001234567', shopName: 'Fresh Press', area: 'gulberg', citySlug: 'lahore', areaSlug: 'gulberg', plan: 'free', status: 'active', subscriptionExpiry: null }, state: { orders: [], rates: { dress: [], piece: [] }, templates: [{ text: 'Hello {shop}', textUr: 'سلام {دکان}', active: true }], language: 'en' } };
   const instance = app({ query: '?shop=Fresh+Press&city=lahore&area=Gulberg', accountResponses: { '/api/auth/register': { body: created } } }); t.after(() => instance.dom.window.close());
   const { document, window } = instance; await new Promise(resolve => setTimeout(resolve, 0)); click(document, '#account-register-tab');
+  assert.equal(document.querySelector('#register-custom-area-wrap').hidden, true);
+  assert.equal(window.getComputedStyle(document.querySelector('#register-custom-area-wrap')).display, 'none');
   setValue(document, '#account-register-name', 'Fresh Press'); setValue(document, '#register-city', 'lahore', 'change'); setValue(document, '#register-area', 'gulberg', 'change'); setValue(document, '#account-register-phone', '0300 1234567'); setValue(document, '#account-register-password', 'a-strong-password');
+  assert.equal(document.querySelector('#register-custom-area-wrap').hidden, true);
+  setValue(document, '#register-area', '__custom__', 'change'); assert.equal(document.querySelector('#register-custom-area-wrap').hidden, false);
+  setValue(document, '#register-area', 'gulberg', 'change'); assert.equal(document.querySelector('#register-custom-area-wrap').hidden, true);
   document.querySelector('#account-register-form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); await new Promise(resolve => setTimeout(resolve, 0));
   const request = instance.trackingCalls.find(item => item.url.endsWith('/api/auth/register')); const body = JSON.parse(request.options.body);
   assert.equal(body.shopName, 'Fresh Press'); assert.equal(body.citySlug, 'lahore'); assert.equal(body.areaSlug, 'gulberg'); assert.equal(body.area, 'Gulberg'); assert.equal(body.phone, '0300 1234567'); assert.equal(body.password, 'a-strong-password');
@@ -930,7 +935,7 @@ test('PWA shell, sponsor schema, static admin tools, and scrolling affordances a
   const admin = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   assert.match(admin, /api\/admin\/login/); assert.match(admin, /api\/admin\/dashboard/); assert.match(admin, /api\/admin\/sponsor\/save/); assert.match(admin, /api\/admin\/sponsor/); assert.match(admin, /onboarding-link/);
   assert.match(admin, /\+ Add National Ad/); assert.match(admin, /\+ Add Local Area Ad/); assert.match(admin, /sponsor-dialog/); assert.match(admin, /PAYMENT NOTE/); assert.match(admin, /Export Shops Backup \(JSON\)/); assert.doesNotMatch(admin, /api\.github\.com|github-token|repo-owner|Publish to GitHub/);
-  assert.match(html, /If you need any help or sponsorship then contact with/); assert.match(html, /href="https:\/\/wa\.me\/923317253853\?text=/); assert.match(html, /\.support-contact a\{color:#16a34a/); assert.match(html, /#dc2626/); assert.match(sw, /dhobi-desk-v28-profile-custom-area/);
+  assert.match(html, /If you need any help or sponsorship then contact with/); assert.match(html, /href="https:\/\/wa\.me\/923317253853\?text=/); assert.match(html, /\.support-contact a\{color:#16a34a/); assert.match(html, /#dc2626/); assert.match(sw, /dhobi-desk-v29-account-custom-area-hidden/);
   assert.match(admin, /Registered shops/); assert.match(admin, /central-shops-rows/); assert.match(admin, /data-view-link="shops"/);
   assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /aria-label="Search through token"/);
   assert.match(fs.readFileSync(path.join(root, 'track.html'), 'utf8'), /aria-label="Search through phone last 4 digits"/);
